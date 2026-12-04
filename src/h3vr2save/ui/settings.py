@@ -1,0 +1,158 @@
+"""App settings (adb path, backup folder), the settings dialog and the adb download offer."""
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Callable
+
+from PySide6.QtCore import QSettings, QStandardPaths
+from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QHBoxLayout,
+                               QLabel, QLineEdit, QMessageBox, QProgressDialog, QPushButton,
+                               QWidget)
+
+from ..backups.store import default_root
+from ..devices.adb import adb_setting_ok, download_platform_tools
+from . import workers
+
+
+class AppSettings:
+    """Typed view over a QSettings store. Tests pass an ini-file QSettings."""
+
+    def __init__(self, qsettings: QSettings | None = None):
+        self._s = qsettings if qsettings is not None else QSettings("H3VR2SaveEditor", "h3vr2save")
+
+    def _get(self, key: str) -> str:
+        v = self._s.value(key, "")
+        return str(v) if v is not None else ""
+
+    def _set(self, key: str, value: str) -> None:
+        self._s.setValue(key, value)
+        self._s.sync()
+
+    @property
+    def adb_path(self) -> str:
+        return self._get("adb_path")
+
+    @adb_path.setter
+    def adb_path(self, value: str) -> None:
+        self._set("adb_path", value)
+
+    @property
+    def backup_root(self) -> str:
+        """The configured backup folder, or "" for the default (Documents/My Games/...)."""
+        return self._get("backup_root")
+
+    @backup_root.setter
+    def backup_root(self, value: str) -> None:
+        self._set("backup_root", value)
+
+    def effective_backup_root(self) -> Path:
+        return Path(self.backup_root) if self.backup_root else default_root()
+
+
+def adb_download_dir() -> Path:
+    """Where downloaded platform-tools go: the app's own data folder."""
+    base = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppLocalDataLocation)
+    return Path(base or Path.home() / ".h3vr2save") / "adb"
+
+
+CONSENT_TEXT = (
+    "adb (Android Debug Bridge) was not found. It is needed to read and write saves on a Quest "
+    "headset.\n\nDownload Google's Android SDK platform-tools (about 7 MB, from dl.google.com) "
+    "into:\n{dest}\n\nBy downloading you accept Google's terms for the Android SDK "
+    "platform-tools. You can instead pick an existing adb in Settings.")
+
+
+def offer_adb_download(parent: QWidget, settings: AppSettings,
+                       on_finished: Callable[[Path | None], None]) -> None:
+    """Ask before downloading platform-tools; never downloads without a Yes. On success the
+    adb path is stored in settings and on_finished(path) is called; otherwise on_finished(None)."""
+    dest = adb_download_dir()
+    answer = QMessageBox.question(parent, "adb not found", CONSENT_TEXT.format(dest=dest),
+                                  QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                                  QMessageBox.StandardButton.No)
+    if answer != QMessageBox.StandardButton.Yes:
+        on_finished(None)
+        return
+    dialog = QProgressDialog("Downloading platform-tools…", None, 0, 100, parent)
+    dialog.setWindowTitle("Downloading adb")
+    dialog.setMinimumDuration(0)
+
+    def progress(done: int, total: int) -> None:
+        if total:
+            dialog.setValue(min(100, done * 100 // total))
+        else:
+            dialog.setRange(0, 0)
+
+    def done(exe: Path) -> None:
+        dialog.close()
+        settings.adb_path = str(exe)
+        QMessageBox.information(parent, "adb ready", f"adb was downloaded to:\n{exe}")
+        on_finished(exe)
+
+    def failed(e: BaseException) -> None:
+        dialog.close()
+        QMessageBox.critical(parent, "Download failed", str(e))
+        on_finished(None)
+
+    workers.run(lambda report: download_platform_tools(dest, report), done, failed,
+                on_progress=progress)
+
+
+class SettingsDialog(QDialog):
+    def __init__(self, settings: AppSettings, parent: QWidget | None = None):
+        super().__init__(parent)
+        self.setWindowTitle("Settings")
+        self._settings = settings
+        form = QFormLayout(self)
+
+        self.adb = QLineEdit(settings.adb_path)
+        self.adb.setPlaceholderText("Found automatically (PATH, Android SDK, SideQuest)")
+        browse_adb = QPushButton("Browse…")
+        browse_adb.clicked.connect(self._browse_adb)
+        download = QPushButton("Download platform-tools…")
+        download.clicked.connect(self._download)
+        row = QHBoxLayout()
+        row.addWidget(self.adb)
+        row.addWidget(browse_adb)
+        row.addWidget(download)
+        form.addRow("adb:", row)
+
+        self.backups = QLineEdit(settings.backup_root)
+        self.backups.setPlaceholderText(str(default_root()))
+        browse_b = QPushButton("Browse…")
+        browse_b.clicked.connect(self._browse_backups)
+        row2 = QHBoxLayout()
+        row2.addWidget(self.backups)
+        row2.addWidget(browse_b)
+        form.addRow("Backup folder:", row2)
+        form.addRow(QLabel("Every save and restore first copies what it replaces into the "
+                           "backup folder."))
+
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok
+                                   | QDialogButtonBox.StandardButton.Cancel)
+        buttons.accepted.connect(self._accept)
+        buttons.rejected.connect(self.reject)
+        form.addRow(buttons)
+
+    def _browse_adb(self) -> None:
+        path, _ = QFileDialog.getOpenFileName(self, "Choose adb", self.adb.text())
+        if path:
+            self.adb.setText(path)
+
+    def _browse_backups(self) -> None:
+        path = QFileDialog.getExistingDirectory(self, "Choose backup folder", self.backups.text())
+        if path:
+            self.backups.setText(path)
+
+    def _download(self) -> None:
+        offer_adb_download(self, self._settings,
+                           lambda exe: self.adb.setText(str(exe)) if exe else None)
+
+    def _accept(self) -> None:
+        adb = self.adb.text().strip()
+        if adb and not adb_setting_ok(adb):
+            QMessageBox.warning(self, "adb not found", f"There is no adb at:\n{adb}")
+            return
+        self._settings.adb_path = adb
+        self._settings.backup_root = self.backups.text().strip()
+        self.accept()

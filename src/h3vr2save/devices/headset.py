@@ -1,0 +1,287 @@
+"""One headset, driven through adb. Every call passes -s <serial>.
+
+Pushes never go straight into Android/data (it fails on Quest with "failed to read copy
+response"): files are pushed to a staging folder in /data/local/tmp, copied into place from a
+shell, and the staging folder is removed.
+"""
+from __future__ import annotations
+
+import os
+import re
+import shlex
+import shutil
+import tempfile
+import time
+from pathlib import Path
+
+from ..backups import copier
+from .adb import Runner
+
+PACKAGE = "com.rustltd.h3vr2"
+SAVE_ROOT = f"/sdcard/Android/data/{PACKAGE}/files/SaveData"
+STAGE = "/data/local/tmp/h3vr2save_stage"
+
+_PROFILE = re.compile(r"^Profile(\d+)$")
+_VERSION = re.compile(r"versionName=(\S+)")
+
+
+class AdbError(RuntimeError):
+    pass
+
+
+def _pidof_missing(rc: int, out: str, err: str) -> bool:
+    """The device shell has no pidof (not adb's own 'device ... not found' error)."""
+    if re.search(r"pidof: (inaccessible or )?not found", out + err):
+        return True
+    return rc == 127 and not err.startswith(("error:", "cannot run adb"))
+
+
+# Exit codes of the swap script (adb's own failures use 1, 124, 127, 255; sh uses 2 for syntax
+# errors, so the script never relies on those).
+SWAP_UNCHANGED = 10       # nothing changed: the existing profile (if any) is still in place
+SWAP_ROLLBACK_FAILED = 11  # the live profile is only at .old and could not be moved back
+SWAP_ORPHAN = 12          # a .old from an earlier run exists; refused before touching anything
+
+_ORPHAN = re.compile(r"^\.Profile(\d+)\.h3vr2save_old$")
+_STATE = re.compile(r"h3vr2save-state ([01]{3})")
+
+
+def _swap_script(target: str, fresh: str, old: str, stage: str) -> str:
+    """Shell script that moves the live profile aside, moves the fresh copy in, and only then
+    deletes the old one. Nothing live is ever removed before the new copy is in place: if a
+    rename is refused the old profile is moved back (or never left its place).
+
+    A leftover .old is never deleted or reused: an interrupted earlier swap may have left the
+    user's only real copy there (and the game may since have written a fresh default profile
+    in its place), so the script refuses instead."""
+    t, f, o, st = (shlex.quote(x) for x in (target, fresh, old, stage))
+    return (
+        f"if [ -e {o} ] || [ -L {o} ]; then exit {SWAP_ORPHAN}; fi; "
+        f"if [ -d {t} ]; then mv {t} {o} || exit {SWAP_UNCHANGED}; fi; "
+        f"if mv {f} {t}; then rm -rf {o} {st}; exit 0; fi; "
+        f"if [ -d {o} ]; then mv {o} {t} || exit {SWAP_ROLLBACK_FAILED}; fi; "
+        f"exit {SWAP_UNCHANGED}")
+
+
+def _state_probe(target: str, old: str, fresh: str) -> str:
+    """Prints 'h3vr2save-state XYZ': 1/0 for whether target, old and fresh exist."""
+    paths = " ".join(shlex.quote(x) for x in (target, old, fresh))
+    return (f"s=; for p in {paths}; do if [ -e \"$p\" ]; then s=${{s}}1; else s=${{s}}0; fi; done; "
+            f"echo \"h3vr2save-state $s\"")
+
+
+def _text(b: bytes) -> str:
+    return b.decode("utf-8", "replace")
+
+
+RENAME_ATTEMPTS = 5
+RENAME_DELAY = 0.1  # seconds between attempts
+
+
+def _replace_retrying(src: Path, dst: Path) -> None:
+    """os.replace, retried briefly on PermissionError: on Windows a just-written folder can stay
+    locked for a moment (antivirus, indexer, OneDrive). Re-raises after the last attempt."""
+    for attempt in range(1, RENAME_ATTEMPTS + 1):
+        try:
+            os.replace(src, dst)
+            return
+        except PermissionError:
+            if attempt == RENAME_ATTEMPTS:
+                raise
+            time.sleep(RENAME_DELAY)
+
+
+class Headset:
+    def __init__(self, run: Runner, serial: str):
+        self._run = run
+        self.serial = serial
+
+    def _adb(self, *args: str, timeout: float = 120) -> tuple[int, str, str]:
+        rc, out, err = self._run(["-s", self.serial, *args], timeout)
+        return rc, _text(out), _text(err)
+
+    def _shell(self, command: str, timeout: float = 120) -> tuple[int, str, str]:
+        return self._adb("shell", command, timeout=timeout)
+
+    def game_version(self) -> str | None:
+        _, out, _ = self._shell(f"dumpsys package {PACKAGE} | grep versionName")
+        m = _VERSION.search(out)
+        return m.group(1) if m else None
+
+    def game_installed(self) -> bool:
+        rc, out, _ = self._shell(f"pm path {PACKAGE}")
+        return rc == 0 and "package:" in out
+
+    def is_game_running(self) -> bool:
+        """True if the game process exists. Raises AdbError when that cannot be determined
+        (offline/unauthorized device, timeout, ...) so callers refuse to write."""
+        rc, out, err = self._shell(f"pidof {PACKAGE}")
+        if rc == 0 and re.search(r"\d", out) and "not found" not in out:
+            return True
+        if _pidof_missing(rc, out, err):
+            rc, ps, err = self._shell("ps -A")
+            if rc != 0:
+                raise AdbError(f"cannot tell whether the game is running: {(err or ps).strip()}")
+            return any(line.split()[-1:] == [PACKAGE] for line in ps.splitlines())
+        if rc in (0, 1) and not out.strip() and not err.strip():
+            return False  # pidof ran and found nothing
+        raise AdbError(f"cannot tell whether the game is running (rc={rc}): {(err or out).strip()}")
+
+    def profiles(self) -> list[int]:
+        """Profile numbers on the headset. A missing SaveData folder means none; any other adb
+        failure raises AdbError (it must not look like 'no profiles')."""
+        rc, out, err = self._shell(f"ls {shlex.quote(SAVE_ROOT)}")
+        if rc != 0:
+            # Only the device's own "ls: <path>: No such file or directory" (rc 1) means none;
+            # adb/runner failures ("error: ...", "cannot run adb: [Errno 2] No such file...") raise.
+            if rc == 1 and re.search(r"^ls: .*no such file", (err + out).strip(), re.I):
+                return []
+            raise AdbError(f"cannot list profiles: {(err or out).strip()}")
+        found = (_PROFILE.match(line.strip()) for line in out.splitlines())
+        return sorted(int(m.group(1)) for m in found if m)
+
+    def orphaned_profiles(self) -> list[int]:
+        """Profile numbers that have a leftover .Profile<N>.h3vr2save_old on the headset: an
+        earlier swap was interrupted and that folder may be the only copy of the real profile
+        (Profile<N> itself may be missing, or be a fresh default the game wrote since). Pushing
+        Profile<N> is refused while it exists. Any adb failure raises AdbError."""
+        rc, out, err = self._shell(f"ls -a {shlex.quote(SAVE_ROOT)}")
+        if rc != 0:
+            if rc == 1 and re.search(r"^ls: .*no such file", (err + out).strip(), re.I):
+                return []
+            raise AdbError(f"cannot list profiles: {(err or out).strip()}")
+        found = (_ORPHAN.match(line.strip()) for line in out.splitlines())
+        return sorted(int(m.group(1)) for m in found if m)
+
+    def _orphan_message(self, n: int, old: str) -> str:
+        return (f"refusing to replace Profile{n}: {old} exists on the headset. An earlier swap was "
+                f"interrupted and it may be the only copy of your real profile (Profile{n} may be "
+                f"missing or a fresh default). Pull or move it back by hand, then remove it, "
+                f"before pushing again")
+
+    def _swap_failure(self, n: int, rc: int, detail: str, target: str, fresh: str,
+                      old: str) -> AdbError:
+        """Build the error for a failed swap from what is actually on the headset now."""
+        if rc == SWAP_ORPHAN:
+            return AdbError(self._orphan_message(n, old))
+        head = f"swapping in Profile{n} failed (rc={rc}{': ' + detail if detail else ''}). "
+        prc, pout, _ = self._shell(_state_probe(target, old, fresh))
+        m = _STATE.search(pout) if prc == 0 else None
+        if not m and rc == SWAP_UNCHANGED:  # only the script exits 10: nothing was changed
+            return AdbError(head + f"Nothing was changed: the existing profile (if any) was left "
+                            f"in place at {target}. The new copy remains in {fresh} and {STAGE} "
+                            f"on the headset")
+        if not m and rc == SWAP_ROLLBACK_FAILED:
+            return AdbError(head + f"Profile{n} is NOT in place: your existing profile is only at "
+                            f"{old}. Do not launch the game; move {old} back to {target}")
+        if not m:
+            return AdbError(head + f"The state on the headset is unknown: check {target} and "
+                            f"{old} (your existing profile is in one of them) and {fresh} "
+                            f"(the new copy) before launching the game")
+        live, has_old, has_new = (c == "1" for c in m.group(1))
+        if not live and has_old:
+            return AdbError(head + f"Profile{n} is NOT in place: your existing profile is only at "
+                            f"{old}. Do not launch the game; move {old} back to {target}. The new "
+                            f"copy is " + (f"in {fresh}" if has_new else "missing"))
+        if live and has_new and not has_old:
+            return AdbError(head + f"The existing profile was left in place at {target}. The new "
+                            f"copy remains in {fresh} and {STAGE} on the headset")
+        if not live and not has_old and has_new and rc == SWAP_UNCHANGED:
+            return AdbError(head + f"Nothing was changed: Profile{n} did not exist on the headset. "
+                            f"The new copy remains in {fresh} and {STAGE}")
+        if live and not has_new:
+            return AdbError(head + f"{target} exists and the new copy is no longer in {fresh}, so "
+                            f"the new profile was probably moved in; verify it" +
+                            (f". The previous profile is still at {old}" if has_old else ""))
+        return AdbError(head + f"Unexpected state: {target} " + ("exists" if live else "missing") +
+                        f", {old} " + ("exists" if has_old else "missing") +
+                        f", {fresh} " + ("exists" if has_new else "missing") +
+                        ". Check them by hand before launching the game")
+
+    def pull_profile(self, n: int, dest: Path) -> Path:
+        """Pull Profile<n> into dest (creating it); returns dest/Profile<n>.
+
+        Refuses when dest/Profile<n> already exists: adb would merge into it and keep files the
+        game has since deleted. The pull goes to a fresh temp folder that is moved into place.
+        """
+        dest = Path(dest)
+        final = dest / f"Profile{n}"
+        if final.exists():
+            raise AdbError(f"{final} already exists; pull into a new folder")
+        dest.mkdir(parents=True, exist_ok=True)
+        tmp = Path(tempfile.mkdtemp(prefix=".pull-", dir=dest))
+        try:
+            rc, out, err = self._adb("pull", f"{SAVE_ROOT}/Profile{n}", str(tmp), timeout=600)
+            if rc != 0:
+                raise AdbError(f"pull of Profile{n} failed: {(err or out).strip()}")
+            pulled = tmp / f"Profile{n}"
+            if not pulled.is_dir():
+                raise AdbError(f"pull of Profile{n} produced no Profile{n} folder")
+            _replace_retrying(pulled, final)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+        return final
+
+    def push_profile(self, src: Path, n: int) -> None:
+        """Replace Profile<n> on the headset with the local folder src, via staging.
+
+        src must hold at least one file. It is pushed to staging, checked to exist there, copied
+        to a sibling folder, and only then swapped in: the live profile is renamed aside, the new
+        folder renamed into place, and the old one deleted last. If a rename is refused the old
+        profile is put back, so the live profile is never deleted before the new one is in place.
+        Refuses before sending anything while a leftover .Profile<n>.h3vr2save_old exists (see
+        orphaned_profiles). If the swap fails, staging and the new folder are kept, and the error
+        reports where the profile actually is (checked on the headset) or says it is unknown.
+        """
+        src = Path(src)
+        if not src.is_dir() or not any(p.is_file() and not copier.is_os_metadata(p.name)
+                                       for p in src.rglob("*")):
+            raise AdbError(f"{src} is not a folder containing files; refusing to replace Profile{n}")
+        if copier.has_os_metadata(src):
+            # OS metadata files are never pushed (Ruling 22): push a copy without them.
+            with tempfile.TemporaryDirectory(prefix="h3vr2save-push-") as t:
+                clean = Path(t) / src.name
+                copier.copy_tree(src, clean)
+                return self.push_profile(clean, n)
+        target = f"{SAVE_ROOT}/Profile{n}"
+        fresh = f"{SAVE_ROOT}/.Profile{n}.h3vr2save_new"
+        old = f"{SAVE_ROOT}/.Profile{n}.h3vr2save_old"
+        staged = f"{STAGE}/{src.name}"
+        q = shlex.quote
+        if n in self.orphaned_profiles():
+            raise AdbError(self._orphan_message(n, old))
+        try:
+            rc, out, err = self._shell(f"rm -rf {q(STAGE)} && mkdir -p {q(STAGE)}")
+            if rc != 0:
+                raise AdbError(f"cannot prepare staging: {(err or out).strip()}")
+            rc, out, err = self._adb("push", str(src), STAGE + "/", timeout=600)
+            if rc != 0:
+                raise AdbError(f"push failed: {(err or out).strip()}")
+            rc, out, err = self._shell(
+                f"[ -d {q(staged)} ] && rm -rf {q(fresh)} && mkdir -p {q(fresh)} "
+                f"&& cp -r {q(staged)}/. {q(fresh)}/")
+            if rc != 0:
+                raise AdbError(f"copy to the headset failed: {(err or out).strip()}")
+        except AdbError:
+            self._shell(f"rm -rf {q(STAGE)} {q(fresh)}")  # live profile untouched so far
+            raise
+        rc, out, err = self._shell(_swap_script(target, fresh, old, STAGE))
+        if rc != 0:
+            raise self._swap_failure(n, rc, (err or out).strip(), target, fresh, old)
+
+    def remote_md5s(self, n: int) -> dict[str, str]:
+        """md5 of every file in Profile<n>, keyed by path relative to it (forward slashes). OS
+        metadata files (copier.is_os_metadata) are left out, as copier.md5s leaves them out."""
+        rc, out, err = self._shell(
+            f"cd {shlex.quote(f'{SAVE_ROOT}/Profile{n}')} && find . -type f -exec md5sum {{}} +")
+        if rc != 0:
+            raise AdbError(f"md5 of Profile{n} failed: {(err or out).strip()}")
+        result = {}
+        for line in out.splitlines():
+            m = re.match(r"^([0-9a-fA-F]{32})\s+\*?(.+?)\s*$", line)
+            if m:
+                path = m.group(2)
+                if copier.is_os_metadata(path.rsplit("/", 1)[-1]):
+                    continue
+                result[path[2:] if path.startswith("./") else path] = m.group(1).lower()
+        return result

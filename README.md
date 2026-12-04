@@ -1,0 +1,84 @@
+# H3VR2 Save Editor
+
+A desktop tool for backing up, inspecting and editing H3VR2 single-player save data, on the
+headset or on your PC.
+
+Single-player save tool. It never reads, changes or creates run, score or stats data. Restoring copies your own backup back unchanged.
+
+Not affiliated with RUST LTD.
+
+## Who it is for
+
+- Restoring a lost or damaged save from one of your own backups.
+- Testing mods against a known save state.
+- Debugging single-player behaviour.
+
+Every save and restore first backs up what it replaces and checks the written files afterwards.
+Writing to a headset is refused while the game is running or a run is in progress (a run state
+that cannot be read also refuses). Saving edits also needs a save that has done at least one
+facility run; one that never did can be viewed but not saved. Saving edits to a folder on disk
+skips only the game-running check: it still refuses a save with a run in progress or one that
+never did a run.
+Restoring to a folder skips the game and run checks.
+
+## Supported platforms
+
+- Windows 10/11 (x64), macOS (universal2: Intel and Apple silicon), Linux (x64).
+- Headsets: Quest 2, Quest 3, Quest 3S and Quest Pro, connected over USB with developer mode on.
+
+You can also open a `Profile<N>` folder from disk (for example a copy you made earlier).
+
+## Download and first launch
+
+Downloads are on the Releases page: `H3VR2SaveEditor-<version>-windows-x64.zip`,
+`-macos-universal2.zip` and `-linux-x64.tar.gz`. Unpack the whole folder and keep its files together.
+
+The builds are **not code-signed**, so your system warns you the first time:
+
+- **Windows:** SmartScreen shows "Windows protected your PC". Click **More info → Run anyway**.
+- **macOS:** right-click `H3VR2SaveEditor.app` → **Open**, then **Open** again. Or remove the
+  quarantine flag in Terminal: `xattr -dr com.apple.quarantine H3VR2SaveEditor.app`
+- **Linux:** run `./H3VR2SaveEditor/H3VR2SaveEditor` (`chmod +x` it if needed).
+
+## adb
+
+The app talks to the headset through `adb`, which is never bundled. It looks for the path set in
+Settings, then `adb` on your PATH, then the usual install places (such as an Android SDK).
+If it cannot find one it asks before downloading Google's platform-tools; nothing is downloaded
+unless you click Yes. You can instead pick an existing adb in Settings.
+
+## Using it
+
+1. **Close the game before saving.** Writes to a headset are refused while H3VR2 is running or a
+   run is in progress, but closing the game first avoids surprises.
+2. Choose a source on the left: a headset, a backup, or a folder.
+3. Edit on the tabs and press **Save to source**. A backup of what is being replaced is made first.
+
+The editor only writes a save that has done at least one facility run (it checks that the
+game has a run history for the save, and never reads what is in it) and that has no run in
+progress. A save that has never done a run can be opened and looked at, but not saved: play one
+run in the game, quit, then try again.
+
+Items you add to storage start with capsules only until the full item data has been verified.
+
+## Backups and restoring
+
+Backups go to `<Documents>/My Games/H3VR2_SaveBackups` (you can choose another folder in
+Settings). To restore, select a backup and use **Restore…**, then pick the headset or folder to
+restore it to. The restore first backs up what it replaces and copies your backup back unchanged.
+
+## Development
+
+```
+python -m venv .venv
+.venv/Scripts/python -m pip install -e ".[dev]"      # Scripts/ is bin/ on macOS and Linux
+.venv/Scripts/python -m pytest
+.venv/Scripts/python -m PyInstaller h3vr2save.spec   # builds dist/H3VR2SaveEditor
+dist/H3VR2SaveEditor/H3VR2SaveEditor --smoke-test    # prints "ok" (or --smoke-test=<file> writes it there)
+```
+
+Pushing a tag like `v0.1.0` builds and attaches the three packages to a GitHub Release.
+
+## License
+
+MIT, see `LICENSE`. Qt/PySide6 are LGPLv3, see `THIRD_PARTY.md`. No game art is included.

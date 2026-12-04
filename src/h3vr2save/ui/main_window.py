@@ -1,0 +1,601 @@
+"""The main window: sources on the left, editor tabs on the right, actions in the toolbar.
+
+All adb, file and service work runs through workers.run, so the window never blocks. A save
+writes from a deep copy taken on the UI thread, with the editors locked until it finishes; after
+a successful save the profile is reloaded from its source. Messages from GuardError and AdbError
+are shown to the user exactly as raised.
+"""
+from __future__ import annotations
+
+import copy
+import re
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+from typing import Callable
+
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QAction
+from PySide6.QtWidgets import (QFileDialog, QLabel, QMainWindow, QMessageBox, QSplitter,
+                               QTabWidget, QToolBar, QVBoxLayout, QWidget)
+
+from .. import service
+from ..backups.store import BackupStore
+from ..catalog import Catalog, pick_catalog
+from ..devices.adb import find_adb, subprocess_runner
+from ..model import fields
+from ..model.guards import run_state
+from ..model.inventory import inventory_pages, list_inventory
+from ..model.profile import Profile
+from . import workers
+from .editor_tabs import EconomyTab, FlagsTab, ProgressTab
+from .inventory_tab import InventoryTab
+from .restore_dialog import RestoreDialog, RestoreTarget
+from .settings import AppSettings, SettingsDialog, offer_adb_download
+from .sources import (BackupSource, FolderSource, HeadsetSource, SourcesPanel, listing_headsets,
+                      orphan_text)
+from .spawner_tab import NO_UNLOCK_LIST, SpawnerTab
+
+APP_NAME = "H3VR2 Save Editor"
+_PROFILE_DIR = re.compile(r"^Profile\d+$")
+ABOUT_TEXT = (
+    "H3VR2 Save Editor\n\n"
+    "Single-player save tool. It never reads, changes or creates run, score or stats data. "
+    "Restoring copies your own backup back unchanged.\n\n"
+    "Every save and restore first backs up what it replaces and checks the written files "
+    "afterwards. Writing to a headset is refused while the game is running or a run is in "
+    "progress (a run state that cannot be read also refuses). Saving edits also needs a save "
+    "that has done at least one facility run; one that never did can be viewed but not saved. "
+    "Saving edits to a folder on disk skips only the game-running check: it still refuses a "
+    "save with a run in progress or one that never did a run. Restoring to a folder skips the "
+    "game and run checks.\n\n"
+    "Not affiliated with RUST LTD."
+)
+
+
+def catalog_dir() -> Path:
+    """catalog/ next to the package in a checkout, or inside a PyInstaller bundle."""
+    bundle = getattr(sys, "_MEIPASS", None)
+    return Path(bundle) / "catalog" if bundle else Path(__file__).resolve().parents[3] / "catalog"
+
+
+def default_catalog_loader(game_version: str | None) -> Catalog:
+    return Catalog.load(pick_catalog(catalog_dir(), game_version))
+
+
+# The file each tab shows, and the tab's attribute on MainWindow.
+_TAB_FILES = (("Economy", "economy"), ("Experience", "progress"), ("VendOS", "spawner"),
+              ("Flags", "flags"), ("Inventory", "storage"))
+NOT_IN_SAVE = " (not in this save)"
+
+
+class UnreadableSaveError(Exception):
+    """A file of the save is there but cannot be read; the message is meant for the user."""
+
+
+def _read_vendos(p: Profile) -> None:
+    ids = p.data("VendOS")["UploadedItems"]
+    if not isinstance(ids, list) or not all(isinstance(i, str) for i in ids):
+        raise ValueError("the unlock list is not a list of item ids")
+
+
+def _read_flags(p: Profile) -> None:
+    flags = p.data("Flags")["Flags"]
+    if not isinstance(flags, dict) or not all(isinstance(k, str) for k in flags):
+        raise ValueError("the flags are not a list of named values")
+
+
+def _read_inventory(p: Profile, cat: Catalog) -> None:
+    inventory_pages(p)
+    list_inventory(p, cat)
+
+
+def check_profile(p: Profile, cat: Catalog) -> frozenset[str]:
+    """Read everything the tabs will show, off the UI thread, so a save is only switched to once
+    all of it can be shown. Returns the names of the tab files the save does not have (those
+    tabs show "not in this save"; the Spawner tab says how to get one). Raises
+    UnreadableSaveError for a file that is there but cannot be read."""
+    readers = {
+        "Economy": fields.get_economy,
+        "Experience": fields.get_level,  # reads the XP too
+        "VendOS": _read_vendos,
+        "Flags": _read_flags,
+        "Inventory": lambda q: _read_inventory(q, cat),
+    }
+    names = set(p.names())
+    for name, _ in _TAB_FILES:
+        if name not in names:
+            continue
+        try:
+            readers[name](p)
+        except Exception as e:  # noqa: BLE001 - any failure means the save cannot be shown
+            detail = f"missing {e}" if isinstance(e, KeyError) else str(e) or type(e).__name__
+            raise UnreadableSaveError(f"{name}.json.gz in this save cannot be read ({detail}). "
+                                      f"Nothing was changed.") from e
+    return frozenset(n for n, _ in _TAB_FILES if n not in names)
+
+
+def _backup_note(backup, what: str) -> str:
+    """The line telling the user a failed write had already made its backup, and where."""
+    if backup is None:
+        return ""
+    return f"\n\nA backup was made before this failed. {what} is backed up in:\n{backup.path}"
+
+
+def _pull_profile(src: HeadsetSource, workdir: Path) -> Profile:
+    workdir.mkdir(parents=True, exist_ok=True)
+    tmp = Path(tempfile.mkdtemp(prefix="load-", dir=workdir))
+    try:
+        return Profile.load(src.info.headset.pull_profile(src.n, tmp))
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)  # Profile keeps the bytes in memory
+
+
+class MainWindow(QMainWindow):
+    def __init__(self, *, store: BackupStore | None = None, settings: AppSettings | None = None,
+                 catalog_loader: Callable[[str | None], Catalog] | None = None,
+                 runner=None, workdir: Path | None = None):
+        super().__init__()
+        self.settings = settings if settings is not None else AppSettings()
+        self._store_fixed = store is not None
+        self.store = store if store is not None else BackupStore(self.settings.effective_backup_root())
+        self.catalog_loader = catalog_loader or default_catalog_loader
+        self._fixed_runner = runner  # tests inject a fake; then adb is never searched for
+        self._own_workdir = workdir is None
+        self.workdir = Path(workdir) if workdir is not None else Path(tempfile.mkdtemp(prefix="h3vr2save-"))
+        self._catalogs: dict[str | None, Catalog] = {}
+        self.profile: Profile | None = None
+        self.source = None
+        self.catalog: Catalog | None = None
+        self._version: str | None = None
+        self._missing: frozenset[str] = frozenset()
+        self._busy = 0
+        self._token = 0
+        self._writing = False  # a save or restore is running: no switching, no closing
+        self._adb_offered = False
+
+        self.resize(1100, 720)
+        self._build_ui()
+        self._update_state()
+
+    # --- layout --------------------------------------------------------------------------
+
+    def _build_ui(self) -> None:
+        tb = QToolBar("Main")
+        tb.setMovable(False)
+        self.addToolBar(tb)
+
+        def action(text: str, slot, tip: str) -> QAction:
+            a = QAction(text, self)
+            a.setToolTip(tip)
+            a.triggered.connect(slot)
+            tb.addAction(a)
+            return a
+        self.refresh_action = action("Refresh", lambda: self.refresh(offer_adb=True),
+                                     "Look for headsets and backups again")
+        self.open_action = action("Open folder…", self._open_folder_dialog,
+                                  "Open a Profile<N> folder on disk (or a folder that holds them)")
+        self.save_action = action("Save to source", self.save,
+                                  "Back up the source, then write your edits to it")
+        self.restore_action = action("Restore…", self.restore_selected_backup,
+                                     "Put the selected backup back onto a headset or folder")
+        tb.addSeparator()
+        self.settings_action = action("Settings", self._settings_dialog, "adb path and backup folder")
+        self.about_action = action("About", self._about, "About this tool")
+
+        self.sources = SourcesPanel()
+        self.sources.currentItemChanged.connect(self._on_source_changed)
+
+        self.economy, self.progress = EconomyTab(), ProgressTab()
+        self.spawner, self.flags, self.storage = SpawnerTab(), FlagsTab(), InventoryTab()
+        self.tabs = QTabWidget()
+        self._titles: dict[QWidget, str] = {}
+        for widget, title in ((self.economy, "Economy"), (self.progress, "Progress"),
+                              (self.spawner, "Spawner"), (self.flags, "Base && Levels"),
+                              (self.storage, "Storage")):
+            self.tabs.addTab(widget, title)  # "&&" shows a literal "&"
+            self._titles[widget] = title
+            widget.edited.connect(self._on_edited)
+
+        self.banner = QLabel("")
+        self.banner.setWordWrap(True)
+        self.banner.setStyleSheet("padding: 4px;")
+        right = QWidget()
+        lay = QVBoxLayout(right)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.addWidget(self.banner)
+        lay.addWidget(self.tabs)
+        split = QSplitter(Qt.Orientation.Horizontal)
+        split.addWidget(self.sources)
+        split.addWidget(right)
+        split.setStretchFactor(1, 1)
+        split.setSizes([330, 770])
+        self.setCentralWidget(split)
+
+    def _tab_widgets(self):
+        return (self.economy, self.progress, self.spawner, self.flags, self.storage)
+
+    # --- state ---------------------------------------------------------------------------
+
+    def _dirty(self) -> bool:
+        return self.profile is not None and bool(self.profile.dirty())
+
+    def _update_state(self) -> None:
+        label = self.source.label if self.source is not None else "no save open"
+        self.setWindowTitle(f"{APP_NAME} — {label}" + (" *" if self._dirty() else ""))
+        busy = self._busy > 0
+        blocked = self.source.save_blocked if self.source is not None else None
+        never_run = self.profile is not None and run_state(self.profile) == "never_run"
+        self.save_action.setEnabled(not busy and self._dirty() and blocked is None and not never_run)
+        self.save_action.setToolTip(blocked or "Back up the source, then write your edits to it")
+        self.restore_action.setEnabled(not busy and isinstance(self.source, BackupSource))
+        self.refresh_action.setEnabled(not busy)
+        self.open_action.setEnabled(not busy)
+        self.settings_action.setEnabled(not busy)
+        if blocked and self.profile is not None:
+            self.banner.setText(blocked)
+            self.banner.setStyleSheet("padding: 4px; background: #fff1d6; color: #6b3d00;")
+        elif self.profile is not None and run_state(self.profile) == "never_run":
+            self.banner.setText("This save hasn't done a facility run yet, so it can be viewed "
+                                "but not saved.")
+            self.banner.setStyleSheet("padding: 4px; background: #fff1d6; color: #6b3d00;")
+        else:
+            self.banner.setText("")
+            self.banner.setStyleSheet("padding: 4px;")
+        self.banner.setVisible(bool(self.banner.text()))
+        read_only = busy or self.profile is None or isinstance(self.source, BackupSource)
+        for w in self._tab_widgets():
+            w.set_read_only(read_only)
+
+    def _begin(self) -> None:
+        self._busy += 1
+        self._update_state()
+
+    def _end(self) -> None:
+        self._busy = max(0, self._busy - 1)
+        self._update_state()
+
+    def _on_edited(self) -> None:
+        self.economy.update_warning()  # flag edits change storage capacity
+        self._update_state()
+
+    def _error(self, title: str, e: BaseException | str) -> None:
+        QMessageBox.critical(self, title, str(e))
+
+    def _confirm_discard(self) -> bool:
+        if not self._dirty():
+            return True
+        answer = QMessageBox.question(
+            self, "Unsaved changes",
+            f"You have unsaved changes to {self.source.label}. Discard them?",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No)
+        return answer == QMessageBox.StandardButton.Yes
+
+    # --- sources -------------------------------------------------------------------------
+
+    def _runner(self):
+        if self._fixed_runner is not None:
+            return self._fixed_runner
+        adb = find_adb(self.settings.adb_path or None)
+        return subprocess_runner(adb) if adb is not None else None
+
+    def refresh(self, offer_adb: bool = False) -> None:
+        """List backups and headsets again. When adb is missing the download is offered the
+        first time, and again whenever the user asks (offer_adb, the Refresh button)."""
+        self._begin()
+        workers.run(self.store.list, lambda bs: (self.sources.set_backups(bs), self._end()),
+                    lambda e: (self.sources.set_backups([], f"Cannot list backups: {e}"), self._end()))
+
+        def found(runner):
+            self._end()
+            if runner is not None:
+                self._list_headsets(runner)
+                return
+            self.sources.set_headsets([], "adb not found — choose it in Settings, or download it.")
+            if offer_adb or not self._adb_offered:
+                self._adb_offered = True
+                offer_adb_download(self, self.settings, lambda exe: self.refresh() if exe else None)
+
+        def failed(e):
+            self._end()
+            self.sources.set_headsets([], f"Cannot look for adb: {e}")
+        self._begin()
+        workers.run(self._runner, found, failed)  # adb discovery touches the disk
+
+    def _list_headsets(self, runner) -> None:
+        if runner is None:
+            return
+        self._begin()
+
+        def done(infos):
+            self.sources.set_headsets(infos, None if infos else
+                                      "No headset found. Connect a Quest with USB debugging on "
+                                      "and allow this computer in the headset.")
+            self._rebind_source(infos)
+            self._end()
+
+        def failed(e):
+            self.sources.set_headsets([], f"Cannot list headsets: {e}")
+            self._end()
+        workers.run(lambda: listing_headsets(runner), done, failed)
+
+    def _rebind_source(self, infos) -> None:
+        """Point the open headset profile at the fresh listing, so a leftover safety copy found
+        (or resolved) by a refresh blocks (or unblocks) saving right away. The loaded profile
+        and its edits are kept."""
+        if not isinstance(self.source, HeadsetSource):
+            return
+        for info in infos:
+            if info.headset.serial == self.source.info.headset.serial:
+                self.source = HeadsetSource(info, self.source.n)
+                return
+
+    def _open_folder_dialog(self) -> None:
+        path = QFileDialog.getExistingDirectory(self, "Open a Profile folder (or the folder that holds them)")
+        if path:
+            self.open_folder(Path(path))
+
+    def open_folder(self, path: Path) -> None:
+        """Add a Profile<N> folder (or every Profile<N> inside a folder) and select the first."""
+        path = Path(path)
+
+        def find() -> list[Path]:
+            if _PROFILE_DIR.match(path.name):
+                return [path]
+            if not path.is_dir():
+                return []
+            return sorted(p for p in path.iterdir() if p.is_dir() and _PROFILE_DIR.match(p.name))
+
+        def done(folders: list[Path]):
+            self._end()
+            if not folders:
+                self._error("Not a save folder", f"{path} is not a Profile<N> folder and holds none.")
+                return
+            rows = [self.sources.add_folder(f) for f in folders]
+            self.sources.setCurrentItem(rows[0])
+
+        def failed(e):
+            self._end()
+            self._error("Cannot open folder", e)
+        self._begin()
+        workers.run(find, done, failed)
+
+    def _on_source_changed(self, current, previous) -> None:
+        src = current.data(0, Qt.ItemDataRole.UserRole) if current is not None else None
+        if src is None:
+            return
+        if self.source is not None and src.key == self.source.key:
+            self._token += 1  # back on the shown save: drop any load still pending for another
+            return
+        if self._writing:  # the editors are locked until the write finishes
+            self._revert(previous)
+            return
+        if not self._confirm_discard():
+            self._revert(previous)
+            return
+        self.load_source(src)
+
+    def _revert(self, previous) -> None:
+        self.sources.blockSignals(True)
+        self.sources.setCurrentItem(previous)
+        self.sources.blockSignals(False)
+
+    def load_source(self, src) -> None:
+        self._token += 1
+        token = self._token
+        if isinstance(src, HeadsetSource):
+            version, fn = src.info.game_version, lambda: _pull_profile(src, self.workdir)
+        elif isinstance(src, BackupSource):
+            version, fn = src.backup.game_version, lambda: Profile.load(src.backup.profile_dir)
+        else:
+            version, fn = None, lambda: Profile.load(src.path)
+        cached = self._catalogs.get(version)
+
+        def work():
+            p = fn()
+            cat = cached if cached is not None else self.catalog_loader(version)
+            return p, cat, check_profile(p, cat)  # every read the tabs make, done here
+
+        def done(result):
+            self._end()
+            if token != self._token:
+                return  # a newer selection won
+            p, cat, missing = result
+            self._catalogs[version] = cat
+            self._show(src, p, cat, version, missing)
+
+        def failed(e):
+            self._end()
+            if token == self._token:
+                self._select_shown()  # nothing switched: the open save stays selected
+                self._error("Cannot open save", e)
+        self._begin()
+        workers.run(work, done, failed)
+
+    def _show(self, src, p: Profile, cat: Catalog, version: str | None,
+              missing: frozenset[str] = frozenset()) -> None:
+        """Show a save in every tab. If any tab still fails, the save that was open before is
+        shown again (or nothing, if there was none), so the tabs never mix two saves."""
+        before = (self.source, self.profile, self.catalog, self._version, self._missing)
+        try:
+            self._apply(src, p, cat, version, missing)
+        except Exception as e:  # noqa: BLE001
+            try:
+                if before[1] is None:
+                    raise RuntimeError("no previous save")
+                self._apply(*before)
+            except Exception:  # noqa: BLE001
+                self._clear()
+            self._select_shown()
+            self._error("Cannot open save", e)
+
+    def _apply(self, src, p: Profile, cat: Catalog, version: str | None,
+               missing: frozenset[str]) -> None:
+        self.source, self.profile, self.catalog = src, p, cat
+        self._version, self._missing = version, frozenset(missing)
+        loads = {"economy": lambda: self.economy.load(p), "progress": lambda: self.progress.load(p),
+                 "spawner": lambda: self.spawner.load(p, cat),
+                 "flags": lambda: self.flags.load(p, cat), "storage": lambda: self.storage.load(p, cat)}
+        for name, attr in _TAB_FILES:
+            tab = getattr(self, attr)
+            i = self.tabs.indexOf(tab)
+            absent = name in missing
+            if absent and attr == "spawner":
+                # the game makes VendOS at the first VendO upload; the editor never creates it
+                tab.show_no_unlock_list()
+                self.tabs.setTabText(i, self._titles[tab])
+                self.tabs.setTabToolTip(i, NO_UNLOCK_LIST)
+                self.tabs.setTabEnabled(i, True)
+                continue
+            if absent:
+                tab.unload()
+            else:
+                loads[attr]()
+            self.tabs.setTabText(i, self._titles[tab] + (NOT_IN_SAVE if absent else ""))
+            self.tabs.setTabToolTip(i, f"This save has no {name}.json.gz." if absent else "")
+            self.tabs.setTabEnabled(i, not absent)
+        game = version or "unknown"
+        note = "" if version is None or version == cat.game_version else " (closest available)"
+        self.statusBar().showMessage(f"Game version {game}; item catalog {cat.game_version}{note}")
+        self._update_state()
+
+    def _clear(self) -> None:
+        """Show no save at all."""
+        self.source, self.profile, self.catalog = None, None, None
+        self._version, self._missing = None, frozenset()
+        for tab in self._tab_widgets():
+            tab.unload()
+            i = self.tabs.indexOf(tab)
+            self.tabs.setTabText(i, self._titles[tab])
+            self.tabs.setTabToolTip(i, "")
+            self.tabs.setTabEnabled(i, True)
+        self.statusBar().clearMessage()
+        self._update_state()
+
+    def _select_shown(self) -> None:
+        """Select the row of the save that is shown (after a switch to another one failed)."""
+        if self.source is None:
+            return
+        row = self.sources.find_key(self.source.key)
+        if row is not None:
+            self.sources.blockSignals(True)
+            self.sources.setCurrentItem(row)
+            self.sources.blockSignals(False)
+
+    # --- save ----------------------------------------------------------------------------
+
+    def save(self) -> None:
+        src = self.source
+        if self.profile is None or src is None or not self._dirty() or src.save_blocked:
+            return
+        edited = copy.deepcopy(self.profile)  # the worker never touches the live profile
+        if isinstance(src, HeadsetSource):
+            h, n = src.info.headset, src.n
+            fn = lambda: service.save_to_headset(h, n, edited, self.store, self.workdir)  # noqa: E731
+        else:
+            fn = lambda: service.save_to_folder(src.path, edited, self.store)  # noqa: E731
+
+        def done(result: service.PushResult):
+            self._writing = False
+            self._end()
+            where = f"\n\nWhat was there before is backed up in:\n{result.backup.path}" if result.backup else ""
+            if result.ok:
+                QMessageBox.information(self, "Saved", f"Saved to {src.label}.{where}")
+            else:
+                self._error("Check failed", "The files were written, but these do not match what "
+                            "was sent: " + ", ".join(result.mismatched) + where)
+            self.load_source(src)  # reload what is really there now
+            if result.backup is not None:
+                self.refresh()  # list the new backup
+
+        def failed(e):
+            self._writing = False
+            self._end()
+            made = service.backup_made(e)
+            self._error("Not saved", str(e) + _backup_note(made, "What was there before"))
+            if made is not None:
+                self.refresh()  # list the backup that was made
+        self._writing = True
+        self._begin()
+        workers.run(fn, done, failed)
+
+    # --- restore -------------------------------------------------------------------------
+
+    def restore_targets(self) -> list[RestoreTarget]:
+        return [RestoreTarget(info.label, info.headset, info.profiles,
+                              blocked=orphan_text(info.orphans[0]) if info.orphans else None)
+                for info in self.sources.headsets() if info.installed and not info.error]
+
+    def restore_selected_backup(self) -> None:
+        if not isinstance(self.source, BackupSource):
+            return
+        backup = self.source.backup
+        dialog = RestoreDialog(backup, self.restore_targets(), self)
+        if not dialog.exec():
+            return
+        target, n = dialog.chosen()
+        if target is None:
+            return
+        self._restore(backup, target, n, replace=False)
+
+    def _restore(self, backup, target, n: int, replace: bool) -> None:
+        def done(result: service.PushResult):
+            self._writing = False
+            self._end()
+            where = f"\n\nWhat was in the slot before is backed up in:\n{result.backup.path}" \
+                if result.backup else ""
+            if result.ok:
+                QMessageBox.information(self, "Restored", f"Restored into Profile {n}.{where}")
+            else:
+                self._error("Check failed", "The backup was copied, but these files do not match "
+                            "it: " + ", ".join(result.mismatched) + where)
+            self.refresh()
+
+        def failed(e):
+            self._writing = False
+            self._end()
+            if isinstance(e, service.RunStateUnreadableError):  # before GuardError: a subclass
+                answer = QMessageBox.warning(
+                    self, "Run state unreadable",
+                    f"The run state of Profile {n} could not be read. Replace it anyway?",
+                    QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                    QMessageBox.StandardButton.No)
+                if answer == QMessageBox.StandardButton.Yes:
+                    self._restore(backup, target, n, replace=True)
+                return
+            made = service.backup_made(e)  # not `backup`: that names the one being restored
+            self._error("Not restored", str(e) + _backup_note(made, "What was in the slot before"))
+            if made is not None:
+                self.refresh()
+        self._writing = True
+        self._begin()
+        workers.run(lambda: service.restore(backup, target, n, self.store,
+                                            replace_unreadable_run_state=replace), done, failed)
+
+    # --- settings, about, close ----------------------------------------------------------
+
+    def _settings_dialog(self) -> None:
+        if self._busy:
+            return
+        if SettingsDialog(self.settings, self).exec():
+            if not self._store_fixed:
+                self.store = BackupStore(self.settings.effective_backup_root())
+            self.refresh()
+
+    def _about(self) -> None:
+        QMessageBox.about(self, f"About {APP_NAME}", ABOUT_TEXT)
+
+    def closeEvent(self, event) -> None:
+        if self._writing:
+            QMessageBox.warning(self, "Please wait", "A save or restore is still running. Close "
+                                "the window when it has finished.")
+            event.ignore()
+            return
+        if not self._confirm_discard():
+            event.ignore()
+            return
+        if self._own_workdir:
+            shutil.rmtree(self.workdir, ignore_errors=True)
+        event.accept()

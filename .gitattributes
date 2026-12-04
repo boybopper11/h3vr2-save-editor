@@ -1,0 +1,10 @@
+# Normalize text files to LF in the repository; keep the working tree native.
+* text=auto
+
+# Fixtures and future release assets are binary.
+*.gz binary
+*.png binary
+*.jpg binary
+*.ico binary
+*.zip binary
+*.tar.gz binary

@@ -1,0 +1,48 @@
+{
+  "gameVersion": "20261119E",
+  "folderLabels": {
+    "Attachments": "Attachments",
+    "Attachments/Bayonet": "Bayonets",
+    "Consumables": "Consumables",
+    "Firearms": "Firearms",
+    "Firearms/Pistol": "Pistol",
+    "Firearms/Pistol/MachinePistol": "Machine Pistol",
+    "Firearms/Rifle": "Rifle",
+    "Firearms/Rifle/SubmachineGun": "Submachine Gun",
+    "Firearms/Shotgun": "Shotgun",
+    "Firearms/Shotgun/BreakActionShotgun": "Break Action Shotgun",
+    "MeleeWeapons": "Melee Weapons",
+    "MeleeWeapons/Bayonet": "Bayonet"
+  },
+  "items": [
+    {"id": "extref://footlong.base/CoachGun12g", "name": "Coach Gun 12ga", "kind": "firearm",
+     "folders": ["Firearms/Shotgun/BreakActionShotgun"], "hidden": false, "footprint": [4, 2],
+     "spawnable": true, "storable": true, "boundsCenter": [0.0, -0.0331, 0.0184]},
+    {"id": "extref://footlong.base/SimpleGun", "name": "Simple Gun", "kind": "firearm",
+     "folders": ["Firearms/Pistol"], "hidden": false, "footprint": [2, 1],
+     "spawnable": true, "storable": true, "boundsCenter": [0.0, -0.019, 0.0568]},
+    {"id": "extref://footlong.base/Vz61Skorpion", "name": "Škorpion vz. 61", "kind": "firearm",
+     "folders": ["Firearms/Pistol/MachinePistol", "Firearms/Rifle/SubmachineGun"], "hidden": false, "footprint": [3, 1],
+     "spawnable": true, "storable": true, "boundsCenter": [0.0, 0.0192, -0.02]},
+    {"id": "extref://footlong.base/M9Bayonet", "name": "M9 Bayonet", "kind": "attachment",
+     "folders": ["Attachments/Bayonet", "MeleeWeapons/Bayonet"], "hidden": false, "footprint": [2, 1],
+     "spawnable": true, "storable": true, "boundsCenter": [0.0, -0.0235, 0.0325]},
+    {"id": "extref://footlong.base/SecCard_L0", "name": "SecCard L0", "kind": "keycard",
+     "folders": [], "hidden": true, "footprint": [1, 1],
+     "spawnable": true, "storable": true, "boundsCenter": [0.0, 0.0, 0.0]},
+    {"id": "extref://footlong.base/Item/Squoin_1", "name": "Squoin_1", "kind": "other",
+     "folders": [], "hidden": false, "footprint": [1, 1],
+     "spawnable": false, "storable": true, "boundsCenter": null},
+    {"id": "extref://footlong.base/PowerupCapsule_Health", "name": "Health Capsule", "kind": "capsule",
+     "folders": ["Consumables"], "hidden": false, "footprint": [1, 1],
+     "spawnable": true, "storable": true, "boundsCenter": [0.0, 0.01, -0.02]}
+  ],
+  "flags": [
+    {"key": "extref://footlong.base/FacilityFlag/BaseUpgrade/MeatCapacity", "group": "BaseUpgrade",
+     "min": 0, "max": 10, "initial": 0, "label": "Meat Capacity"},
+    {"key": "extref://footlong.base/FacilityFlag/BaseUpgrade/StoreA", "group": "BaseUpgrade",
+     "min": 0, "max": 5, "initial": 0, "label": "Store Discount"},
+    {"key": "extref://footlong.base/FacilityFlag/LevelUnlock_Bunker_3_Warehouses", "group": "LevelUnlock",
+     "min": 0, "max": 1, "initial": 0, "label": "Bunker 3 Warehouses"}
+  ]
+}

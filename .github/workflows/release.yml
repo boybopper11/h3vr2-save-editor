@@ -1,0 +1,131 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            asset: windows-x64
+          - os: macos-latest
+            asset: macos-universal2
+          - os: ubuntu-latest
+            asset: linux-x64
+    runs-on: ${{ matrix.os }}
+    # QT_QPA_PLATFORM=offscreen is set for pytest only: the smoke tests below must load the
+    # platform plugin a user's machine loads (native on Windows/macOS, xcb under xvfb on Linux).
+    env:
+      VERSION: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        if: runner.os != 'macOS'
+        with:
+          python-version: "3.12"
+          cache: pip
+      # setup-python's macOS builds are single-architecture. The python.org installer is universal2,
+      # which the "macos-universal2" package needs (checked with lipo below).
+      - name: Universal2 Python (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          curl -fsSL -o python.pkg https://www.python.org/ftp/python/3.12.10/python-3.12.10-macos11.pkg
+          sudo installer -pkg python.pkg -target /
+          PYBIN=/Library/Frameworks/Python.framework/Versions/3.12/bin
+          lipo -archs "$PYBIN/python3.12" | tee /dev/stderr | grep x86_64 | grep -q arm64
+          echo "PY=$PYBIN/python3.12" >> "$GITHUB_ENV"
+      - name: Select Python (Windows, Linux)
+        if: runner.os != 'macOS'
+        shell: bash
+        run: echo "PY=python" >> "$GITHUB_ENV"
+      - name: Check interpreter
+        shell: bash
+        run: |
+          "$PY" -c "import sys,platform; print(sys.executable, platform.machine())"
+          if [ "$RUNNER_OS" = macOS ]; then
+            "$PY" -c "import sys; assert sys.executable.startswith('/Library/Frameworks/Python.framework/'), sys.executable"
+          fi
+      - name: Qt runtime libraries (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libdbus-1-3 libfontconfig1             xvfb libxcb-cursor0 libxkbcommon-x11-0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1             libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-xinerama0
+      - name: Install
+        shell: bash
+        run: |
+          "$PY" -m pip install --upgrade pip
+          # release-constraints.txt pins PySide6 so every release ships the same Qt
+          "$PY" -m pip install -c release-constraints.txt -e ".[dev]"
+      - name: Test
+        shell: bash
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          "$PY" -m pytest -q
+      - name: Build
+        shell: bash
+        run: |
+          "$PY" -m PyInstaller h3vr2save.spec --noconfirm
+      - name: Smoke test (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          dist/H3VR2SaveEditor/H3VR2SaveEditor.exe "--smoke-test=$RUNNER_TEMP/smoke.txt"
+          grep -x ok "$RUNNER_TEMP/smoke.txt"
+      - name: Smoke test (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          xvfb-run -a dist/H3VR2SaveEditor/H3VR2SaveEditor "--smoke-test=$RUNNER_TEMP/smoke.txt"
+          grep -x ok "$RUNNER_TEMP/smoke.txt"
+      - name: Check architectures and smoke test (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          EXE=dist/H3VR2SaveEditor.app/Contents/MacOS/H3VR2SaveEditor
+          ARCHS=$(lipo -archs "$EXE")
+          echo "archs: $ARCHS"
+          echo "$ARCHS" | grep -q x86_64
+          echo "$ARCHS" | grep -q arm64
+          "$EXE" "--smoke-test=$RUNNER_TEMP/smoke.txt"
+          grep -x ok "$RUNNER_TEMP/smoke.txt"
+      # LGPLv3 asks for the license texts to travel with the app
+      - name: Package (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Copy-Item LICENSE, THIRD_PARTY.md, README.md dist/H3VR2SaveEditor/
+          Copy-Item LICENSES dist/H3VR2SaveEditor/LICENSES -Recurse
+          Compress-Archive -Path dist/H3VR2SaveEditor -DestinationPath "H3VR2SaveEditor-$env:VERSION-windows-x64.zip"
+      - name: Package (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          mkdir pkg
+          cp -R dist/H3VR2SaveEditor.app pkg/
+          cp -R LICENSE THIRD_PARTY.md README.md LICENSES pkg/
+          ditto -c -k --sequesterRsrc pkg "H3VR2SaveEditor-$VERSION-macos-universal2.zip"
+      - name: Package (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          cp -R LICENSE THIRD_PARTY.md README.md LICENSES dist/H3VR2SaveEditor/
+          tar -C dist -czf "H3VR2SaveEditor-$VERSION-linux-x64.tar.gz" H3VR2SaveEditor
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: |
+            H3VR2SaveEditor-*.zip
+            H3VR2SaveEditor-*.tar.gz
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: assets
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: assets/*
+          generate_release_notes: true
