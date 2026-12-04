@@ -11,7 +11,7 @@ from h3vr2save.devices import adb, headset
 from h3vr2save.devices.adb import Device, find_adb, list_devices, subprocess_runner
 from h3vr2save.devices.headset import PACKAGE, STAGE, AdbError, Headset
 
-SERIAL = "2G0YC1ZG2Y08VX"
+SERIAL = "1WMHHTEST00001"
 SAVES = f"/sdcard/Android/data/{PACKAGE}/files/SaveData"
 DEVICES_OUT = (
     "List of devices attached\n"
