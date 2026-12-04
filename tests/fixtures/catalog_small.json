@@ -43,6 +43,10 @@
     {"key": "extref://footlong.base/FacilityFlag/BaseUpgrade/StoreA", "group": "BaseUpgrade",
      "min": 0, "max": 5, "initial": 0, "label": "Store Discount"},
     {"key": "extref://footlong.base/FacilityFlag/LevelUnlock_Bunker_3_Warehouses", "group": "LevelUnlock",
-     "min": 0, "max": 1, "initial": 0, "label": "Bunker 3 Warehouses"}
+     "min": 0, "max": 1, "initial": 0, "label": "Bunker 3 Warehouses"},
+    {"key": "extref://footlong.base/FacilityFlag/FoundMerchant_0_StarterMeat", "group": "Merchant",
+     "min": 1, "max": 2, "initial": 1, "label": "Starter Meat"},
+    {"key": "extref://footlong.base/FacilityFlag/FoundMerchant_1_PocketMeat", "group": "Merchant",
+     "min": 1, "max": 2, "initial": 1, "label": "Pocket Meat"}
   ]
 }

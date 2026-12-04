@@ -14141,6 +14141,38 @@
    "max": 1,
    "initial": 0,
    "label": "Bunker 5 Stilts"
+  },
+  {
+   "key": "extref://footlong.base/FacilityFlag/FoundMerchant_0_StarterMeat",
+   "group": "Merchant",
+   "min": 1,
+   "max": 2,
+   "initial": 1,
+   "label": "Starter Meat"
+  },
+  {
+   "key": "extref://footlong.base/FacilityFlag/FoundMerchant_1_PocketMeat",
+   "group": "Merchant",
+   "min": 1,
+   "max": 2,
+   "initial": 1,
+   "label": "Pocket Meat"
+  },
+  {
+   "key": "extref://footlong.base/FacilityFlag/FoundMerchant_2_FashionMeat",
+   "group": "Merchant",
+   "min": 1,
+   "max": 2,
+   "initial": 1,
+   "label": "Fashion Meat"
+  },
+  {
+   "key": "extref://footlong.base/FacilityFlag/FoundMerchant_3_HoardingMeat",
+   "group": "Merchant",
+   "min": 1,
+   "max": 2,
+   "initial": 1,
+   "label": "Hoarding Meat"
   }
  ]
 }

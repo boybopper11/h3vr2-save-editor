@@ -69,6 +69,10 @@ def classify_flag(key: str) -> tuple[str, str] | None:
         return "BaseUpgrade", rest[len("BaseUpgrade/"):]
     if rest.startswith("LevelUnlock_"):
         return "LevelUnlock", rest[len("LevelUnlock_"):]
+    # Hub merchants: each hub Store's StoreDef.facilityFlag (1 = locked, 2 = found/unlocked).
+    m = re.fullmatch(r"FoundMerchant_\d+_(\w+)", rest)
+    if m:
+        return "Merchant", m.group(1)
     return None
 
 
@@ -145,7 +149,7 @@ def build(g: GameData, game_version: str) -> tuple[dict, list[str]]:
         })
     items.sort(key=lambda i: i["id"])
 
-    # Flags: BaseUpgrade/* and LevelUnlock_* only, minus SKIP_FLAGS.
+    # Flags: BaseUpgrade/*, LevelUnlock_* and FoundMerchant_* only, minus SKIP_FLAGS.
     upgrade_for = {}
     for pid in g.of_class(NS + "BaseUpgradeDef"):
         t = g.trees[pid]

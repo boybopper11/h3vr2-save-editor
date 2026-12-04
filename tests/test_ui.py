@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 from PySide6.QtCore import QSettings, Qt
-from PySide6.QtWidgets import QFileDialog, QInputDialog, QMessageBox
+from PySide6.QtWidgets import QFileDialog, QGroupBox, QInputDialog, QMessageBox
 
 from fake_adb import FakeRunner
 from h3vr2save import service
@@ -28,6 +28,8 @@ COACH = "extref://footlong.base/CoachGun12g"
 CAPSULE = "extref://footlong.base/PowerupCapsule_Health"
 MEAT_CAP = "extref://footlong.base/FacilityFlag/BaseUpgrade/MeatCapacity"
 STORE_A = "extref://footlong.base/FacilityFlag/BaseUpgrade/StoreA"
+STARTER = "extref://footlong.base/FacilityFlag/FoundMerchant_0_StarterMeat"
+POCKET = "extref://footlong.base/FacilityFlag/FoundMerchant_1_PocketMeat"
 
 
 # --- harness -------------------------------------------------------------------------------
@@ -350,6 +352,23 @@ def test_flags_tab(qtbot, store, settings, tmp_path, profile_copy):
     assert fields.get_flags(w.profile)[MEAT_CAP] == 10
     w.flags.spin_for(STORE_A).setValue(2)
     assert fields.get_flags(w.profile)[STORE_A] == 2
+
+
+def test_merchant_checkboxes(qtbot, store, settings, tmp_path, profile_copy):
+    """Hub merchants show as Unlocked checkboxes: checked writes 2, unchecked writes 1."""
+    w = make_window(qtbot, store, settings, tmp_path)
+    w.open_folder(profile_copy)
+    titles = [b.title() for b in w.flags.widget().findChildren(QGroupBox)]
+    assert "Hub merchants" in titles
+    starter, pocket = w.flags.check_for(STARTER), w.flags.check_for(POCKET)
+    assert starter.isChecked()  # the fixture save has FoundMerchant_0_StarterMeat = 2
+    assert not pocket.isChecked() and POCKET not in fields.get_flags(w.profile)  # absent = 1
+    pocket.setChecked(True)
+    assert fields.get_flags(w.profile)[POCKET] == 2
+    starter.setChecked(False)
+    assert fields.get_flags(w.profile)[STARTER] == 1
+    w.flags.set_read_only(True)
+    assert not starter.isEnabled() and not pocket.isEnabled()
 
 
 def test_orphan_warning_row(qtbot, store, settings, tmp_path, profile_copy, monkeypatch):

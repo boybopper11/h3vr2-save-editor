@@ -7,7 +7,7 @@ blocked while values are filled in, and a value the widget cannot show as-is is 
 from __future__ import annotations
 
 from PySide6.QtCore import Signal
-from PySide6.QtWidgets import (QFormLayout, QGroupBox, QHBoxLayout, QLabel, QPushButton,
+from PySide6.QtWidgets import (QCheckBox, QFormLayout, QGroupBox, QHBoxLayout, QLabel, QPushButton,
                                QScrollArea, QSpinBox, QVBoxLayout, QWidget)
 
 from ..catalog import Catalog
@@ -198,7 +198,10 @@ class ProgressTab(QWidget):
             w.setEnabled(not ro)
 
 
-_GROUP_TITLES = {"BaseUpgrade": "Base upgrades", "LevelUnlock": "Facility level unlocks"}
+_GROUP_TITLES = {"BaseUpgrade": "Base upgrades", "LevelUnlock": "Facility level unlocks",
+                 "Merchant": "Hub merchants"}
+# Hub merchant flags: 1 = locked (the game's initial value), 2 = found, so the merchant shows in the hub.
+_MERCHANT_LOCKED, _MERCHANT_UNLOCKED = 1, 2
 
 
 class FlagsTab(QScrollArea):
@@ -212,15 +215,20 @@ class FlagsTab(QScrollArea):
         self.setWidgetResizable(True)
         self.profile: Profile | None = None
         self._spins: dict[str, QSpinBox] = {}
+        self._checks: dict[str, QCheckBox] = {}
         self.setWidget(QWidget())
 
     def spin_for(self, key: str) -> QSpinBox:
         return self._spins[key]
 
+    def check_for(self, key: str) -> QCheckBox:
+        return self._checks[key]
+
     def load(self, p: Profile, cat: Catalog) -> None:
         self.profile = p
         saved = fields.get_flags(p)
         self._spins = {}
+        self._checks = {}
         body = QWidget()
         outer = QVBoxLayout(body)
         groups: dict[str, QFormLayout] = {}
@@ -229,6 +237,17 @@ class FlagsTab(QScrollArea):
                 box = QGroupBox(_GROUP_TITLES.get(f.group, f.group))
                 groups[f.group] = QFormLayout(box)
                 outer.addWidget(box)
+            if f.group == "Merchant":
+                value = saved.get(f.key)
+                check = QCheckBox("Unlocked")
+                check.setChecked(isinstance(value, int) and not isinstance(value, bool)
+                                 and value >= _MERCHANT_UNLOCKED)
+                check.setToolTip(f.key + ("" if f.key in saved else "\n(not in this save yet)"))
+                check.toggled.connect(lambda on, key=f.key: self._write(
+                    key, _MERCHANT_UNLOCKED if on else _MERCHANT_LOCKED))
+                groups[f.group].addRow(f.label + ":", check)
+                self._checks[f.key] = check
+                continue
             lo = f.min if f.min is not None else 0
             hi = f.max if f.max is not None else INT_MAX
             value = saved.get(f.key)
@@ -243,7 +262,7 @@ class FlagsTab(QScrollArea):
             groups[f.group].addRow(label + ":", spin)
             self._spins[f.key] = spin
         if not cat.flags:
-            outer.addWidget(QLabel("This catalog lists no base upgrades or level unlocks."))
+            outer.addWidget(QLabel("This catalog lists no base upgrades, level unlocks or hub merchants."))
         outer.addStretch(1)
         self.setWidget(body)
 
@@ -251,6 +270,7 @@ class FlagsTab(QScrollArea):
         """Show nothing (the open save has no Flags file)."""
         self.profile = None
         self._spins = {}
+        self._checks = {}
         self.setWidget(QWidget())
 
     def _write(self, key: str, value: int) -> None:
@@ -260,5 +280,5 @@ class FlagsTab(QScrollArea):
         self.edited.emit()
 
     def set_read_only(self, ro: bool) -> None:
-        for s in self._spins.values():
-            s.setEnabled(not ro)
+        for w in (*self._spins.values(), *self._checks.values()):
+            w.setEnabled(not ro)
