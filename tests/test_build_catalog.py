@@ -70,10 +70,14 @@ def test_classify_flag(bc):
     assert bc.classify_flag(fp + "BaseUpgrade/StoreA") == ("BaseUpgrade", "StoreA")
     assert bc.classify_flag(fp + "LevelUnlock_Bunker_2_Offices") == ("LevelUnlock", "Bunker_2_Offices")
     assert bc.classify_flag(fp + "CheatA") is None
-    assert bc.classify_flag(fp + "LoadoutUnlock_1_Maintence") is None
     assert bc.classify_flag("extref://footlong.base/Other/BaseUpgrade/X") is None
     assert bc.classify_flag(fp + "BaseUpgrade/ExampleFlag") is None  # developer placeholder
     # hub merchants: FoundMerchant_<n>_<Name>, 1 = locked, 2 = found (hub Store components)
     assert bc.classify_flag(fp + "FoundMerchant_0_StarterMeat") == ("Merchant", "StarterMeat")
     assert bc.classify_flag(fp + "FoundMerchant_3_HoardingMeat") == ("Merchant", "HoardingMeat")
     assert bc.classify_flag(fp + "FoundMerchantX") is None
+    # facility loadouts: LoadoutUnlock_<n>_<Name>, 0 = locked, 1 = unlocked
+    assert bc.classify_flag(fp + "LoadoutUnlock_2_Sentry") == ("Loadout", "Sentry")
+    assert bc.classify_flag(fp + "LoadoutUnlock_1_Maintence") == ("Loadout", "Maintence")
+    # every loadout in the campaign menu, including Noisemaker (nothing in the game grants it)
+    assert bc.classify_flag(fp + "LoadoutUnlock_3_Noisemaker") == ("Loadout", "Noisemaker")

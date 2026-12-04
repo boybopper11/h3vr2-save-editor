@@ -31,5 +31,5 @@ if sys.platform == "darwin":
         coll,
         name="H3VR2SaveEditor.app",
         bundle_identifier="io.github.h3vr2saveeditor",
-        info_plist={"CFBundleShortVersionString": "0.1.0", "NSHighResolutionCapable": True},
+        info_plist={"CFBundleShortVersionString": "0.1.1", "NSHighResolutionCapable": True},
     )

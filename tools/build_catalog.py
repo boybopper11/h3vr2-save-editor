@@ -73,6 +73,10 @@ def classify_flag(key: str) -> tuple[str, str] | None:
     m = re.fullmatch(r"FoundMerchant_\d+_(\w+)", rest)
     if m:
         return "Merchant", m.group(1)
+    # Facility loadouts: each FacilityLoadout.unlockFlag (0 = locked, 1 = unlocked).
+    m = re.fullmatch(r"LoadoutUnlock_\d+_(\w+)", rest)
+    if m:
+        return "Loadout", m.group(1)
     return None
 
 
@@ -149,11 +153,19 @@ def build(g: GameData, game_version: str) -> tuple[dict, list[str]]:
         })
     items.sort(key=lambda i: i["id"])
 
-    # Flags: BaseUpgrade/*, LevelUnlock_* and FoundMerchant_* only, minus SKIP_FLAGS.
+    # Flags: BaseUpgrade/*, LevelUnlock_*, FoundMerchant_* and LoadoutUnlock_* only, minus SKIP_FLAGS.
     upgrade_for = {}
     for pid in g.of_class(NS + "BaseUpgradeDef"):
         t = g.trees[pid]
         upgrade_for[t.get("_flag", {}).get("_refId", "")] = t.get("m_Name", "")
+    # A loadout flag is labelled with its loadout's display name (the flag key misspells
+    # "Maintence"; the loadout shows "Maintenance").
+    loadout_for = {}
+    for pid in g.of_class("FacilityLoadout"):
+        t = g.trees[pid]
+        flag = t.get("unlockFlag", {}).get("_refId", "")
+        if flag and t.get("displayName"):
+            loadout_for[flag] = t["displayName"]
     flags = []
     for pid in g.of_class(NS + "FacilityFlagDef"):
         t = g.trees[pid]
@@ -165,7 +177,7 @@ def build(g: GameData, game_version: str) -> tuple[dict, list[str]]:
         flags.append({
             "key": key, "group": group,
             "min": int(t["_minValue"]), "max": int(t["_maxValue"]), "initial": int(t["_initialValue"]),
-            "label": humanize(upgrade_for.get(key) or last),
+            "label": loadout_for.get(key) or humanize(upgrade_for.get(key) or last),
         })
     flags.sort(key=lambda f: (f["group"], f["key"]))
 

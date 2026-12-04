@@ -30,6 +30,9 @@ MEAT_CAP = "extref://footlong.base/FacilityFlag/BaseUpgrade/MeatCapacity"
 STORE_A = "extref://footlong.base/FacilityFlag/BaseUpgrade/StoreA"
 STARTER = "extref://footlong.base/FacilityFlag/FoundMerchant_0_StarterMeat"
 POCKET = "extref://footlong.base/FacilityFlag/FoundMerchant_1_PocketMeat"
+MAINTENANCE = "extref://footlong.base/FacilityFlag/LoadoutUnlock_1_Maintence"
+SENTRY = "extref://footlong.base/FacilityFlag/LoadoutUnlock_2_Sentry"
+NOISEMAKER = "extref://footlong.base/FacilityFlag/LoadoutUnlock_3_Noisemaker"
 
 
 # --- harness -------------------------------------------------------------------------------
@@ -369,6 +372,25 @@ def test_merchant_checkboxes(qtbot, store, settings, tmp_path, profile_copy):
     assert fields.get_flags(w.profile)[STARTER] == 1
     w.flags.set_read_only(True)
     assert not starter.isEnabled() and not pocket.isEnabled()
+
+
+def test_loadout_checkboxes(qtbot, store, settings, tmp_path, profile_copy):
+    """Facility loadouts show as Unlocked checkboxes: checked writes 1, unchecked writes 0."""
+    w = make_window(qtbot, store, settings, tmp_path)
+    w.open_folder(profile_copy)
+    titles = [b.title() for b in w.flags.widget().findChildren(QGroupBox)]
+    assert "Facility loadouts" in titles
+    maint, sentry = w.flags.check_for(MAINTENANCE), w.flags.check_for(SENTRY)
+    assert maint.isChecked()  # the fixture save has LoadoutUnlock_1_Maintence = 1
+    assert not sentry.isChecked() and SENTRY not in fields.get_flags(w.profile)  # absent = 0
+    sentry.setChecked(True)
+    assert fields.get_flags(w.profile)[SENTRY] == 1
+    maint.setChecked(False)
+    assert fields.get_flags(w.profile)[MAINTENANCE] == 0
+    noise = w.flags.check_for(NOISEMAKER)  # every campaign loadout is unlockable
+    assert not noise.isChecked()
+    noise.setChecked(True)
+    assert fields.get_flags(w.profile)[NOISEMAKER] == 1
 
 
 def test_orphan_warning_row(qtbot, store, settings, tmp_path, profile_copy, monkeypatch):

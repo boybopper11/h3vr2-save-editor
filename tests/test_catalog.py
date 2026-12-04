@@ -96,7 +96,10 @@ def test_flags(cat):
     meat = cat.flags[0]
     assert (meat.group, meat.min, meat.max, meat.initial, meat.label) == (
         "BaseUpgrade", 0, 10, 0, "Meat Capacity")
-    assert {f.group for f in cat.flags} == {"BaseUpgrade", "LevelUnlock", "Merchant"}
+    assert {f.group for f in cat.flags} == {"BaseUpgrade", "LevelUnlock", "Merchant", "Loadout"}
+    sentry = next(f for f in cat.flags if f.key.endswith("LoadoutUnlock_2_Sentry"))
+    assert (sentry.group, sentry.min, sentry.max, sentry.initial, sentry.label) == (
+        "Loadout", 0, 1, 0, "Sentry")
     starter = next(f for f in cat.flags if f.key.endswith("FoundMerchant_0_StarterMeat"))
     assert (starter.group, starter.min, starter.max, starter.initial, starter.label) == (
         "Merchant", 1, 2, 1, "Starter Meat")

@@ -199,9 +199,11 @@ class ProgressTab(QWidget):
 
 
 _GROUP_TITLES = {"BaseUpgrade": "Base upgrades", "LevelUnlock": "Facility level unlocks",
-                 "Merchant": "Hub merchants"}
-# Hub merchant flags: 1 = locked (the game's initial value), 2 = found, so the merchant shows in the hub.
-_MERCHANT_LOCKED, _MERCHANT_UNLOCKED = 1, 2
+                 "Merchant": "Hub merchants", "Loadout": "Facility loadouts"}
+# Groups shown as an "Unlocked" checkbox: (locked value, unlocked value).
+# Hub merchants: 1 = locked (the game's initial value), 2 = found, so the merchant shows in the hub.
+# Facility loadouts: 0 = locked, 1 = unlocked, so the loadout can be chosen before a run.
+_UNLOCK_VALUES = {"Merchant": (1, 2), "Loadout": (0, 1)}
 
 
 class FlagsTab(QScrollArea):
@@ -237,14 +239,15 @@ class FlagsTab(QScrollArea):
                 box = QGroupBox(_GROUP_TITLES.get(f.group, f.group))
                 groups[f.group] = QFormLayout(box)
                 outer.addWidget(box)
-            if f.group == "Merchant":
+            if f.group in _UNLOCK_VALUES:
+                locked, unlocked = _UNLOCK_VALUES[f.group]
                 value = saved.get(f.key)
                 check = QCheckBox("Unlocked")
                 check.setChecked(isinstance(value, int) and not isinstance(value, bool)
-                                 and value >= _MERCHANT_UNLOCKED)
+                                 and value >= unlocked)
                 check.setToolTip(f.key + ("" if f.key in saved else "\n(not in this save yet)"))
-                check.toggled.connect(lambda on, key=f.key: self._write(
-                    key, _MERCHANT_UNLOCKED if on else _MERCHANT_LOCKED))
+                check.toggled.connect(lambda on, key=f.key, lo=locked, hi=unlocked: self._write(
+                    key, hi if on else lo))
                 groups[f.group].addRow(f.label + ":", check)
                 self._checks[f.key] = check
                 continue
@@ -262,7 +265,7 @@ class FlagsTab(QScrollArea):
             groups[f.group].addRow(label + ":", spin)
             self._spins[f.key] = spin
         if not cat.flags:
-            outer.addWidget(QLabel("This catalog lists no base upgrades, level unlocks or hub merchants."))
+            outer.addWidget(QLabel("This catalog lists no base upgrades, level unlocks, hub merchants or loadouts."))
         outer.addStretch(1)
         self.setWidget(body)
 

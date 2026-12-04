@@ -14829,6 +14829,30 @@
    "label": "Bunker 5 Stilts"
   },
   {
+   "key": "extref://footlong.base/FacilityFlag/LoadoutUnlock_1_Maintence",
+   "group": "Loadout",
+   "min": 0,
+   "max": 1,
+   "initial": 0,
+   "label": "Maintenance"
+  },
+  {
+   "key": "extref://footlong.base/FacilityFlag/LoadoutUnlock_2_Sentry",
+   "group": "Loadout",
+   "min": 0,
+   "max": 1,
+   "initial": 0,
+   "label": "Sentry"
+  },
+  {
+   "key": "extref://footlong.base/FacilityFlag/LoadoutUnlock_3_Noisemaker",
+   "group": "Loadout",
+   "min": 0,
+   "max": 1,
+   "initial": 0,
+   "label": "Noisemaker"
+  },
+  {
    "key": "extref://footlong.base/FacilityFlag/FoundMerchant_0_StarterMeat",
    "group": "Merchant",
    "min": 1,
