@@ -41,7 +41,11 @@ def test_not_writable(fixture_profile):
     for n in ("FacilityRunHistory", "PlayStats", "FacilityRunInProgress"):
         with pytest.raises(NotWritableError):
             p.set_data(n, {})
-    assert WRITABLE == {"Economy", "Experience", "VendOS", "Flags", "Inventory"}
+    for n in ("Settings", "Activities", "HubItemsAutosave", "WorkOrders", "Lessons"):
+        with pytest.raises(NotWritableError):
+            p.set_data(n, {})
+    assert WRITABLE == {"Economy", "Experience", "VendOS", "Flags", "Inventory",
+                        "Cosmetics", "ScanData", "Stores", "PlayerHubState"}
 
 
 def test_unknown_file_and_fields_survive(tmp_path, fixture_profile):

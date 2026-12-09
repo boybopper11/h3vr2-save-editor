@@ -17,6 +17,13 @@ ITEMS = ""
 # Top-level tree node for items that have no spawner folder.
 NO_FOLDER = "(No folder)"
 
+# Wear slot names as the save stores them (ItemWearableDef.slot 0..7).
+WEAR_SLOTS = ("Head", "Face", "Chest", "Belt", "Backpack", "Ears", "Gloves", "Outfit")
+
+# Items the editor never offers, even if a catalog lists them: the preorder gloves are remapped
+# to a paid module.
+EXCLUDED_ITEMS = frozenset({"extref://footlong.base/Item/Gloves_SausageLeather_Preorder"})
+
 
 @dataclass
 class CatalogItem:
@@ -29,6 +36,7 @@ class CatalogItem:
     spawnable: bool
     storable: bool
     bounds_center: tuple[float, float, float] | None
+    wear_slot: str | None = None  # one of WEAR_SLOTS for items the player can wear
 
 
 @dataclass
@@ -38,6 +46,12 @@ class CatalogFlag:
     min: int | None
     max: int | None
     initial: int | None
+    label: str
+
+
+@dataclass
+class CatalogScannable:
+    id: str
     label: str
 
 
@@ -57,6 +71,7 @@ def _item(d: dict) -> CatalogItem:
         spawnable=bool(d.get("spawnable", False)),
         storable=bool(d.get("storable", False)),
         bounds_center=tuple(bc) if bc is not None else None,
+        wear_slot=d.get("wearSlot") if d.get("wearSlot") in WEAR_SLOTS else None,
     )
 
 
@@ -68,12 +83,13 @@ def _flag(d: dict) -> CatalogFlag:
 
 class Catalog:
     def __init__(self, game_version: str, items: list[CatalogItem], flags: list[CatalogFlag],
-                 folder_labels: dict[str, str]):
+                 folder_labels: dict[str, str], scannables: list[CatalogScannable] | None = None):
         self.game_version = game_version
-        self.items = items
+        self.items = [i for i in items if i.id not in EXCLUDED_ITEMS]
         self.flags = flags
         self.folder_labels = folder_labels
-        self._by_id = {i.id: i for i in items}
+        self.scannables = list(scannables or [])  # WienRpedia scannables, sorted by label
+        self._by_id = {i.id: i for i in self.items}
 
     @classmethod
     def load(cls, path: str | Path) -> Catalog:
@@ -83,6 +99,8 @@ class Catalog:
             items=[_item(i) for i in d["items"]],
             flags=[_flag(f) for f in d.get("flags", [])],
             folder_labels=dict(d.get("folderLabels", {})),
+            scannables=[CatalogScannable(id=s["id"], label=s.get("label") or _last_segment(s["id"]))
+                        for s in d.get("scannables", [])],
         )
 
     def by_id(self, item_id: str) -> CatalogItem | None:

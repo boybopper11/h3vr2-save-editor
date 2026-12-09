@@ -70,6 +70,23 @@ run in the game, quit, then try again.
 
 Items you add to storage start with capsules only until the full item data has been verified.
 
+## What it edits
+
+You can edit money and resources, XP and level, VendO spawner unlocks, base upgrades, level
+unlocks, hub merchants, loadouts and story NPCs, items added to storage, worn gear, cosmetics
+(gloves and outfit), store stock (prices and items) and scans. It writes only these save files:
+Economy, Experience, VendOS, Flags, Inventory, Cosmetics, ScanData, Stores and PlayerHubState.
+
+- **Worn gear:** what you wear in the hub (head, face, chest, belt, backpack, ears). A slot whose
+  item still holds things in its pockets cannot be changed: empty its pockets in the game first.
+  Health, body pockets and status effects are never changed.
+- **Cosmetics:** your gloves and outfit, picked from every glove and outfit in the game.
+- **Store stock:** the price and item of each box on the hub shop shelves. Boxes are never added
+  or removed. The game restocks shops after you complete a facility level, which replaces edited
+  stock.
+- **Scans:** which WienRpedia entries are scanned, with **Mark all scanned**.
+- **Story NPCs:** on Base & Levels, whether Canned Meat has been rescued and shows in the hub.
+
 ## Backups and restoring
 
 Backups go to `<Documents>/My Games/H3VR2_SaveBackups` (you can choose another folder in

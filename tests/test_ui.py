@@ -815,10 +815,12 @@ def _rewrite(profile: Path, name: str, change) -> None:
 
 def _tabs_of(w):
     return {"Economy": w.economy, "Experience": w.progress, "VendOS": w.spawner,
-            "Flags": w.flags, "Inventory": w.storage}
+            "Flags": w.flags, "Inventory": w.storage, "PlayerHubState": w.gear,
+            "Cosmetics": w.cosmetics, "Stores": w.stock, "ScanData": w.scans}
 
 
-@pytest.mark.parametrize("name", ["Economy", "Experience", "Flags", "Inventory"])
+@pytest.mark.parametrize("name", ["Economy", "Experience", "Flags", "Inventory", "PlayerHubState",
+                                  "Cosmetics", "Stores", "ScanData"])
 def test_missing_file_tab_says_not_in_this_save(qtbot, store, settings, tmp_path, profile_copy, name):
     """I1: a save without one of the edited files opens; that tab is cleared and disabled,
     every other tab shows the new save (never a mix of two saves)."""

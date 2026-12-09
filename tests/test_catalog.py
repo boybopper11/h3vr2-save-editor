@@ -4,7 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from h3vr2save.catalog import ITEMS, NO_FOLDER, Catalog, CatalogItem, pick_catalog
+from h3vr2save.catalog import (EXCLUDED_ITEMS, ITEMS, NO_FOLDER, WEAR_SLOTS, Catalog, CatalogItem,
+                               CatalogScannable, pick_catalog)
 
 FIXTURE = Path(__file__).parent / "fixtures" / "catalog_small.json"
 COACH = "extref://footlong.base/CoachGun12g"
@@ -22,7 +23,7 @@ def names(items):
 
 def test_load(cat):
     assert cat.game_version == "20261119E"
-    assert len(cat.items) == 7
+    assert len(cat.items) == 15
     coach = cat.by_id(COACH)
     assert isinstance(coach, CatalogItem)
     assert coach.name == "Coach Gun 12ga"
@@ -96,7 +97,7 @@ def test_flags(cat):
     meat = cat.flags[0]
     assert (meat.group, meat.min, meat.max, meat.initial, meat.label) == (
         "BaseUpgrade", 0, 10, 0, "Meat Capacity")
-    assert {f.group for f in cat.flags} == {"BaseUpgrade", "LevelUnlock", "Merchant", "Loadout"}
+    assert {f.group for f in cat.flags} == {"BaseUpgrade", "LevelUnlock", "Merchant", "Loadout", "NPC"}
     sentry = next(f for f in cat.flags if f.key.endswith("LoadoutUnlock_2_Sentry"))
     assert (sentry.group, sentry.min, sentry.max, sentry.initial, sentry.label) == (
         "Loadout", 0, 1, 0, "Sentry")
@@ -189,3 +190,64 @@ def test_app_does_not_import_build_tools():
     src = Path(__file__).parent.parent / "src" / "h3vr2save"
     for path in src.rglob("*.py"):
         assert banned_imports(path.read_text(encoding="utf-8")) == set(), path
+
+
+def test_wear_slot(cat):
+    assert cat.by_id("extref://footlong.base/Shooting Gloves").wear_slot == "Gloves"
+    assert cat.by_id("extref://footlong.base/Item/UtilityRig").wear_slot == "Chest"
+    assert cat.by_id(COACH).wear_slot is None
+    assert {i.wear_slot for i in cat.items} <= set(WEAR_SLOTS) | {None}
+
+
+def test_scannables(cat):
+    assert cat.scannables[0] == CatalogScannable(
+        id="extref://footlong.base/Scannable/Scannable_Facility_AlarmButton", label="Alarm Button")
+    assert [s.label for s in cat.scannables] == ["Alarm Button", "Extruder", "SoSec Guard", "Tesla Weenie"]
+
+
+def test_npc_flag(cat):
+    canned = next(f for f in cat.flags if f.group == "NPC")
+    assert (canned.key, canned.min, canned.max, canned.initial, canned.label) == (
+        "extref://footlong.base/FacilityFlag/CannedMeat", 1, 2, 1, "Canned Meat")
+
+
+def test_old_schema_has_no_wear_slots_or_scannables(tmp_path):
+    c = _catalog(tmp_path, items=[{"id": "extref://footlong.base/A", "name": "A"}])
+    assert c.items[0].wear_slot is None
+    assert c.scannables == []
+
+
+def test_excluded_items_dropped_on_load(tmp_path):
+    preorder = "extref://footlong.base/Item/Gloves_SausageLeather_Preorder"
+    assert preorder in EXCLUDED_ITEMS
+    c = _catalog(tmp_path, items=[{"id": preorder, "name": "P", "wearSlot": "Gloves"},
+                                  {"id": "extref://footlong.base/A", "name": "A"}])
+    assert [i.id for i in c.items] == ["extref://footlong.base/A"]
+    assert c.by_id(preorder) is None
+
+
+SHIPPED = Path(__file__).parent.parent / "catalog"
+
+
+@pytest.mark.parametrize("version", ["20261119E", "20261124C", "20261203K", "20261203O"])
+def test_shipped_catalogs(version):
+    """The regenerated catalogs: wear slots, real scannables, no preorder gloves, and (K, O)
+    the Canned Meat switch."""
+    raw = json.loads((SHIPPED / f"{version}.json").read_text(encoding="utf-8"))
+    assert all("wearSlot" in i for i in raw["items"])
+    assert not any("Gloves_SausageLeather_Preorder" in i["id"] for i in raw["items"])
+    c = Catalog.load(SHIPPED / f"{version}.json")
+    gloves = [i for i in c.items if i.wear_slot == "Gloves"]
+    assert len(gloves) >= 40
+    assert any(i.wear_slot == "Outfit" for i in c.items)
+    ids = {s.id for s in c.scannables}
+    assert "extref://footlong.base/Scannable/Scannable_Sosig_SoSecGuard" in ids   # through a ScannableSet
+    assert not any("Test" in s.id for s in c.scannables)
+    for name in ("Scannable_Sosig_Infected", "Scannable_Sosig_Greydog", "Scannable_Sosig_Greydog_Fast"):
+        assert "extref://footlong.base/Scannable/" + name in ids
+    assert c.by_id("extref://footlong.base/Item/Gloves_Camo_7").name == "Gloves Camo 7"
+    npc = [f for f in c.flags if f.group == "NPC"]
+    if version in ("20261203K", "20261203O"):
+        assert [(f.key, f.min, f.max, f.initial, f.label) for f in npc] == [
+            ("extref://footlong.base/FacilityFlag/CannedMeat", 1, 2, 1, "Canned Meat")]
+    assert all(f.group == "Merchant" for f in c.flags if "FoundMerchant_" in f.key)

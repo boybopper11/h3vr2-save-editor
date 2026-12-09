@@ -25,18 +25,23 @@ from ..catalog import Catalog, pick_catalog
 from ..devices.adb import find_adb, subprocess_runner
 from ..model import fields
 from ..model.guards import run_state
+from ..model import scans, stores, wearables
 from ..model.inventory import inventory_pages, list_inventory
 from ..model.locate import NotASaveError, profile_folders
 from ..model.profile import Profile
 from . import workers
+from .cosmetics_tab import CosmeticsTab
 from .editor_tabs import EconomyTab, FlagsTab, ProgressTab
+from .gear_tab import GearTab
 from .inventory_tab import InventoryTab
 from .manual_dialog import ManualModeDialog
 from .restore_dialog import RestoreDialog, RestoreTarget
 from .settings import AppSettings, SettingsDialog, offer_adb_download
 from .sources import (BackupSource, FolderSource, HeadsetSource, SourcesPanel, listing_headsets,
                       orphan_text)
+from .scans_tab import ScansTab
 from .spawner_tab import NO_UNLOCK_LIST, SpawnerTab
+from .stores_tab import StoresTab
 
 APP_NAME = "H3VR2 Save Editor"
 MANUAL_BUTTON = "Manual mode: edit a save on this computer…"
@@ -44,6 +49,11 @@ ABOUT_TEXT = (
     "H3VR2 Save Editor\n\n"
     "Single-player save tool. It never reads, changes or creates run, score or stats data. "
     "Restoring copies your own backup back unchanged.\n\n"
+    "You can edit money and resources, XP and level, VendO spawner unlocks, base upgrades, "
+    "level unlocks, hub merchants, loadouts and story NPCs, items added to storage, worn gear, "
+    "cosmetics (gloves and outfit), store stock (prices and items) and scans. It writes only "
+    "these save files: Economy, Experience, VendOS, Flags, Inventory, Cosmetics, ScanData, "
+    "Stores and PlayerHubState.\n\n"
     "Every save and restore first backs up what it replaces and checks the written files "
     "afterwards. Writing to a headset is refused while the game is running or a run is in "
     "progress (a run state that cannot be read also refuses). Saving edits also needs a save "
@@ -67,7 +77,8 @@ def default_catalog_loader(game_version: str | None) -> Catalog:
 
 # The file each tab shows, and the tab's attribute on MainWindow.
 _TAB_FILES = (("Economy", "economy"), ("Experience", "progress"), ("VendOS", "spawner"),
-              ("Flags", "flags"), ("Inventory", "storage"))
+              ("Flags", "flags"), ("Inventory", "storage"), ("PlayerHubState", "gear"),
+              ("Cosmetics", "cosmetics"), ("Stores", "stock"), ("ScanData", "scans"))
 NOT_IN_SAVE = " (not in this save)"
 
 
@@ -92,6 +103,48 @@ def _read_inventory(p: Profile, cat: Catalog) -> None:
     list_inventory(p, cat)
 
 
+def _object(p: Profile, name: str) -> dict:
+    data = p.data(name)
+    if not isinstance(data, dict):
+        raise ValueError("the data is not an object")
+    return data
+
+
+def _read_cosmetics(p: Profile) -> None:
+    entries = _object(p, "Cosmetics").get("EquippedCosmetics")
+    if entries is not None and not isinstance(entries, list):
+        raise ValueError("the equipped cosmetics are not a list")
+    for slot in wearables.COSMETIC_SLOTS:
+        wearables.get_cosmetic(p, slot)
+
+
+def _read_hub(p: Profile) -> None:
+    state = _object(p, "PlayerHubState").get("PlayerState")
+    if state is not None and not isinstance(state, dict):
+        raise ValueError("the player state is not an object")
+    if isinstance(state, dict) and "Wearables" in state and not isinstance(state["Wearables"], list):
+        raise ValueError("the worn gear is not a list")
+    for slot in wearables.GEAR_SLOTS:
+        wearables.get_gear(p, slot)
+        wearables.gear_has_contents(p, slot)
+
+
+def _read_stores(p: Profile) -> None:
+    states = _object(p, "Stores").get("storeStates")
+    if states is not None and not isinstance(states, dict):
+        raise ValueError("the stores are not a list of named stores")
+    for state in (states or {}).values():
+        if not isinstance(state, dict) or not isinstance(state.get("boxes", []), list):
+            raise ValueError("a store's boxes are not a list")
+    stores.list_boxes(p)
+
+
+def _read_scans(p: Profile) -> None:
+    ids = _object(p, "ScanData").get("ScannedScannables")
+    if ids is not None and not isinstance(ids, list):
+        raise ValueError("the scanned entries are not a list")
+
+
 def check_profile(p: Profile, cat: Catalog) -> frozenset[str]:
     """Read everything the tabs will show, off the UI thread, so a save is only switched to once
     all of it can be shown. Returns the names of the tab files the save does not have (those
@@ -103,6 +156,10 @@ def check_profile(p: Profile, cat: Catalog) -> frozenset[str]:
         "VendOS": _read_vendos,
         "Flags": _read_flags,
         "Inventory": lambda q: _read_inventory(q, cat),
+        "PlayerHubState": _read_hub,
+        "Cosmetics": _read_cosmetics,
+        "Stores": _read_stores,
+        "ScanData": _read_scans,
     }
     names = set(p.names())
     for name, _ in _TAB_FILES:
@@ -190,11 +247,15 @@ class MainWindow(QMainWindow):
 
         self.economy, self.progress = EconomyTab(), ProgressTab()
         self.spawner, self.flags, self.storage = SpawnerTab(), FlagsTab(), InventoryTab()
+        self.gear, self.cosmetics = GearTab(), CosmeticsTab()
+        self.stock, self.scans = StoresTab(), ScansTab()  # not self.store: that is the BackupStore
         self.tabs = QTabWidget()
         self._titles: dict[QWidget, str] = {}
         for widget, title in ((self.economy, "Economy"), (self.progress, "Progress"),
                               (self.spawner, "Spawner"), (self.flags, "Base && Levels"),
-                              (self.storage, "Storage")):
+                              (self.storage, "Storage"), (self.gear, "Worn gear"),
+                              (self.cosmetics, "Cosmetics"), (self.stock, "Store stock"),
+                              (self.scans, "Scans")):
             self.tabs.addTab(widget, title)  # "&&" shows a literal "&"
             self._titles[widget] = title
             widget.edited.connect(self._on_edited)
@@ -233,7 +294,8 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(split)
 
     def _tab_widgets(self):
-        return (self.economy, self.progress, self.spawner, self.flags, self.storage)
+        return (self.economy, self.progress, self.spawner, self.flags, self.storage, self.gear,
+                self.cosmetics, self.stock, self.scans)
 
     # --- state ---------------------------------------------------------------------------
 
@@ -480,7 +542,10 @@ class MainWindow(QMainWindow):
         self._version, self._missing = version, frozenset(missing)
         loads = {"economy": lambda: self.economy.load(p), "progress": lambda: self.progress.load(p),
                  "spawner": lambda: self.spawner.load(p, cat),
-                 "flags": lambda: self.flags.load(p, cat), "storage": lambda: self.storage.load(p, cat)}
+                 "flags": lambda: self.flags.load(p, cat), "storage": lambda: self.storage.load(p, cat),
+                 "gear": lambda: self.gear.load(p, cat),
+                 "cosmetics": lambda: self.cosmetics.load(p, cat),
+                 "stock": lambda: self.stock.load(p, cat), "scans": lambda: self.scans.load(p, cat)}
         for name, attr in _TAB_FILES:
             tab = getattr(self, attr)
             i = self.tabs.indexOf(tab)

@@ -15,6 +15,7 @@ from ..levels import HAS_LEVELS, MAX_LEVEL, XP_LIMIT, level_for_xp, xp_for_level
 from ..model import fields
 from ..model.fields import INT_MAX, Economy
 from ..model.profile import Profile
+from .widgets import no_wheel_unless_focused
 
 
 # Storage capacity per BaseUpgrade/<Res>Capacity level (docs/research.md, Step 4); 500 at level 0.
@@ -42,6 +43,7 @@ def _spin(lo: int, hi: int) -> QSpinBox:
     s.setRange(lo, hi)
     s.setGroupSeparatorShown(True)
     s.setKeyboardTracking(False)  # write when typing is finished, not per keystroke
+    no_wheel_unless_focused(s)  # a wheel tick while scrolling the page must not write
     return s
 
 
@@ -199,11 +201,14 @@ class ProgressTab(QWidget):
 
 
 _GROUP_TITLES = {"BaseUpgrade": "Base upgrades", "LevelUnlock": "Facility level unlocks",
-                 "Merchant": "Hub merchants", "Loadout": "Facility loadouts"}
+                 "Merchant": "Hub merchants", "Loadout": "Facility loadouts", "NPC": "Story NPCs"}
 # Groups shown as an "Unlocked" checkbox: (locked value, unlocked value).
 # Hub merchants: 1 = locked (the game's initial value), 2 = found, so the merchant shows in the hub.
 # Facility loadouts: 0 = locked, 1 = unlocked, so the loadout can be chosen before a run.
-_UNLOCK_VALUES = {"Merchant": (1, 2), "Loadout": (0, 1)}
+# Story NPCs (e.g. Canned Meat): 1 = not rescued (initial), 2 = rescued, so the NPC is in the hub.
+_UNLOCK_VALUES = {"Merchant": (1, 2), "Loadout": (0, 1), "NPC": (1, 2)}
+# The checkbox text per group (default "Unlocked").
+_CHECK_TEXT = {"NPC": "Rescued"}
 
 
 class FlagsTab(QScrollArea):
@@ -242,7 +247,7 @@ class FlagsTab(QScrollArea):
             if f.group in _UNLOCK_VALUES:
                 locked, unlocked = _UNLOCK_VALUES[f.group]
                 value = saved.get(f.key)
-                check = QCheckBox("Unlocked")
+                check = QCheckBox(_CHECK_TEXT.get(f.group, "Unlocked"))
                 check.setChecked(isinstance(value, int) and not isinstance(value, bool)
                                  and value >= unlocked)
                 check.setToolTip(f.key + ("" if f.key in saved else "\n(not in this save yet)"))

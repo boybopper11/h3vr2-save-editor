@@ -60,8 +60,11 @@ def kind_matches(P: set[str], wo: int, ref_id: str) -> list[str]:
 SKIP_FLAGS = {FLAG_PREFIX + "BaseUpgrade/ExampleFlag"}
 
 
-def classify_flag(key: str) -> tuple[str, str] | None:
-    """(group, last segment) for flags the editor shows, or None for flags it leaves out."""
+def classify_flag(key: str, npc_flags: set[str] | frozenset[str] = frozenset()) -> tuple[str, str] | None:
+    """(group, last segment) for flags the editor shows, or None for flags it leaves out.
+
+    npc_flags are the flags a trapped-NPC rescue sets (trapped_npc_flags); those that are not
+    merchants form the "NPC" group (today only CannedMeat: 1 = not rescued, 2 = in the hub)."""
     if key in SKIP_FLAGS or not key.startswith(FLAG_PREFIX):
         return None
     rest = key[len(FLAG_PREFIX):]
@@ -77,7 +80,76 @@ def classify_flag(key: str) -> tuple[str, str] | None:
     m = re.fullmatch(r"LoadoutUnlock_\d+_(\w+)", rest)
     if m:
         return "Loadout", m.group(1)
+    if key in npc_flags:
+        return "NPC", rest.rsplit("/", 1)[-1]
     return None
+
+
+# (definition class, field holding the flag it uses). A flag only does something in the game if one of
+# these points at it; HomeApartment, StoreB/StoreC and the Infected Reach level flag are referenced by
+# nothing in the data or the hub/home/store scenes (checked 2026-12-04), so they stay out of the editor.
+FLAG_USERS = [(NS + "BaseUpgradeDef", "_flag"), ("FacilityLevel", "unlockFlag"),
+              (NS + "StoreDef", "facilityFlag"), ("FacilityLoadout", "unlockFlag")]
+
+
+TRAPPED_NPC = "LevelLayoutModifierTrappedNPC"
+
+
+def trapped_npc_flags(g: GameData) -> set[str]:
+    """Flags set by rescuing a trapped NPC: LevelLayoutModifierTrappedNPC entries in a
+    FacilityLevel's serialized references (CannedMeat in Bunker 3, and the hub merchants)."""
+    out = set()
+    for pid in g.of_class("FacilityLevel"):
+        for entry in (g.trees[pid].get("references") or {}).get("RefIds") or []:
+            if (entry.get("type") or {}).get("class") != TRAPPED_NPC:
+                continue
+            ref = ((entry.get("data") or {}).get("flag") or {}).get("_refId", "")
+            if ref:
+                out.add(ref)
+    return out
+
+
+def flags_in_use(g: GameData) -> set[str]:
+    """Every flag ref id that a base upgrade, level, store, loadout or trapped-NPC rescue points at."""
+    used = trapped_npc_flags(g)
+    for script, field in FLAG_USERS:
+        for pid in g.of_class(script):
+            ref = (g.trees[pid].get(field) or {}).get("_refId", "")
+            if ref:
+                used.add(ref)
+    return used
+
+
+# ItemWearableDef.slot (enum ItemWearableDef.Slot); the save stores the slot by name.
+WEAR_SLOTS = ("Head", "Face", "Chest", "Belt", "Backpack", "Ears", "Gloves", "Outfit")
+
+# Items the editor must never offer. The preorder gloves are remapped to the paid
+# footlong.preorder_meta module (its manifest's RefIdRemaps, which load_core cannot see).
+EXCLUDED_ITEMS = {PREFIX + "Item/Gloves_SausageLeather_Preorder"}
+
+
+TEST_SCANNABLE_SET = PREFIX + "ScannableSet/Test Set"
+
+
+def scannables(g: GameData) -> list[dict]:
+    """[{id, label}] for every ScannableDef except test entries (members of ScannableSet/Test Set,
+    or a name starting with "Test "), sorted by label. Infected and the Greydogs are on no
+    WienRpedia page but are real enemies the game records scans of, so they are included."""
+    test = set()
+    for pid in g.of_class(NS + "ScannableSetDef"):
+        t = g.trees[pid]
+        if (t.get("RefId") or {}).get("_refId", "") == TEST_SCANNABLE_SET:
+            test.update(r.get("_refId", "") for r in t.get("scannables") or [])
+    out = []
+    for pid in g.of_class(NS + "ScannableDef"):
+        t = g.trees[pid]
+        ref = (t.get("RefId") or {}).get("_refId", "")
+        name = ref.rsplit("/", 1)[-1]
+        if not ref or ref in test or name.startswith("Test ") or (t.get("m_Name") or "").startswith("Test "):
+            continue
+        out.append({"id": ref, "label": t.get("displayName") or humanize(name)})
+    out.sort(key=lambda s: (s["label"].casefold(), s["id"]))
+    return out
 
 
 def humanize(name: str) -> str:
@@ -129,6 +201,17 @@ def build(g: GameData, game_version: str) -> tuple[dict, list[str]]:
             storable_kinds[kind] += 1
         if spawner is None and storable is None:
             continue
+        if ref_id in EXCLUDED_ITEMS:
+            report.append(f"excluded {ref_id}")
+            continue
+        wear_slot = None
+        wearable_def = P.get(NS + "ItemWearableDef")
+        if wearable_def is not None:
+            slot = wearable_def.get("slot")
+            if isinstance(slot, int) and 0 <= slot < len(WEAR_SLOTS):
+                wear_slot = WEAR_SLOTS[slot]
+            else:
+                report.append(f"WARNING {ref_id}: unknown wearable slot {slot!r}")
         key = g.key_of(pid) or ref_id[len(PREFIX):]
         name = (spawner.get("_itemName") or "").strip() if spawner else ""
         folders = []
@@ -142,7 +225,7 @@ def build(g: GameData, game_version: str) -> tuple[dict, list[str]]:
         bounds = t.get("_bounds", {}).get("m_Center")
         items.append({
             "id": ref_id,
-            "name": name or key.rsplit("/", 1)[-1] or t.get("m_Name", ""),
+            "name": name or humanize(key.rsplit("/", 1)[-1] or t.get("m_Name", "")),
             "kind": kind,
             "folders": folders,
             "hidden": bool(spawner and spawner.get("_isHidden")),
@@ -150,10 +233,12 @@ def build(g: GameData, game_version: str) -> tuple[dict, list[str]]:
             "spawnable": spawner is not None,
             "storable": storable is not None,
             "boundsCenter": [round(bounds[a], 6) for a in "xyz"] if bounds else None,
+            "wearSlot": wear_slot,
         })
     items.sort(key=lambda i: i["id"])
 
-    # Flags: BaseUpgrade/*, LevelUnlock_*, FoundMerchant_* and LoadoutUnlock_* only, minus SKIP_FLAGS.
+    # Flags: BaseUpgrade/*, LevelUnlock_*, FoundMerchant_*, LoadoutUnlock_* and trapped-NPC flags only,
+    # minus SKIP_FLAGS and flags nothing uses.
     upgrade_for = {}
     for pid in g.of_class(NS + "BaseUpgradeDef"):
         t = g.trees[pid]
@@ -167,11 +252,13 @@ def build(g: GameData, game_version: str) -> tuple[dict, list[str]]:
         if flag and t.get("displayName"):
             loadout_for[flag] = t["displayName"]
     flags = []
+    used = flags_in_use(g)
+    npc = trapped_npc_flags(g)
     for pid in g.of_class(NS + "FacilityFlagDef"):
         t = g.trees[pid]
         key = t["RefId"]["_refId"]
-        classified = classify_flag(key)
-        if classified is None:
+        classified = classify_flag(key, npc)
+        if classified is None or key not in used:
             continue
         group, last = classified
         flags.append({
@@ -188,6 +275,11 @@ def build(g: GameData, game_version: str) -> tuple[dict, list[str]]:
                   f"(spawnable {spawnable}, storable {storable_n}, "
                   f"storable-only {sum(1 for i in items if not i['spawnable'])}); "
                   f"folders {len(folder_labels)}; flags {len(flags)}")
+    wear = Counter(i["wearSlot"] for i in items if i["wearSlot"])
+    report.append("wearSlot: " + ", ".join(f"{s} {wear[s]}" for s in WEAR_SLOTS))
+    scans = scannables(g)
+    report.append(f"scannables {len(scans)}; NPC flags: "
+                  + (", ".join(f["key"] for f in flags if f["group"] == "NPC") or "none"))
     report.append("items matching more than one kind rule: " + (str(len(overlaps)) if overlaps else "none"))
     report.extend("  " + o for o in overlaps)
     report.append("kind counts vs docs/research.md (all ItemDefs | storable ItemDefs):")
@@ -205,7 +297,7 @@ def build(g: GameData, game_version: str) -> tuple[dict, list[str]]:
         report.append(f"WARNING: only {spawnable} spawnable items (expected 628 or more)")
 
     catalog = {"gameVersion": game_version, "folderLabels": dict(sorted(folder_labels.items())),
-               "items": items, "flags": flags}
+               "items": items, "flags": flags, "scannables": scans}
     return catalog, report
 
 

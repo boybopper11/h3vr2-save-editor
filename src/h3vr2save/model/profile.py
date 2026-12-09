@@ -11,7 +11,8 @@ from pathlib import Path
 
 from .errors import NotWritableError, ProfileNotFoundError
 
-WRITABLE: frozenset[str] = frozenset({"Economy", "Experience", "VendOS", "Flags", "Inventory"})
+WRITABLE: frozenset[str] = frozenset({"Economy", "Experience", "VendOS", "Flags", "Inventory",
+                                      "Cosmetics", "ScanData", "Stores", "PlayerHubState"})
 
 SUBDIR = "footlong.base"
 SUFFIX = ".json.gz"

@@ -149,7 +149,8 @@
     0.003581,
     -0.045946,
     -0.030694
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/AK74Magazine_545x39_Bakelite30rd",
@@ -169,7 +170,8 @@
     0.0,
     -0.086903,
     -0.006824
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/AK74Magazine_545x39_Bakelite45rd",
@@ -189,7 +191,8 @@
     0.0,
     -0.115393,
     0.014062
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/AK74Magazine_545x39_Molot10rd",
@@ -209,7 +212,8 @@
     0.0,
     -0.04035,
     -0.026977
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/AK74Magazine_545x39_Plum30rd",
@@ -229,7 +233,8 @@
     0.0,
     -0.086903,
     -0.006158
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/AK74Magazine_545x39_Polyamide20rd",
@@ -249,7 +254,8 @@
     0.0,
     -0.056659,
     -0.021326
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/AK74Magazine_545x39_Polymer30rd",
@@ -269,7 +275,8 @@
     0.0,
     -0.086903,
     -0.006158
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/AKM",
@@ -289,7 +296,8 @@
     0.00975,
     -0.045681,
     -0.051436
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/AKMagazine_762x39_Bakelite30rd",
@@ -309,7 +317,8 @@
     0.0,
     -0.086664,
     0.006865
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/AKMagazine_762x39_Bakelite40rd",
@@ -329,7 +338,8 @@
     0.0,
     -0.09952,
     0.027168
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/AKMagazine_762x39_Stamped10rd",
@@ -349,7 +359,8 @@
     0.0,
     -0.041433,
     -0.023474
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/AKMagazine_762x39_Stamped20rd",
@@ -369,7 +380,8 @@
     0.0,
     -0.065396,
     -0.010261
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/AKMagazine_762x39_Stamped30rd",
@@ -389,7 +401,8 @@
     0.0,
     -0.084571,
     0.006803
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/AKMagazine_762x39_Stamped40rd",
@@ -409,7 +422,8 @@
     0.0,
     -0.097732,
     0.027041
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Adapter_ContenderG2Rail",
@@ -429,7 +443,8 @@
     0.0,
     0.01406,
     0.051995
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Adapter_HandleRailFlat",
@@ -449,7 +464,8 @@
     0.0,
     0.0044,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Adapter_HandleRailGoose",
@@ -469,7 +485,8 @@
     0.0,
     -0.004875,
     0.070949
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Adapter_PistolRailBridge",
@@ -489,7 +506,8 @@
     -0.006097,
     0.025775,
     -0.05781
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Adapter_PistolRailHalf",
@@ -509,7 +527,8 @@
     -0.00065,
     0.023197,
     -0.056004
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Adapter_PistolRailUniversal",
@@ -529,7 +548,8 @@
     0.0,
     0.022792,
     -0.044007
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Adapter_RSRRailAdapter_1913Rail",
@@ -549,7 +569,8 @@
     0.013675,
     0.008125,
     0.005
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Adapter_SVDUniversal_RSR303M",
@@ -569,7 +590,8 @@
     0.001375,
     0.0145,
     0.068125
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/BallisticBlock_AR500Steel_3_175mm",
@@ -589,7 +611,8 @@
     0.0,
     -0.0,
     0.0025
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/BallisticBlock_AR500Steel_6_35mm",
@@ -609,7 +632,8 @@
     0.0,
     0.0,
     0.0025
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/BallisticBlock_Aluminium_10mm",
@@ -629,7 +653,8 @@
     0.0,
     0.0,
     0.0025
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/BallisticBlock_Aluminium_20mm",
@@ -649,7 +674,8 @@
     0.0,
     -0.0,
     0.0025
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/BallisticBlock_Concrete_10mm",
@@ -669,7 +695,8 @@
     0.0,
     0.0,
     0.0025
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/BallisticBlock_Concrete_25mm",
@@ -689,7 +716,8 @@
     0.0,
     0.0,
     0.0025
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/BallisticBlock_Concrete_50mm",
@@ -709,7 +737,8 @@
     0.0,
     0.0,
     0.0025
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/BallisticBlock_Drywall_12_7mm",
@@ -729,7 +758,8 @@
     -0.0,
     -0.0,
     0.00115
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/BallisticBlock_Drywall_6_35mm",
@@ -749,7 +779,8 @@
     0.0,
     -0.0,
     0.0025
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/BallisticBlock_Meat_150mm",
@@ -769,7 +800,8 @@
     0.0,
     0.0,
     0.0025
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/BallisticBlock_Meat_300mm",
@@ -789,7 +821,8 @@
     -0.0,
     0.0,
     0.0025
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/BallisticBlock_MildSteel_10mm",
@@ -809,7 +842,8 @@
     0.0,
     0.0,
     0.0025
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/BallisticBlock_MildSteel_3mm",
@@ -829,7 +863,8 @@
     0.0,
     0.0,
     0.0025
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/BallisticBlock_MildSteel_5mm",
@@ -849,7 +884,8 @@
     0.0,
     0.0,
     0.0025
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/BallisticBlock_Wood_24mm",
@@ -869,7 +905,8 @@
     0.0,
     -0.0,
     0.0025
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/BallisticBlock_Wood_48mm",
@@ -889,7 +926,8 @@
     0.0,
     0.0,
     0.0025
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/BayonetMosin",
@@ -910,7 +948,8 @@
     0.01071,
     -0.0001,
     0.164065
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Bayonet_M1917",
@@ -931,7 +970,8 @@
     -0.001457,
     0.007072,
     0.208036
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Bayonet_Sterling",
@@ -952,7 +992,8 @@
     0.0,
     -0.020267,
     0.116945
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Bayonet_Trapdoor1884",
@@ -973,11 +1014,12 @@
     0.0165,
     0.002546,
     0.148826
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Belt_Tactical_Config2",
-   "name": "Belt_Tactical_Config2",
+   "name": "Belt Tactical Config 2",
    "kind": "wearable",
    "folders": [],
    "hidden": false,
@@ -991,7 +1033,8 @@
     -0.010536,
     0.07055,
     0.029274
-   ]
+   ],
+   "wearSlot": "Belt"
   },
   {
    "id": "extref://footlong.base/Blondie",
@@ -1011,7 +1054,8 @@
     0.0,
     -0.007462,
     0.024382
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/C601Bayonet",
@@ -1032,7 +1076,8 @@
     0.0,
     -0.022,
     0.027588
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/C7Bayonet",
@@ -1053,7 +1098,8 @@
     0.0,
     -0.022,
     0.027588
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/CANBayonet",
@@ -1074,7 +1120,8 @@
     0.0,
     -0.02175,
     0.03475
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/COP357Derringer",
@@ -1094,7 +1141,8 @@
     -0.0,
     -0.00627,
     0.036288
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Chronograph",
@@ -1111,7 +1159,8 @@
     0.0,
     0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Cleaver",
@@ -1131,7 +1180,8 @@
     1e-06,
     -0.023442,
     0.0701
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/CoachGun12g",
@@ -1151,7 +1201,8 @@
     0.0,
     -0.033075,
     0.018403
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/ContenderG2",
@@ -1171,7 +1222,8 @@
     0.0,
     -0.075049,
     0.082163
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/ContenderG2_223",
@@ -1191,7 +1243,8 @@
     0.0,
     -0.075049,
     0.082163
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/ContenderG2_22LR",
@@ -1211,7 +1264,8 @@
     0.0,
     -0.052931,
     0.099413
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Crowbar",
@@ -1231,7 +1285,8 @@
     -0.0,
     -0.054252,
     0.139333
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Dart",
@@ -1251,7 +1306,8 @@
     0.0,
     0.0,
     -0.032832
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Decoration_CQSlingMount",
@@ -1271,7 +1327,8 @@
     -0.00025,
     0.00425,
     0.003028
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Decoration_GunNut",
@@ -1291,7 +1348,8 @@
     0.00095,
     -0.012867,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Decoration_KRailCover_11Rib",
@@ -1311,7 +1369,8 @@
     0.0,
     -0.000188,
     0.070037
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Decoration_KRailCover_2Rib",
@@ -1331,7 +1390,8 @@
     0.0,
     -0.000188,
     0.013
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Decoration_KRailCover_4Rib",
@@ -1351,7 +1411,8 @@
     0.0,
     -0.000188,
     0.025587
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Decoration_KRailCover_5Rib",
@@ -1371,7 +1432,8 @@
     0.0,
     -0.000188,
     0.031938
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Decoration_KRailCover_6Rib",
@@ -1391,7 +1453,8 @@
     0.0,
     -0.000188,
     0.038288
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Decoration_KRailCover_9Rib",
@@ -1411,7 +1474,8 @@
     0.0,
     -0.000188,
     0.057338
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Decoration_RailCharm_Handgrenade",
@@ -1431,7 +1495,8 @@
     0.00139,
     -0.039398,
     -0.000895
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Decoration_RailCharm_Horseshoe",
@@ -1451,7 +1516,8 @@
     0.0,
     -0.030126,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Decoration_RailCharm_Hotdog",
@@ -1471,7 +1537,8 @@
     0.002774,
     -0.041045,
     0.002077
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Decoration_RailCharm_Lemon",
@@ -1491,7 +1558,8 @@
     0.00142,
     -0.034504,
     8.2e-05
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/DoubleDownDerringer",
@@ -1511,7 +1579,8 @@
     0.0,
     0.001132,
     0.026848
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/EG2000FBayonet",
@@ -1532,7 +1601,8 @@
     0.0,
     -0.02175,
     0.03075
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/FireAxe",
@@ -1552,7 +1622,8 @@
     0.0,
     -0.01082,
     0.152915
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Flagtachment",
@@ -1572,7 +1643,8 @@
     0.000575,
     0.118482,
     -0.094757
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Foregrip_Banana",
@@ -1592,7 +1664,8 @@
     0.000573,
     -0.057164,
     0.001321
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Foregrip_KVertForegrip",
@@ -1612,7 +1685,8 @@
     0.0,
     -0.0497,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Foregrip_MLGAirhorn",
@@ -1632,7 +1706,8 @@
     -0.000115,
     -0.070274,
     0.02089
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Foregrip_MPAngledForegrip",
@@ -1652,7 +1727,8 @@
     0.0,
     -0.022964,
     0.001
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Foregrip_Mk46",
@@ -1672,7 +1748,8 @@
     0.000178,
     -0.050625,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Foregrip_Mk46_Tan",
@@ -1692,7 +1769,8 @@
     0.000178,
     -0.050625,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Foregrip_Mk46k",
@@ -1712,7 +1790,8 @@
     0.000487,
     -0.033625,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Foregrip_Mk46k_Tan",
@@ -1732,7 +1811,8 @@
     0.000487,
     -0.033625,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Foregrip_Shift",
@@ -1752,7 +1832,8 @@
     0.000283,
     -0.035402,
     -0.003975
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/G17Gen3",
@@ -1772,7 +1853,8 @@
     0.0,
     -0.03855,
     0.085826
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/G22Gen3",
@@ -1792,7 +1874,8 @@
     0.0,
     -0.03855,
     0.085826
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/G31Gen3",
@@ -1812,7 +1895,8 @@
     0.0,
     -0.03855,
     0.085826
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/GPistol_357SIG_15rd_Magazine",
@@ -1832,7 +1916,8 @@
     0.0,
     -0.030643,
     0.001167
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/GPistol_40SW_15rd_Magazine",
@@ -1852,7 +1937,8 @@
     0.0,
     -0.030643,
     0.001167
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/GPistol_9mm_17rd_Magazine",
@@ -1872,7 +1958,8 @@
     0.0,
     -0.030617,
     0.001167
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Grenade_M111",
@@ -1892,7 +1979,8 @@
     -0.010505,
     0.001565,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Grenade_M67",
@@ -1912,7 +2000,8 @@
     -0.010354,
     0.014628,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Grenade_M84Stun",
@@ -1932,7 +2021,8 @@
     -0.019439,
     0.066321,
     -0.007539
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Grenade_Mk2",
@@ -1952,7 +2042,8 @@
     -0.005274,
     0.016648,
     0.004416
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Grenade_No69",
@@ -1972,7 +2063,8 @@
     0.0,
     0.015246,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Grenade_RGO",
@@ -1992,7 +2084,8 @@
     -0.004663,
     0.008122,
     0.003662
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Grenade_TechChaff",
@@ -2012,7 +2105,8 @@
     -0.004936,
     -0.001056,
     0.010935
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Grenade_TechCleanse",
@@ -2032,7 +2126,8 @@
     -0.007014,
     -0.016936,
     0.013001
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Grenade_TechCryo",
@@ -2052,7 +2147,8 @@
     -0.002938,
     -0.006936,
     0.010768
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Grenade_TechFrag",
@@ -2072,7 +2168,8 @@
     0.0,
     0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Grenade_TechGravSink",
@@ -2092,7 +2189,8 @@
     0.0,
     0.0075,
     0.004513
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Grenade_TechVolt",
@@ -2112,7 +2210,8 @@
     -0.002938,
     -0.015115,
     0.00931
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/HPoint380",
@@ -2132,7 +2231,8 @@
     0.0,
     -0.0385,
     0.005
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/HPoint380Tactical",
@@ -2152,7 +2252,8 @@
     0.0,
     -0.030956,
     0.021125
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/HPoint380_Magazine_10rd",
@@ -2172,7 +2273,8 @@
     0.0,
     -0.05741,
     -0.021576
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/HPoint380_Magazine_8rd",
@@ -2192,7 +2294,8 @@
     0.0,
     -0.050456,
     -0.01827
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/HS22Derringer",
@@ -2212,7 +2315,8 @@
     0.0,
     -0.008016,
     0.028833
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Hammer",
@@ -2232,7 +2336,8 @@
     0.0,
     -0.001677,
     0.058388
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Hatchet",
@@ -2252,7 +2357,8 @@
     0.0,
     -0.030001,
     0.07519
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Horseshoe",
@@ -2272,7 +2378,8 @@
     0.0,
     0.0,
     0.000716
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/IceAxe",
@@ -2292,7 +2399,8 @@
     -0.0,
     -0.032896,
     0.140516
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/IronSight_A4CarryHandle",
@@ -2312,7 +2420,8 @@
     -0.004644,
     0.016686,
     0.035002
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/IronSight_AntiAircraft_Front",
@@ -2332,7 +2441,8 @@
     -0.0,
     0.018043,
     -0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/IronSight_AntiAircraft_Rear",
@@ -2352,7 +2462,8 @@
     -0.0,
     0.031733,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/IronSight_K300RearSight",
@@ -2372,7 +2483,8 @@
     0.00528,
     0.017023,
     -0.00805
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/IronSight_K600RearSight",
@@ -2392,7 +2504,8 @@
     0.00528,
     0.017273,
     -0.00805
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/IronSight_KFrontSight",
@@ -2412,7 +2525,8 @@
     0.000517,
     0.015648,
     -0.0175
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/IronSight_KMicro300RearSight",
@@ -2432,7 +2546,8 @@
     0.000267,
     0.017697,
     -0.006578
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/IronSight_KMicro600RearSight",
@@ -2452,7 +2567,8 @@
     0.000267,
     0.017947,
     -0.006578
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/IronSight_KMicroFrontSight",
@@ -2472,7 +2588,8 @@
     -0.000233,
     0.016197,
     -0.005625
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/IronSight_LM8FrontSight",
@@ -2492,7 +2609,8 @@
     -0.007907,
     0.0137,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/IronSight_LM8RearSight",
@@ -2512,7 +2630,8 @@
     -0.004894,
     0.016074,
     -0.020425
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/IronSight_MTRearSight",
@@ -2532,7 +2651,8 @@
     -0.001638,
     0.01674,
     -0.012275
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/IronSight_SCAR",
@@ -2552,7 +2672,8 @@
     0.0,
     0.01675,
     -0.010125
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/IronSight_ScorpionFrontSight",
@@ -2572,7 +2693,8 @@
     0.000416,
     0.007301,
     -0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/IronSight_ScorpionLPAFrontSight",
@@ -2592,7 +2714,8 @@
     -0.0,
     0.008532,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/IronSight_ScorpionLPARearSight",
@@ -2612,7 +2735,8 @@
     -0.005653,
     0.006857,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/IronSight_ScorpionRearSight",
@@ -2632,7 +2756,8 @@
     0.000416,
     0.007301,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/5kgTungstenCube",
@@ -2652,11 +2777,12 @@
     0.0,
     0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/AmmoBox",
-   "name": "AmmoBox",
+   "name": "Ammo Box",
    "kind": "other",
    "folders": [],
    "hidden": false,
@@ -2670,7 +2796,8 @@
     0.0,
     0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/Belt_Civ_Chemist",
@@ -2690,7 +2817,8 @@
     0.0,
     -0.060906,
     -0.045
-   ]
+   ],
+   "wearSlot": "Belt"
   },
   {
    "id": "extref://footlong.base/Item/Belt_Civ_Machinist",
@@ -2710,7 +2838,8 @@
     0.0,
     -0.060906,
     0.05
-   ]
+   ],
+   "wearSlot": "Belt"
   },
   {
    "id": "extref://footlong.base/Item/Belt_Tac_Competitor",
@@ -2730,7 +2859,8 @@
     -0.0142,
     0.002862,
     -0.0625
-   ]
+   ],
+   "wearSlot": "Belt"
   },
   {
    "id": "extref://footlong.base/Item/Belt_Tac_Rookie",
@@ -2750,7 +2880,8 @@
     0.011985,
     0.002862,
     -0.0625
-   ]
+   ],
+   "wearSlot": "Belt"
   },
   {
    "id": "extref://footlong.base/Item/Belt_Tac_Specialist",
@@ -2770,7 +2901,8 @@
     0.001647,
     -0.001909,
     -0.073
-   ]
+   ],
+   "wearSlot": "Belt"
   },
   {
    "id": "extref://footlong.base/Item/Belt_Tac_Veteran",
@@ -2790,7 +2922,8 @@
     -0.015611,
     -0.004632,
     -0.022276
-   ]
+   ],
+   "wearSlot": "Belt"
   },
   {
    "id": "extref://footlong.base/Item/Belt_Work_Carpenter",
@@ -2810,7 +2943,8 @@
     0.0,
     -0.05,
     -0.0275
-   ]
+   ],
+   "wearSlot": "Belt"
   },
   {
    "id": "extref://footlong.base/Item/Belt_Work_Plumber",
@@ -2830,7 +2964,8 @@
     0.0,
     -0.052185,
     0.0365
-   ]
+   ],
+   "wearSlot": "Belt"
   },
   {
    "id": "extref://footlong.base/Item/Belt_Work_Welder",
@@ -2850,7 +2985,8 @@
     0.0,
     -0.052185,
     0.0365
-   ]
+   ],
+   "wearSlot": "Belt"
   },
   {
    "id": "extref://footlong.base/Item/CellSquottle_Medium",
@@ -2868,7 +3004,8 @@
     0.0,
     0.025,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/CellSquottle_Short",
@@ -2886,7 +3023,8 @@
     0.0,
     0.015,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/CellSquottle_Tall",
@@ -2904,7 +3042,8 @@
     0.0,
     0.035,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/ChemSquottle_Medium",
@@ -2922,7 +3061,8 @@
     -0.0,
     0.06,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/ChemSquottle_Short",
@@ -2940,7 +3080,8 @@
     -0.0,
     0.04,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/ChemSquottle_Tall",
@@ -2958,7 +3099,8 @@
     -0.0,
     0.08,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/DocuBinder_Large",
@@ -2976,7 +3118,8 @@
     0.035,
     0.045,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/DocuBinder_Medium",
@@ -2994,7 +3137,8 @@
     0.0,
     0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/DocuBinder_Small",
@@ -3012,7 +3156,8 @@
     0.0,
     -0.06,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/DocuBinder_Thick",
@@ -3030,7 +3175,8 @@
     0.0,
     0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/DumpPouch_Large_Camo",
@@ -3050,7 +3196,8 @@
     -0.0,
     -0.061575,
     0.061005
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/DumpPouch_Small_Camo",
@@ -3070,7 +3217,8 @@
     0.0,
     -0.035026,
     0.042601
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/GasSquottle_Medium",
@@ -3088,7 +3236,8 @@
     0.0,
     0.14,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/GasSquottle_Short",
@@ -3106,7 +3255,8 @@
     0.0,
     0.1,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/GasSquottle_Tall",
@@ -3124,7 +3274,8 @@
     0.0,
     0.179812,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/GelSquottle_Medium",
@@ -3142,7 +3293,8 @@
     0.0,
     0.11,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/GelSquottle_Short",
@@ -3160,7 +3312,8 @@
     0.0,
     0.08,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/GelSquottle_Tall",
@@ -3178,11 +3331,12 @@
     0.0,
     0.14,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/Gloves_Camo_1",
-   "name": "Gloves_Camo_1",
+   "name": "Gloves Camo 1",
    "kind": "wearable",
    "folders": [],
    "hidden": false,
@@ -3196,11 +3350,12 @@
     -0.018785,
     0.00335,
     -0.00329
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_Camo_2",
-   "name": "Gloves_Camo_2",
+   "name": "Gloves Camo 2",
    "kind": "wearable",
    "folders": [],
    "hidden": false,
@@ -3214,11 +3369,12 @@
     -0.018785,
     0.00335,
     -0.00329
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_Camo_3",
-   "name": "Gloves_Camo_3",
+   "name": "Gloves Camo 3",
    "kind": "wearable",
    "folders": [],
    "hidden": false,
@@ -3232,11 +3388,12 @@
     -0.018785,
     0.00335,
     -0.00329
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_Camo_4",
-   "name": "Gloves_Camo_4",
+   "name": "Gloves Camo 4",
    "kind": "wearable",
    "folders": [],
    "hidden": false,
@@ -3250,11 +3407,12 @@
     -0.018785,
     0.00335,
     -0.00329
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_Camo_5",
-   "name": "Gloves_Camo_5",
+   "name": "Gloves Camo 5",
    "kind": "wearable",
    "folders": [],
    "hidden": false,
@@ -3268,11 +3426,12 @@
     -0.018785,
     0.00335,
     -0.00329
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_Camo_6",
-   "name": "Gloves_Camo_6",
+   "name": "Gloves Camo 6",
    "kind": "wearable",
    "folders": [],
    "hidden": false,
@@ -3286,11 +3445,12 @@
     -0.018785,
     0.00335,
     -0.00329
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_Camo_7",
-   "name": "Gloves_Camo_7",
+   "name": "Gloves Camo 7",
    "kind": "wearable",
    "folders": [],
    "hidden": false,
@@ -3304,11 +3464,12 @@
     -0.018785,
     0.00335,
     -0.00329
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_Camo_8",
-   "name": "Gloves_Camo_8",
+   "name": "Gloves Camo 8",
    "kind": "wearable",
    "folders": [],
    "hidden": false,
@@ -3322,7 +3483,8 @@
     -0.018785,
     0.00335,
     -0.00329
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_Furry_1",
@@ -3340,7 +3502,8 @@
     -0.020252,
     0.006471,
     -0.002602
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_Furry_2",
@@ -3358,7 +3521,8 @@
     -0.020252,
     0.006471,
     -0.002602
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_Furry_3",
@@ -3376,7 +3540,8 @@
     -0.020252,
     0.006471,
     -0.002602
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_Furry_4",
@@ -3394,7 +3559,8 @@
     -0.020252,
     0.006471,
     -0.002602
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_Furry_5",
@@ -3412,7 +3578,8 @@
     -0.020252,
     0.006471,
     -0.002602
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_Furry_6",
@@ -3430,7 +3597,8 @@
     -0.020252,
     0.006471,
     -0.002602
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_Furry_7",
@@ -3448,7 +3616,8 @@
     -0.020252,
     0.006471,
     -0.002602
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_Furry_8",
@@ -3466,11 +3635,12 @@
     -0.020252,
     0.006471,
     -0.002602
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_LeatherDriving_1",
-   "name": "Gloves_LeatherDriving_1",
+   "name": "Gloves Leather Driving 1",
    "kind": "wearable",
    "folders": [],
    "hidden": false,
@@ -3484,11 +3654,12 @@
     -0.018785,
     0.00335,
     -0.00329
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_LeatherDriving_2",
-   "name": "Gloves_LeatherDriving_2",
+   "name": "Gloves Leather Driving 2",
    "kind": "wearable",
    "folders": [],
    "hidden": false,
@@ -3502,11 +3673,12 @@
     -0.018785,
     0.00335,
     -0.00329
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_LeatherDriving_3",
-   "name": "Gloves_LeatherDriving_3",
+   "name": "Gloves Leather Driving 3",
    "kind": "wearable",
    "folders": [],
    "hidden": false,
@@ -3520,11 +3692,12 @@
     -0.018785,
     0.00335,
     -0.00329
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_LeatherDriving_4",
-   "name": "Gloves_LeatherDriving_4",
+   "name": "Gloves Leather Driving 4",
    "kind": "wearable",
    "folders": [],
    "hidden": false,
@@ -3538,11 +3711,12 @@
     -0.018785,
     0.00335,
     -0.00329
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_LeatherDriving_5",
-   "name": "Gloves_LeatherDriving_5",
+   "name": "Gloves Leather Driving 5",
    "kind": "wearable",
    "folders": [],
    "hidden": false,
@@ -3556,11 +3730,12 @@
     -0.018785,
     0.00335,
     -0.00329
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_LeatherDriving_6",
-   "name": "Gloves_LeatherDriving_6",
+   "name": "Gloves Leather Driving 6",
    "kind": "wearable",
    "folders": [],
    "hidden": false,
@@ -3574,11 +3749,12 @@
     -0.018785,
     0.00335,
     -0.00329
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_LeatherDriving_7",
-   "name": "Gloves_LeatherDriving_7",
+   "name": "Gloves Leather Driving 7",
    "kind": "wearable",
    "folders": [],
    "hidden": false,
@@ -3592,11 +3768,12 @@
     -0.018785,
     0.00335,
     -0.00329
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_LeatherDriving_8",
-   "name": "Gloves_LeatherDriving_8",
+   "name": "Gloves Leather Driving 8",
    "kind": "wearable",
    "folders": [],
    "hidden": false,
@@ -3610,11 +3787,12 @@
     -0.018785,
     0.00335,
     -0.00329
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_SausageLeather_1",
-   "name": "Gloves_SausageLeather_1",
+   "name": "Gloves Sausage Leather 1",
    "kind": "wearable",
    "folders": [],
    "hidden": false,
@@ -3628,11 +3806,12 @@
     -0.018785,
     0.00335,
     -0.00329
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_SausageLeather_2",
-   "name": "Gloves_SausageLeather_2",
+   "name": "Gloves Sausage Leather 2",
    "kind": "wearable",
    "folders": [],
    "hidden": false,
@@ -3646,11 +3825,12 @@
     -0.018785,
     0.00335,
     -0.00329
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_SausageLeather_3",
-   "name": "Gloves_SausageLeather_3",
+   "name": "Gloves Sausage Leather 3",
    "kind": "wearable",
    "folders": [],
    "hidden": false,
@@ -3664,11 +3844,12 @@
     -0.018785,
     0.00335,
     -0.00329
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_SausageLeather_4",
-   "name": "Gloves_SausageLeather_4",
+   "name": "Gloves Sausage Leather 4",
    "kind": "wearable",
    "folders": [],
    "hidden": false,
@@ -3682,11 +3863,12 @@
     -0.018785,
     0.00335,
     -0.00329
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_SausageLeather_5",
-   "name": "Gloves_SausageLeather_5",
+   "name": "Gloves Sausage Leather 5",
    "kind": "wearable",
    "folders": [],
    "hidden": false,
@@ -3700,11 +3882,12 @@
     -0.018785,
     0.00335,
     -0.00329
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_SausageLeather_6",
-   "name": "Gloves_SausageLeather_6",
+   "name": "Gloves Sausage Leather 6",
    "kind": "wearable",
    "folders": [],
    "hidden": false,
@@ -3718,11 +3901,12 @@
     -0.018785,
     0.00335,
     -0.00329
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_SausageLeather_7",
-   "name": "Gloves_SausageLeather_7",
+   "name": "Gloves Sausage Leather 7",
    "kind": "wearable",
    "folders": [],
    "hidden": false,
@@ -3736,11 +3920,12 @@
     -0.018785,
     0.00335,
     -0.00329
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_SausageLeather_8",
-   "name": "Gloves_SausageLeather_8",
+   "name": "Gloves Sausage Leather 8",
    "kind": "wearable",
    "folders": [],
    "hidden": false,
@@ -3754,11 +3939,12 @@
     -0.018785,
     0.00335,
     -0.00329
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_Tactical_1",
-   "name": "Gloves_Tactical_1",
+   "name": "Gloves Tactical 1",
    "kind": "wearable",
    "folders": [],
    "hidden": false,
@@ -3772,11 +3958,12 @@
     -0.018785,
     0.00335,
     -0.00329
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_Tactical_2",
-   "name": "Gloves_Tactical_2",
+   "name": "Gloves Tactical 2",
    "kind": "wearable",
    "folders": [],
    "hidden": false,
@@ -3790,11 +3977,12 @@
     -0.018785,
     0.00335,
     -0.00329
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_Tactical_3",
-   "name": "Gloves_Tactical_3",
+   "name": "Gloves Tactical 3",
    "kind": "wearable",
    "folders": [],
    "hidden": false,
@@ -3808,11 +3996,12 @@
     -0.018785,
     0.00335,
     -0.00329
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_Tactical_4",
-   "name": "Gloves_Tactical_4",
+   "name": "Gloves Tactical 4",
    "kind": "wearable",
    "folders": [],
    "hidden": false,
@@ -3826,11 +4015,12 @@
     -0.018785,
     0.00335,
     -0.00329
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_Tactical_5",
-   "name": "Gloves_Tactical_5",
+   "name": "Gloves Tactical 5",
    "kind": "wearable",
    "folders": [],
    "hidden": false,
@@ -3844,11 +4034,12 @@
     -0.018785,
     0.00335,
     -0.00329
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_Tactical_6",
-   "name": "Gloves_Tactical_6",
+   "name": "Gloves Tactical 6",
    "kind": "wearable",
    "folders": [],
    "hidden": false,
@@ -3862,11 +4053,12 @@
     -0.018785,
     0.00335,
     -0.00329
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_Tactical_7",
-   "name": "Gloves_Tactical_7",
+   "name": "Gloves Tactical 7",
    "kind": "wearable",
    "folders": [],
    "hidden": false,
@@ -3880,11 +4072,12 @@
     -0.018785,
     0.00335,
     -0.00329
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_Tactical_8",
-   "name": "Gloves_Tactical_8",
+   "name": "Gloves Tactical 8",
    "kind": "wearable",
    "folders": [],
    "hidden": false,
@@ -3898,11 +4091,12 @@
     -0.018785,
     0.00335,
     -0.00329
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_Utility_1",
-   "name": "Gloves_Utility_1",
+   "name": "Gloves Utility 1",
    "kind": "wearable",
    "folders": [],
    "hidden": false,
@@ -3916,11 +4110,12 @@
     -0.018465,
     0.003392,
     -0.003789
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_Utility_2",
-   "name": "Gloves_Utility_2",
+   "name": "Gloves Utility 2",
    "kind": "wearable",
    "folders": [],
    "hidden": false,
@@ -3934,11 +4129,12 @@
     -0.018465,
     0.003392,
     -0.003789
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_Utility_3",
-   "name": "Gloves_Utility_3",
+   "name": "Gloves Utility 3",
    "kind": "wearable",
    "folders": [],
    "hidden": false,
@@ -3952,11 +4148,12 @@
     -0.018465,
     0.003392,
     -0.003789
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_Utility_4",
-   "name": "Gloves_Utility_4",
+   "name": "Gloves Utility 4",
    "kind": "wearable",
    "folders": [],
    "hidden": false,
@@ -3970,11 +4167,12 @@
     -0.018465,
     0.003392,
     -0.003789
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_Utility_5",
-   "name": "Gloves_Utility_5",
+   "name": "Gloves Utility 5",
    "kind": "wearable",
    "folders": [],
    "hidden": false,
@@ -3988,11 +4186,12 @@
     -0.018465,
     0.003392,
     -0.003789
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_Utility_6",
-   "name": "Gloves_Utility_6",
+   "name": "Gloves Utility 6",
    "kind": "wearable",
    "folders": [],
    "hidden": false,
@@ -4006,11 +4205,12 @@
     -0.018465,
     0.003392,
     -0.003789
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_Utility_7",
-   "name": "Gloves_Utility_7",
+   "name": "Gloves Utility 7",
    "kind": "wearable",
    "folders": [],
    "hidden": false,
@@ -4024,11 +4224,12 @@
     -0.018465,
     0.003392,
     -0.003789
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/Gloves_Utility_8",
-   "name": "Gloves_Utility_8",
+   "name": "Gloves Utility 8",
    "kind": "wearable",
    "folders": [],
    "hidden": false,
@@ -4042,7 +4243,8 @@
     -0.018465,
     0.003392,
     -0.003789
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Item/InvulnerabilityToggle",
@@ -4062,7 +4264,8 @@
     -0.0,
     0.005936,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/LootItem_BeerMug",
@@ -4080,7 +4283,8 @@
     -0.02227,
     0.1,
     -0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/LootItem_Bowl_Large",
@@ -4098,7 +4302,8 @@
     0.0,
     0.0425,
     -0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/LootItem_Bowl_Small",
@@ -4116,7 +4321,8 @@
     0.0,
     0.035,
     -0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/LootItem_Clipboard",
@@ -4134,7 +4340,8 @@
     0.0,
     0.001895,
     -0.003084
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/LootItem_CoffeeMug",
@@ -4152,7 +4359,8 @@
     -0.018812,
     0.05,
     -0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/LootItem_DeskPictureFrame_A",
@@ -4170,7 +4378,8 @@
     0.0,
     0.097887,
     -0.01
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/LootItem_DocOrganizer_Empty",
@@ -4188,7 +4397,8 @@
     0.0,
     0.16,
     -0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/LootItem_DocOrganizer_Full",
@@ -4206,7 +4416,8 @@
     0.0,
     0.167034,
     -0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/LootItem_ExternalHDD",
@@ -4224,7 +4435,8 @@
     0.0,
     0.06,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/LootItem_FoodTray",
@@ -4242,7 +4454,8 @@
     0.0,
     0.0078,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/LootItem_Fork",
@@ -4260,7 +4473,8 @@
     0.0,
     -0.0,
     -0.028562
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/LootItem_JuiceGlass",
@@ -4278,7 +4492,8 @@
     0.0,
     0.065,
     -0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/LootItem_Nameplate_A",
@@ -4296,7 +4511,8 @@
     0.0,
     0.024768,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/LootItem_NapkinHolder",
@@ -4314,7 +4530,8 @@
     0.0,
     0.04,
     -0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/LootItem_OfficeWasteBin",
@@ -4332,7 +4549,8 @@
     0.0,
     0.17,
     -0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/LootItem_PCKeyboard",
@@ -4350,7 +4568,8 @@
     0.0,
     0.025096,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/LootItem_PCMouse",
@@ -4368,7 +4587,8 @@
     -0.0,
     0.013084,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/LootItem_PCTerminal",
@@ -4386,7 +4606,8 @@
     0.0,
     0.222077,
     -0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/LootItem_PaperTray_Empty",
@@ -4404,7 +4625,8 @@
     0.0,
     0.03,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/LootItem_PaperTray_Full",
@@ -4422,7 +4644,8 @@
     0.0,
     0.044139,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/LootItem_Plate_Large",
@@ -4440,7 +4663,8 @@
     0.0,
     0.0125,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/LootItem_Plate_Small",
@@ -4458,7 +4682,8 @@
     0.0,
     0.0125,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/LootItem_Powerstrip",
@@ -4476,7 +4701,8 @@
     -0.005936,
     0.015,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/LootItem_ShakerPepper",
@@ -4494,7 +4720,8 @@
     0.0,
     0.033925,
     -0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/LootItem_ShakerSalt",
@@ -4512,7 +4739,8 @@
     0.0,
     0.033925,
     -0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/LootItem_Spoon",
@@ -4530,7 +4758,8 @@
     0.0,
     -0.0,
     -0.028562
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/LootItem_Stapler",
@@ -4548,7 +4777,8 @@
     0.0,
     0.040519,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/LootItem_Webcam",
@@ -4566,7 +4796,8 @@
     0.0,
     0.025,
     -0.010835
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/MapR",
@@ -4586,7 +4817,8 @@
     0.0,
     0.02,
     0.04
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/MeatChunk_Large",
@@ -4604,7 +4836,8 @@
     0.001443,
     0.003969,
     -0.00251
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/MeatChunk_Small",
@@ -4622,7 +4855,8 @@
     -0.003566,
     -0.001027,
     0.001128
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/MetalCube",
@@ -4640,7 +4874,8 @@
     0.0,
     0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/MustardBlob_Large",
@@ -4658,7 +4893,8 @@
     0.002958,
     -0.001609,
     0.001645
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/MustardBlob_Small",
@@ -4676,7 +4912,8 @@
     -0.001749,
     0.004429,
     0.003399
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/NoclipGun",
@@ -4696,7 +4933,8 @@
     0.0,
     -0.011654,
     0.081092
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/OperatorLightRig",
@@ -4716,7 +4954,8 @@
     0.0,
     -0.000819,
     0.05331
-   ]
+   ],
+   "wearSlot": "Chest"
   },
   {
    "id": "extref://footlong.base/Item/OperatorOfficerRig",
@@ -4736,7 +4975,8 @@
     0.0,
     -0.000819,
     0.048372
-   ]
+   ],
+   "wearSlot": "Chest"
   },
   {
    "id": "extref://footlong.base/Item/OperatorRiflerRig",
@@ -4756,7 +4996,8 @@
     0.0,
     -0.000819,
     0.0
-   ]
+   ],
+   "wearSlot": "Chest"
   },
   {
    "id": "extref://footlong.base/Item/Outfit_Handy",
@@ -4776,7 +5017,8 @@
     -0.0,
     0.0,
     0.0
-   ]
+   ],
+   "wearSlot": "Outfit"
   },
   {
    "id": "extref://footlong.base/Item/P90Magazine",
@@ -4796,7 +5038,8 @@
     0.0,
     0.00456,
     -0.135939
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/PCG_Dstr_FireExaggerator",
@@ -4813,7 +5056,8 @@
     -0.021459,
     0.434757,
     0.000234
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/PCG_Dstr_FuelCellA",
@@ -4830,7 +5074,8 @@
     0.0,
     0.142999,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/PCG_Dstr_JerryCan",
@@ -4847,7 +5092,8 @@
     -0.0,
     0.259275,
     -0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/PCG_Dstr_Squarrel",
@@ -4864,7 +5110,8 @@
     0.0,
     0.45,
     -0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/PCG_Dstr_SquillinderA",
@@ -4881,7 +5128,8 @@
     -0.0,
     0.581495,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/PCG_Dstr_SquillinderB",
@@ -4898,7 +5146,8 @@
     -0.0,
     0.281494,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/PowerupCapsule_Cleanse",
@@ -4918,7 +5167,8 @@
     -0.0,
     -0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/PowerupCapsule_Slowmo",
@@ -4938,7 +5188,8 @@
     -0.0,
     -0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/Reflex_MicroT2",
@@ -4958,7 +5209,8 @@
     0.003693,
     0.018,
     0.00025
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/SClothing_Glasses_Bookish",
@@ -4978,7 +5230,8 @@
     0.0,
     0.089092,
     0.058083
-   ]
+   ],
+   "wearSlot": "Face"
   },
   {
    "id": "extref://footlong.base/Item/SClothing_Glasses_Engineer",
@@ -4998,7 +5251,8 @@
     0.0,
     0.068539,
     0.026323
-   ]
+   ],
+   "wearSlot": "Face"
   },
   {
    "id": "extref://footlong.base/Item/SClothing_Glasses_Keyhole",
@@ -5018,7 +5272,8 @@
     0.0,
     0.087452,
     0.043673
-   ]
+   ],
+   "wearSlot": "Face"
   },
   {
    "id": "extref://footlong.base/Item/SClothing_Glasses_KnitNight",
@@ -5038,7 +5293,8 @@
     0.0,
     0.073209,
     0.026323
-   ]
+   ],
+   "wearSlot": "Face"
   },
   {
    "id": "extref://footlong.base/Item/SClothing_Glasses_Librarian",
@@ -5058,7 +5314,8 @@
     0.0,
     0.084984,
     0.043673
-   ]
+   ],
+   "wearSlot": "Face"
   },
   {
    "id": "extref://footlong.base/Item/SClothing_Glasses_Retro",
@@ -5078,7 +5335,8 @@
     0.0,
     0.087189,
     0.058083
-   ]
+   ],
+   "wearSlot": "Face"
   },
   {
    "id": "extref://footlong.base/Item/SClothing_Glasses_Round",
@@ -5098,7 +5356,8 @@
     0.0,
     0.068214,
     0.060908
-   ]
+   ],
+   "wearSlot": "Face"
   },
   {
    "id": "extref://footlong.base/Item/SClothing_Glasses_Scholar",
@@ -5118,7 +5377,8 @@
     0.0,
     0.096766,
     0.043673
-   ]
+   ],
+   "wearSlot": "Face"
   },
   {
    "id": "extref://footlong.base/Item/SClothing_Glasses_Tiny",
@@ -5138,7 +5398,8 @@
     0.0,
     0.074442,
     0.077859
-   ]
+   ],
+   "wearSlot": "Face"
   },
   {
    "id": "extref://footlong.base/Item/ScanR",
@@ -5158,7 +5419,8 @@
     0.0,
     0.04,
     0.08
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/ScoutRig",
@@ -5178,7 +5440,8 @@
     -0.0,
     -0.000819,
     0.05125
-   ]
+   ],
+   "wearSlot": "Chest"
   },
   {
    "id": "extref://footlong.base/Item/SealedContainer_SmallNarrow_Blue",
@@ -5196,7 +5459,8 @@
     0.0,
     0.04,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/SealedContainer_SmallNarrow_Green",
@@ -5214,7 +5478,8 @@
     0.0,
     0.04,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/SealedContainer_SmallNarrow_Orange",
@@ -5232,7 +5497,8 @@
     0.0,
     0.04,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/SealedContainer_SmallWide_Blue",
@@ -5250,7 +5516,8 @@
     0.0,
     0.04,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/SealedContainer_SmallWide_Green",
@@ -5268,7 +5535,8 @@
     0.0,
     0.04,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/SealedContainer_SmallWide_Orange",
@@ -5286,7 +5554,8 @@
     0.0,
     0.04,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/SealedContainer_Small_Blue",
@@ -5304,7 +5573,8 @@
     0.0,
     0.04,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/SealedContainer_Small_Green",
@@ -5322,7 +5592,8 @@
     0.0,
     0.04,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/SealedContainer_Small_Orange",
@@ -5340,7 +5611,8 @@
     0.0,
     0.04,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/SoSecRig",
@@ -5360,7 +5632,8 @@
     -2.4e-05,
     -0.000819,
     0.055112
-   ]
+   ],
+   "wearSlot": "Chest"
   },
   {
    "id": "extref://footlong.base/Item/SosigBackpack_Bandito",
@@ -5380,7 +5653,8 @@
     0.0,
     0.094977,
     -0.274598
-   ]
+   ],
+   "wearSlot": "Backpack"
   },
   {
    "id": "extref://footlong.base/Item/SosigBackpack_FoodBag",
@@ -5400,7 +5674,8 @@
     0.0,
     -0.004101,
     -0.32176
-   ]
+   ],
+   "wearSlot": "Backpack"
   },
   {
    "id": "extref://footlong.base/Item/SosigBackpack_HEDCSling",
@@ -5420,7 +5695,8 @@
     -0.000635,
     0.003531,
     -0.184691
-   ]
+   ],
+   "wearSlot": "Backpack"
   },
   {
    "id": "extref://footlong.base/Item/SosigBackpack_HSling",
@@ -5440,7 +5716,8 @@
     0.010693,
     -0.0346,
     -0.219977
-   ]
+   ],
+   "wearSlot": "Backpack"
   },
   {
    "id": "extref://footlong.base/Item/SosigBackpack_RifleBagLong",
@@ -5460,7 +5737,8 @@
     0.000689,
     1.2e-05,
     -0.186391
-   ]
+   ],
+   "wearSlot": "Backpack"
   },
   {
    "id": "extref://footlong.base/Item/SosigBackpack_Russo",
@@ -5480,7 +5758,8 @@
     0.0,
     0.004486,
     -0.224601
-   ]
+   ],
+   "wearSlot": "Backpack"
   },
   {
    "id": "extref://footlong.base/Item/SosigBackpack_Tesr",
@@ -5500,7 +5779,8 @@
     0.0,
     -0.006039,
     -0.305623
-   ]
+   ],
+   "wearSlot": "Backpack"
   },
   {
    "id": "extref://footlong.base/Item/SosigBackpack_WorkPack",
@@ -5520,11 +5800,12 @@
     0.0,
     0.003364,
     -0.232779
-   ]
+   ],
+   "wearSlot": "Backpack"
   },
   {
    "id": "extref://footlong.base/Item/SosigClothing_NPC_Cannedmeat_Glasses",
-   "name": "SosigClothing_NPC_Cannedmeat_Glasses",
+   "name": "Sosig Clothing NPC Cannedmeat Glasses",
    "kind": "wearable",
    "folders": [],
    "hidden": false,
@@ -5538,11 +5819,12 @@
     0.0,
     0.030186,
     0.031048
-   ]
+   ],
+   "wearSlot": "Face"
   },
   {
    "id": "extref://footlong.base/Item/SosigClothing_NPC_Cannedmeat_Hat",
-   "name": "SosigClothing_NPC_Cannedmeat_Hat",
+   "name": "Sosig Clothing NPC Cannedmeat Hat",
    "kind": "wearable",
    "folders": [],
    "hidden": false,
@@ -5556,11 +5838,12 @@
     0.0,
     0.196084,
     -0.007132
-   ]
+   ],
+   "wearSlot": "Head"
   },
   {
    "id": "extref://footlong.base/Item/SosigClothing_NPC_Foremeat_Glasses",
-   "name": "SosigClothing_NPC_Foremeat_Glasses",
+   "name": "Sosig Clothing NPC Foremeat Glasses",
    "kind": "wearable",
    "folders": [],
    "hidden": false,
@@ -5574,11 +5857,12 @@
     0.0,
     0.030186,
     0.031048
-   ]
+   ],
+   "wearSlot": "Face"
   },
   {
    "id": "extref://footlong.base/Item/SosigClothing_NPC_Foremeat_Helmet",
-   "name": "SosigClothing_NPC_Foremeat_Helmet",
+   "name": "Sosig Clothing NPC Foremeat Helmet",
    "kind": "wearable",
    "folders": [],
    "hidden": false,
@@ -5592,7 +5876,8 @@
     0.0,
     0.196084,
     -0.007132
-   ]
+   ],
+   "wearSlot": "Head"
   },
   {
    "id": "extref://footlong.base/Item/SosigGun_AA12_Suppressed",
@@ -5612,7 +5897,8 @@
     0.0,
     -0.022981,
     0.045815
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/SosigGun_APC9k_Suppressed",
@@ -5632,7 +5918,8 @@
     0.0,
     -0.027244,
     0.033371
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/SosigGun_Deagle_Suppressed",
@@ -5652,7 +5939,8 @@
     0.0,
     -0.021558,
     0.043452
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/SosigGun_M1014_Suppressed",
@@ -5672,7 +5960,8 @@
     0.0,
     -0.018547,
     0.091602
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/SosigGun_M870_Suppressed",
@@ -5692,7 +5981,8 @@
     0.0,
     -0.000479,
     0.134359
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/SosigGun_M9_Suppressed",
@@ -5712,7 +6002,8 @@
     0.0,
     -0.012222,
     0.034603
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/SosigGun_MP7_Suppressed",
@@ -5732,7 +6023,8 @@
     0.0,
     -0.007902,
     0.021381
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/SosigGun_Mk18CQB_Suppressed",
@@ -5752,7 +6044,8 @@
     0.0,
     -0.015496,
     0.068966
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/SosigGun_NaniteGrenadeLauncher",
@@ -5772,7 +6065,8 @@
     0.0,
     -0.012222,
     0.034603
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/SosigGun_R40DS_Suppressed",
@@ -5792,7 +6086,8 @@
     0.0,
     -0.006545,
     0.038335
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/SosigGun_R700_Suppressed",
@@ -5812,7 +6107,8 @@
     0.0,
     -0.012148,
     0.093583
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/SosigGun_Scar17_Suppressed",
@@ -5832,7 +6128,8 @@
     0.0,
     0.007307,
     0.057259
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/SosigGun_Vector45_Suppressed",
@@ -5852,7 +6149,8 @@
     0.0,
     -0.020783,
     0.034738
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/SosigMelee_Machete",
@@ -5872,7 +6170,8 @@
     -0.0,
     0.169284,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/SosigMelee_NaniteClub01",
@@ -5892,7 +6191,8 @@
     0.003733,
     0.003883,
     0.177313
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/SosigMelee_NaniteClub02",
@@ -5912,7 +6212,8 @@
     0.003733,
     0.003883,
     0.177313
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/SosigMelee_NaniteClub03",
@@ -5932,7 +6233,8 @@
     0.003733,
     0.003883,
     0.177313
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/SosigMelee_NaniteKnife",
@@ -5952,7 +6254,8 @@
     0.003733,
     0.003883,
     0.177313
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/SosigMelee_NaniteSledge",
@@ -5972,11 +6275,12 @@
     0.003733,
     0.003883,
     0.177313
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/Squoin_1",
-   "name": "Squoin_1",
+   "name": "Squoin 1",
    "kind": "other",
    "folders": [],
    "hidden": false,
@@ -5990,11 +6294,12 @@
     0.0,
     0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/Squoin_10",
-   "name": "Squoin_10",
+   "name": "Squoin 10",
    "kind": "other",
    "folders": [],
    "hidden": false,
@@ -6008,11 +6313,12 @@
     0.0,
     0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/Squoin_100",
-   "name": "Squoin_100",
+   "name": "Squoin 100",
    "kind": "other",
    "folders": [],
    "hidden": false,
@@ -6026,11 +6332,12 @@
     0.0,
     0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/Squoin_1000",
-   "name": "Squoin_1000",
+   "name": "Squoin 1000",
    "kind": "other",
    "folders": [],
    "hidden": false,
@@ -6044,11 +6351,12 @@
     0.0,
     0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/Squoin_20",
-   "name": "Squoin_20",
+   "name": "Squoin 20",
    "kind": "other",
    "folders": [],
    "hidden": false,
@@ -6062,11 +6370,12 @@
     0.0,
     0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/Squoin_5",
-   "name": "Squoin_5",
+   "name": "Squoin 5",
    "kind": "other",
    "folders": [],
    "hidden": false,
@@ -6080,11 +6389,12 @@
     0.0,
     0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/Squoin_50",
-   "name": "Squoin_50",
+   "name": "Squoin 50",
    "kind": "other",
    "folders": [],
    "hidden": false,
@@ -6098,11 +6408,12 @@
     0.0,
     0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/Squoin_500",
-   "name": "Squoin_500",
+   "name": "Squoin 500",
    "kind": "other",
    "folders": [],
    "hidden": false,
@@ -6116,7 +6427,8 @@
     0.0,
     0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/StripperClip_Mosin",
@@ -6136,7 +6448,8 @@
     0.000253,
     0.0,
     0.007148
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/Target_PopSteelClassicMini",
@@ -6153,7 +6466,8 @@
     0.0,
     0.306263,
     -0.237293
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/Target_PopSteelPepper",
@@ -6170,7 +6484,8 @@
     -0.0,
     0.552885,
     -0.237293
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/Target_PopSteelPepperMini",
@@ -6187,7 +6502,8 @@
     0.0,
     0.375462,
     -0.237293
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/Target_PopSteelPlate20cm",
@@ -6204,7 +6520,8 @@
     -0.0,
     0.140933,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/Target_PopSteelPlate30cm",
@@ -6221,7 +6538,8 @@
     0.0,
     0.201959,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/Target_SpinnerPolishPlateRack4Sandbox",
@@ -6238,7 +6556,8 @@
     0.0,
     0.65992,
     -0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/Target_SpinnerPolishPlateRack6Sandbox",
@@ -6255,7 +6574,8 @@
     0.0,
     0.65992,
     -0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/Target_SpinnerPolishPlateRack8Sandbox",
@@ -6272,7 +6592,8 @@
     0.0,
     0.65992,
     -0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/Target_SpinnerTexasStar3Sandbox",
@@ -6289,7 +6610,8 @@
     0.00541,
     0.919302,
     -0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/Target_SpinnerTexasStar4Sandbox",
@@ -6306,7 +6628,8 @@
     0.0,
     0.837693,
     -0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/Target_SpinnerTexasStar5Sandbox",
@@ -6323,7 +6646,8 @@
     0.0,
     0.91849,
     -0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/Target_SpinnerTexasStar6Sandbox",
@@ -6340,7 +6664,8 @@
     -0.0,
     0.89036,
     -0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/Target_StandPlateRack",
@@ -6357,7 +6682,8 @@
     -0.0,
     0.430238,
     -0.237293
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Item/UtilityRig",
@@ -6377,7 +6703,8 @@
     0.000252,
     -0.000819,
     0.042468
-   ]
+   ],
+   "wearSlot": "Chest"
   },
   {
    "id": "extref://footlong.base/K77Bayonet",
@@ -6398,7 +6725,8 @@
     0.0,
     -0.022,
     0.030352
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Kabartana",
@@ -6418,7 +6746,8 @@
     0.0,
     -0.000846,
     0.15075
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/KabartanaDoubleSided",
@@ -6438,7 +6767,8 @@
     0.0,
     -0.000846,
     -0.106188
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/KitchenKnife",
@@ -6458,7 +6788,8 @@
     0.0,
     -0.00949,
     0.090643
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Kukri",
@@ -6478,7 +6809,8 @@
     -6e-06,
     -0.052724,
     0.121948
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/LancasterPistol",
@@ -6498,7 +6830,8 @@
     -0.002705,
     -0.005208,
     0.097766
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Laser_Bask",
@@ -6518,7 +6851,8 @@
     -0.001839,
     -0.017532,
     0.010174
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Laser_CTracer",
@@ -6538,7 +6872,8 @@
     0.0,
     -0.007207,
     -0.01218
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Laser_Nstar",
@@ -6558,7 +6893,8 @@
     0.0,
     -0.010487,
     -0.006004
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Laser_NstarSlim",
@@ -6578,7 +6914,8 @@
     -0.000541,
     -0.010936,
     0.013681
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Laser_OZLaser",
@@ -6598,7 +6935,8 @@
     0.005288,
     -0.022021,
     0.018324
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Leather Driving Gloves",
@@ -6616,7 +6954,8 @@
     -0.018785,
     0.00335,
     -0.00329
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/LootItem_AirFryer",
@@ -6634,7 +6973,8 @@
     0.0,
     0.14392,
     -0.036754
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/LootItem_AirPurifier",
@@ -6652,7 +6992,8 @@
     0.0,
     0.189005,
     -0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/LootItem_HairClippers",
@@ -6670,7 +7011,8 @@
     0.0,
     -0.001203,
     0.00153
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/LootItem_HairDryer",
@@ -6688,7 +7030,8 @@
     0.0,
     0.001107,
     0.0122
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/LootItem_PCFragbox",
@@ -6706,7 +7049,8 @@
     0.0,
     0.133508,
     -0.000139
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/LootItem_PCRAK",
@@ -6724,7 +7068,8 @@
     0.0,
     0.095677,
     -0.018169
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/LootItem_PCTalon",
@@ -6742,7 +7087,8 @@
     0.0,
     0.242202,
     0.000923
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/LootItem_PCTiki",
@@ -6760,7 +7106,8 @@
     0.0,
     0.16527,
     0.00013
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/LootItem_Tablet",
@@ -6778,7 +7125,8 @@
     0.0,
     -5.5e-05,
     0.00178
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/LootItem_Thermos",
@@ -6796,7 +7144,8 @@
     0.0,
     0.124796,
     -0.012306
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/LootItem_Toothbrush",
@@ -6814,7 +7163,8 @@
     0.0,
     0.1231,
     -0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/LootItem_WhitenoiseMachine",
@@ -6832,7 +7182,8 @@
     0.0,
     0.0369,
     0.001814
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/M1911A1",
@@ -6852,7 +7203,8 @@
     -0.000658,
     -0.03246,
     0.003864
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/M1911A1Longflopper",
@@ -6872,7 +7224,8 @@
     -0.000658,
     -0.03196,
     0.438964
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/M1911A1_7rd_Magazine",
@@ -6892,7 +7245,8 @@
     0.0,
     -0.004372,
     -0.000596
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/M1911_8rd_Magazine",
@@ -6912,7 +7266,8 @@
     0.0,
     -0.005775,
     -0.000816
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/M24A1",
@@ -6932,7 +7287,8 @@
     0.013355,
     -0.063118,
     0.124524
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/M24A2",
@@ -6952,7 +7308,8 @@
     0.010707,
     -0.058089,
     0.124524
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/M3TrenchKnife",
@@ -6972,7 +7329,8 @@
     -0.0,
     -0.000202,
     0.080871
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/M4A1",
@@ -6992,7 +7350,8 @@
     0.004795,
     -0.041278,
     0.01055
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/M7Bayonet",
@@ -7013,7 +7372,8 @@
     0.0,
     -0.022,
     0.027588
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/M9Bayonet",
@@ -7034,7 +7394,8 @@
     0.0,
     -0.0235,
     0.032513
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/M9BayonetBlack",
@@ -7055,7 +7416,8 @@
     0.0,
     -0.0235,
     0.032513
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Magazine_BBBPentamag",
@@ -7075,7 +7437,8 @@
     0.0,
     0.006806,
     -0.019072
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Magazine_M24A2",
@@ -7095,7 +7458,8 @@
     0.0,
     -0.047492,
     -0.003192
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Magazine_PMWindow_30rd",
@@ -7115,7 +7479,8 @@
     0.0,
     -0.066863,
     0.009971
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Magazine_PMWindow_30rd_Coupled",
@@ -7135,7 +7500,8 @@
     0.017,
     -0.08052,
     0.013716
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Magazine_PMWindow_30rd_FDE",
@@ -7155,7 +7521,8 @@
     0.0,
     -0.066863,
     0.009971
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Magazine_PM_10rd",
@@ -7175,7 +7542,8 @@
     0.0,
     -0.018503,
     0.001377
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Magazine_PM_20rd",
@@ -7195,7 +7563,8 @@
     0.0,
     -0.042048,
     0.004569
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Magazine_PM_30rd",
@@ -7215,7 +7584,8 @@
     0.0,
     -0.066863,
     0.009971
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Magazine_PM_30rd_FDE",
@@ -7235,7 +7605,8 @@
     0.0,
     -0.066863,
     0.009971
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Magazine_PM_40rd",
@@ -7255,7 +7626,8 @@
     0.0,
     -0.092688,
     0.018057
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Magazine_PM_40rd_Banana",
@@ -7275,7 +7647,8 @@
     0.0,
     -0.092688,
     0.018057
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Magazine_USGI_20rd",
@@ -7295,7 +7668,8 @@
     -0.000587,
     -0.062748,
     0.009486
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Magazine_USGI_30rd",
@@ -7315,7 +7689,8 @@
     -0.000587,
     -0.062748,
     0.010139
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Magazine_USGI_30rd_EPM",
@@ -7335,7 +7710,8 @@
     -0.000587,
     -0.062748,
     0.010139
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/MartiniHenry",
@@ -7355,7 +7731,8 @@
     -5.8e-05,
     -0.039838,
     0.322833
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/MeatContainer_Large",
@@ -7373,7 +7750,8 @@
     0.0,
     0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/MeatContainer_Medium",
@@ -7391,7 +7769,8 @@
     0.0,
     0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/MeatContainer_Small",
@@ -7409,7 +7788,8 @@
     0.0,
     0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/MetalContainer_Large",
@@ -7427,7 +7807,8 @@
     0.0,
     0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/MetalContainer_Medium",
@@ -7445,7 +7826,8 @@
     0.0,
     0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/MetalContainer_Small",
@@ -7463,7 +7845,8 @@
     0.0,
     0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Model37",
@@ -7483,7 +7866,8 @@
     0.0,
     -0.074467,
     0.078322
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Model37_Extended",
@@ -7503,7 +7887,8 @@
     0.0,
     -0.074467,
     0.078301
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Model37_Stakeout",
@@ -7523,7 +7908,8 @@
     0.0,
     -0.062438,
     0.132307
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Model442Revolver",
@@ -7543,7 +7929,8 @@
     0.0,
     0.015536,
     0.052518
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Model6Derringer",
@@ -7563,7 +7950,8 @@
     0.0,
     -0.02022,
     0.064319
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Model95Derringer",
@@ -7583,7 +7971,8 @@
     0.0,
     -0.001196,
     0.036899
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Modern1911",
@@ -7603,7 +7992,8 @@
     0.0,
     -0.03157,
     0.002941
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Module_Actuator",
@@ -7621,7 +8011,8 @@
     0.0,
     0.0,
     0.025141
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Module_CHIP",
@@ -7639,7 +8030,8 @@
     0.0,
     -0.055,
     0.148683
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Module_CapacitorBank",
@@ -7657,7 +8049,8 @@
     0.0,
     -0.00015,
     -8.8e-05
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Module_Cogbox",
@@ -7675,7 +8068,8 @@
     0.0,
     0.0,
     0.024593
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Module_Filter",
@@ -7693,7 +8087,8 @@
     0.0,
     0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Module_Fuse",
@@ -7711,7 +8106,8 @@
     0.0,
     0.00012,
     -0.006825
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Module_Gasket",
@@ -7729,7 +8125,8 @@
     0.0,
     0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Module_Heatsink",
@@ -7747,7 +8144,8 @@
     0.0,
     0.0,
     -0.000485
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Module_Ignitor",
@@ -7765,7 +8163,8 @@
     0.0,
     0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Module_Manifold",
@@ -7783,7 +8182,8 @@
     0.0,
     -5e-05,
     0.006693
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Module_Pump",
@@ -7801,7 +8201,8 @@
     0.0,
     0.0,
     0.00045
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Module_Receiver",
@@ -7819,7 +8220,8 @@
     0.0,
     0.0,
     -0.00014
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Module_Regulator",
@@ -7837,7 +8239,8 @@
     0.0,
     0.0,
     0.000215
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Module_Relay",
@@ -7855,7 +8258,8 @@
     0.0,
     0.0,
     -5e-05
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Module_Sensor",
@@ -7873,7 +8277,8 @@
     0.0,
     -3e-05,
     -3e-05
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Module_Stabilizer",
@@ -7891,7 +8296,8 @@
     0.0,
     0.0,
     0.00317
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Module_Synthcoil",
@@ -7909,7 +8315,8 @@
     0.0,
     0.0,
     5.7e-05
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Mosin9130",
@@ -7929,7 +8336,8 @@
     0.006956,
     -0.065316,
     0.191788
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/MountACOGMini_Microprism",
@@ -7949,7 +8357,8 @@
     0.000416,
     0.002338,
     -0.002743
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/MountACOGMini_MicroprismSpacer",
@@ -7969,7 +8378,8 @@
     0.0,
     0.007024,
     0.000279
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/MountACOGMini_MicroprismSpacerCantilever",
@@ -7989,7 +8399,8 @@
     0.0,
     0.007289,
     -0.012764
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/MountACOG_Rail",
@@ -8009,7 +8420,8 @@
     -0.008157,
     0.0007,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/MountAMicro_Spacer30mm",
@@ -8029,7 +8441,8 @@
     0.0018,
     0.006,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/MountAMicro_Spacer39mm",
@@ -8049,7 +8462,8 @@
     0.0018,
     0.0105,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/MountAMicro_Standard",
@@ -8069,7 +8483,8 @@
     7.5e-05,
     0.0015,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/MountRMR_ACOG35",
@@ -8089,7 +8504,8 @@
     0.0,
     0.006225,
     0.013375
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/MountRMR_GhostDR",
@@ -8109,7 +8525,8 @@
     0.0,
     0.005567,
     0.001
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/MountRMR_HighMount",
@@ -8129,7 +8546,8 @@
     -0.001332,
     0.004375,
     0.0035
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/MountRMR_LowMount",
@@ -8149,7 +8567,8 @@
     -0.001332,
     -0.0025,
     0.0035
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/MountRMR_SLMount",
@@ -8169,7 +8588,8 @@
     -4e-06,
     0.0055,
     0.002325
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/MustardContainer_Large",
@@ -8187,7 +8607,8 @@
     0.0,
     0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/MustardContainer_Medium",
@@ -8205,7 +8626,8 @@
     0.0,
     0.0,
     -0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/MustardContainer_Small",
@@ -8223,7 +8645,8 @@
     0.0,
     0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/MuzzleDevice_A2FlashHider",
@@ -8243,7 +8666,8 @@
     0.0,
     0.0,
     0.024
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/MuzzleDevice_B51FlashHider",
@@ -8263,7 +8687,8 @@
     0.0,
     1.4e-05,
     0.034
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/MuzzleDevice_KM4FlashHider",
@@ -8283,7 +8708,8 @@
     0.0,
     0.0,
     0.023
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/MuzzleDevice_NarrowThreadProtector",
@@ -8303,7 +8729,8 @@
     0.0,
     0.0,
     0.008
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/MuzzleDevice_S4ProngFlashHider",
@@ -8323,7 +8750,8 @@
     0.0,
     0.0,
     0.033
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/MuzzleDevice_SMBrake",
@@ -8343,7 +8771,8 @@
     0.0,
     0.0,
     0.032986
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/NagantM1877",
@@ -8363,7 +8792,8 @@
     0.004342,
     -0.032671,
     0.080052
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Nightstick",
@@ -8383,7 +8813,8 @@
     -0.0,
     -0.005833,
     0.130474
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Outfit Security",
@@ -8403,7 +8834,8 @@
     -0.0,
     0.0,
     0.0
-   ]
+   ],
+   "wearSlot": "Outfit"
   },
   {
    "id": "extref://footlong.base/P90_Tactical",
@@ -8423,7 +8855,8 @@
     0.0,
     0.026986,
     -0.040053
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/P90_USG",
@@ -8443,7 +8876,8 @@
     0.0,
     0.028094,
     -0.040053
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/PK1Derringer",
@@ -8463,7 +8897,8 @@
     0.0,
     -0.002925,
     0.046212
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/PPC",
@@ -8483,7 +8918,8 @@
     0.0,
     -0.036091,
     0.008424
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/PPC_Magazine",
@@ -8503,7 +8939,8 @@
     0.0,
     -0.0433,
     -0.010048
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/PipeWrench",
@@ -8523,7 +8960,8 @@
     -0.0,
     0.02088,
     0.105094
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/PocketKnife",
@@ -8543,7 +8981,8 @@
     -0.001616,
     -0.001296,
     0.041081
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/PowerupCapsule_Float",
@@ -8563,7 +9002,8 @@
     -0.0,
     -0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/PowerupCapsule_Ghost",
@@ -8583,7 +9023,8 @@
     -0.0,
     -0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/PowerupCapsule_Health",
@@ -8603,7 +9044,8 @@
     -0.0,
     -0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/PowerupCapsule_InfiniteAmmo",
@@ -8623,7 +9065,8 @@
     -0.0,
     -0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/PowerupCapsule_MuscleMeat",
@@ -8643,7 +9086,8 @@
     -0.0,
     -0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/PowerupCapsule_QuadDamage",
@@ -8663,7 +9107,8 @@
     -0.0,
     -0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/PowerupCapsule_Shield",
@@ -8683,11 +9128,12 @@
     -0.0,
     -0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/PressureMineDebris01",
-   "name": "PressureMineDebris01",
+   "name": "Pressure Mine Debris 01",
    "kind": "other",
    "folders": [],
    "hidden": false,
@@ -8701,11 +9147,12 @@
     0.0,
     0.01831,
     -0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/PressureMineDebris02",
-   "name": "PressureMineDebris02",
+   "name": "Pressure Mine Debris 02",
    "kind": "other",
    "folders": [],
    "hidden": false,
@@ -8719,11 +9166,12 @@
     -0.0,
     0.025443,
     -0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/PressureMineDebris03",
-   "name": "PressureMineDebris03",
+   "name": "Pressure Mine Debris 03",
    "kind": "other",
    "folders": [],
    "hidden": false,
@@ -8737,11 +9185,12 @@
     -0.0,
     0.00654,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/PressureMineDebris04",
-   "name": "PressureMineDebris04",
+   "name": "Pressure Mine Debris 04",
    "kind": "other",
    "folders": [],
    "hidden": false,
@@ -8755,7 +9204,8 @@
     0.0,
     0.031133,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/PythonRevolver",
@@ -8775,7 +9225,8 @@
     0.0,
     -0.049577,
     0.027659
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/QuadrupleTap",
@@ -8795,7 +9246,8 @@
     0.0,
     -0.002724,
     0.041208
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/R1022Classic",
@@ -8815,7 +9267,8 @@
     0.004394,
     -0.064976,
     0.025289
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/R1022Classic_TopRail",
@@ -8835,7 +9288,8 @@
     -0.0,
     0.001226,
     -0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/R1022Tactical",
@@ -8855,7 +9309,8 @@
     0.005358,
     -0.073043,
     -0.000394
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/R1022_Magazine_10rd",
@@ -8875,7 +9330,8 @@
     0.0,
     -8.6e-05,
     -0.000555
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/R1022_Magazine_110rd",
@@ -8895,7 +9351,8 @@
     0.0,
     -0.094958,
     0.006602
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/R1022_Magazine_25rd",
@@ -8915,7 +9372,8 @@
     0.0,
     -0.068459,
     0.038575
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/R1022_Magazine_50rd",
@@ -8935,7 +9393,8 @@
     0.0,
     -0.071093,
     -0.002912
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/RailAngled_LowDouble",
@@ -8955,7 +9414,8 @@
     0.0,
     0.001113,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/RailAngled_LowSingle",
@@ -8975,7 +9435,8 @@
     -0.006391,
     0.001113,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/RailAngled_TallDouble",
@@ -8995,7 +9456,8 @@
     0.0,
     0.00649,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/RailAngled_TallSingle",
@@ -9015,7 +9477,8 @@
     -0.003594,
     0.00649,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/RailExtender_AxisShift",
@@ -9035,7 +9498,8 @@
     0.0,
     0.003215,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/RailExtender_AxisTilt",
@@ -9055,7 +9519,8 @@
     -0.003553,
     0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/RailExtender_AxisTiltDoubleSided",
@@ -9075,7 +9540,8 @@
     0.0,
     0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/RailExtender_AxisTiltForward",
@@ -9095,7 +9561,8 @@
     0.0,
     0.014365,
     0.003725
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/RailExtender_Long",
@@ -9115,7 +9582,8 @@
     0.0,
     0.003215,
     0.085
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/RailExtender_Short",
@@ -9135,7 +9603,8 @@
     0.0,
     0.003215,
     0.03
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Reflex_ClassicHolosight",
@@ -9155,7 +9624,8 @@
     -0.000431,
     0.019232,
     0.020173
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Reflex_EXP3",
@@ -9175,7 +9645,8 @@
     -0.000428,
     0.028261,
     -0.00042
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Reflex_H507C",
@@ -9195,7 +9666,8 @@
     0.001125,
     0.014875,
     0.003625
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Reflex_H510C",
@@ -9215,7 +9687,8 @@
     -0.000217,
     0.019232,
     0.020173
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Reflex_MegadotPanner",
@@ -9235,7 +9708,8 @@
     -4.5e-05,
     0.022362,
     -0.038312
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Reflex_RMR",
@@ -9255,7 +9729,8 @@
     0.0,
     0.013044,
     0.003625
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Reflex_S2Sight",
@@ -9275,7 +9750,8 @@
     0.004573,
     0.026163,
     0.000454
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Reflex_SRO",
@@ -9295,7 +9771,8 @@
     0.0,
     0.017375,
     0.00825
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Reflex_SeeMoreRailroad",
@@ -9315,7 +9792,8 @@
     0.0,
     0.023737,
     -0.043772
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Riser_KRailRiserHigh",
@@ -9335,7 +9813,8 @@
     -0.004052,
     0.00904,
     0.005
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Riser_QuickRiser",
@@ -9355,7 +9834,8 @@
     -0.000469,
     0.007044,
     0.018215
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Riser_UTRiserShort",
@@ -9375,7 +9855,8 @@
     -0.004052,
     0.00904,
     0.005
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/RollingBlock1867Pistol",
@@ -9395,7 +9876,8 @@
     1.4e-05,
     -0.00207,
     0.088107
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/RollingBlockCreedmoor",
@@ -9415,7 +9897,8 @@
     0.000902,
     0.031713,
     0.313075
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/RollingBlockRifle8x50",
@@ -9435,7 +9918,8 @@
     0.000911,
     -0.04657,
     0.204751
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_12GA_1_75_LeadRoundSlug",
@@ -9455,7 +9939,8 @@
     0.0,
     0.0,
     0.021
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_12GA_1_75_No4Buck",
@@ -9475,7 +9960,8 @@
     0.0,
     0.0,
     0.021
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_12GA_2_75_00Buck",
@@ -9495,7 +9981,8 @@
     0.0,
     0.0,
     0.03125
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_12GA_2_75_00BuckFrangible",
@@ -9515,7 +10002,8 @@
     0.0,
     0.0,
     0.03125
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_12GA_2_75_00BuckMagnum",
@@ -9535,7 +10023,8 @@
     0.0,
     0.0,
     0.03125
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_12GA_2_75_LeadRoundSlug",
@@ -9555,7 +10044,8 @@
     0.0,
     0.0,
     0.03125
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_12GA_2_75_No4ShotMagnum",
@@ -9575,7 +10065,8 @@
     0.0,
     0.0,
     0.03125
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_12GA_3_5_00BuckMagnum",
@@ -9595,7 +10086,8 @@
     0.0,
     0.0,
     0.041
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_16GA_2_75_Frangible",
@@ -9615,7 +10107,8 @@
     0.0,
     0.0,
     0.031409
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_16GA_2_75_LeadRoundSlug",
@@ -9635,7 +10128,8 @@
     0.0,
     0.0,
     0.031409
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_16GA_2_75_No1Buck",
@@ -9655,7 +10149,8 @@
     0.0,
     0.0,
     0.031409
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_16GA_2_75_No4Shot",
@@ -9675,7 +10170,8 @@
     0.0,
     0.0,
     0.031409
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_20GA_2_75_00Buck",
@@ -9695,7 +10191,8 @@
     0.0,
     0.0,
     0.029431
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_20GA_2_75_Frangible00Buck",
@@ -9715,7 +10212,8 @@
     0.0,
     0.0,
     0.029431
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_20GA_2_75_LeadSlug",
@@ -9735,7 +10233,8 @@
     -0.0,
     -0.0,
     0.029431
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_20GA_2_75_No3Buck",
@@ -9755,7 +10254,8 @@
     -0.0,
     -0.0,
     0.029431
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_22Hornet_FMJTracer_M196",
@@ -9775,7 +10275,8 @@
     0.0,
     0.0,
     0.022
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_22Hornet_FMJ_M65",
@@ -9795,7 +10296,8 @@
     0.0,
     0.0,
     0.022
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_22Hornet_Frangible",
@@ -9815,7 +10317,8 @@
     0.0,
     0.0,
     0.022
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_22Hornet_JSP_45gr",
@@ -9835,7 +10338,8 @@
     0.0,
     0.0,
     0.022
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_22LR_CPHP_36gr",
@@ -9855,7 +10359,8 @@
     0.0,
     0.0,
     0.012689
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_22LR_CPRN_40gr",
@@ -9875,7 +10380,8 @@
     0.0,
     0.0,
     0.012689
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_22LR_Frangible",
@@ -9895,7 +10401,8 @@
     -0.0,
     0.0,
     0.012673
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_22LR_HVCPHP_32gr",
@@ -9915,7 +10422,8 @@
     0.0,
     0.0,
     0.012689
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_22LR_No12Shotshell",
@@ -9935,7 +10443,8 @@
     0.0,
     0.0,
     0.012689
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_22LR_StandardVelocity40grLRN",
@@ -9955,7 +10464,8 @@
     0.0,
     0.0,
     0.012689
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_22LR_TracerLRN",
@@ -9975,7 +10485,8 @@
     0.0,
     0.0,
     0.012689
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_22Short_Frangible",
@@ -9995,7 +10506,8 @@
     -0.0,
     0.0,
     0.008848
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_22Short_LRN",
@@ -10015,7 +10527,8 @@
     0.0,
     0.0,
     0.008927
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_22WMR_FMJ_40gr",
@@ -10035,7 +10548,8 @@
     0.0,
     0.0,
     0.017204
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_22WMR_Frangible",
@@ -10055,7 +10569,8 @@
     0.0,
     0.0,
     0.017204
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_32ACP_FMJ_71gr",
@@ -10075,7 +10590,8 @@
     0.0,
     0.0,
     0.01257
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_32ACP_Frangible",
@@ -10095,7 +10611,8 @@
     0.0,
     0.0,
     0.012518
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_338LapuaMagnum_API_253gr",
@@ -10115,7 +10632,8 @@
     0.0,
     0.0,
     0.04625
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_338LapuaMagnum_AP_248gr",
@@ -10135,7 +10653,8 @@
     0.0,
     0.0,
     0.04625
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_338LapuaMagnum_FMJ_250gr",
@@ -10155,7 +10674,8 @@
     0.0,
     0.0,
     0.04625
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_357Magnum_Frangible",
@@ -10175,7 +10695,8 @@
     0.0,
     -2e-06,
     0.021498
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_357Magnum_JHP_154gr_PlusP",
@@ -10195,7 +10716,8 @@
     0.0,
     -2e-06,
     0.020331
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_357Magnum_JSP_158gr",
@@ -10215,7 +10737,8 @@
     0.0,
     -2e-06,
     0.020356
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_357SIG_FMJ_125gr",
@@ -10235,7 +10758,8 @@
     0.0,
     0.0,
     0.015
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_357SIG_Frangible",
@@ -10255,7 +10779,8 @@
     0.0,
     0.0,
     0.015
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_357SIG_JHP_125gr",
@@ -10275,7 +10800,8 @@
     0.0,
     0.0,
     0.015
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_380ACP_FMJ_95gr",
@@ -10295,7 +10821,8 @@
     0.0,
     0.0,
     0.0125
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_380ACP_Frangible",
@@ -10315,7 +10842,8 @@
     0.0,
     0.0,
     0.0125
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_380ACP_JHP_90gr",
@@ -10335,7 +10863,8 @@
     0.0,
     0.0,
     0.0125
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_380ACP_JHP_90gr_PlusP",
@@ -10355,7 +10884,8 @@
     0.0,
     0.0,
     0.0125
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_38Special_FMJ_130gr",
@@ -10375,7 +10905,8 @@
     0.0,
     0.0,
     0.02
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_38Special_Frangible",
@@ -10395,7 +10926,8 @@
     0.0,
     0.0,
     0.02
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_38Special_JHP_125gr",
@@ -10415,7 +10947,8 @@
     0.0,
     0.0,
     0.02
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_38Special_JHP_125gr_PlusP",
@@ -10435,7 +10968,8 @@
     0.0,
     0.0,
     0.02
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_38Special_LRN_158gr",
@@ -10455,7 +10989,8 @@
     0.0,
     0.0,
     0.02
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_40SW_FMJ_180gr",
@@ -10475,7 +11010,8 @@
     0.0,
     0.0,
     0.015
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_40SW_Frangible",
@@ -10495,7 +11031,8 @@
     0.0,
     0.0,
     0.015
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_40SW_JHP_155gr_PlusP",
@@ -10515,7 +11052,8 @@
     0.0,
     0.0,
     0.015
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_40SW_JHP_180gr",
@@ -10535,7 +11073,8 @@
     0.0,
     0.0,
     0.015
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_410Bore_000Buck",
@@ -10555,7 +11094,8 @@
     0.0,
     0.0,
     0.03
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_410Bore_Frangible",
@@ -10575,7 +11115,8 @@
     0.0,
     0.0,
     0.03
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_410Bore_No4Shot",
@@ -10595,7 +11136,8 @@
     0.0,
     0.0,
     0.03
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_41Short_Frangible",
@@ -10615,7 +11157,8 @@
     -0.0,
     0.0,
     0.011594
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_41Short_Lead",
@@ -10635,7 +11178,8 @@
     0.0,
     0.0,
     0.011591
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_455Webley_Frangible",
@@ -10655,7 +11199,8 @@
     0.0,
     0.0,
     0.018019
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_455Webley_LRN_MkII",
@@ -10675,7 +11220,8 @@
     0.0,
     0.0,
     0.018019
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_45ACP_FMJTracer_M1",
@@ -10695,7 +11241,8 @@
     0.0,
     0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_45ACP_FMJ_M1911",
@@ -10715,7 +11262,8 @@
     0.0,
     0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_45ACP_Frangible",
@@ -10735,7 +11283,8 @@
     0.0,
     0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_45ACP_JHP_230gr",
@@ -10755,7 +11304,8 @@
     0.0,
     0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_45ACP_JHP_230gr_PlusP",
@@ -10775,7 +11325,8 @@
     0.0,
     0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_45_70Govt_Blank",
@@ -10795,7 +11346,8 @@
     0.0,
     0.0,
     0.026859
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_45_70Govt_Frangible",
@@ -10815,7 +11367,8 @@
     0.0,
     0.0,
     0.03238
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_45_70Govt_JHP_300gr",
@@ -10835,7 +11388,8 @@
     0.0,
     0.0,
     0.03238
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_45_70Govt_JHP_300gr_PlusP",
@@ -10855,7 +11409,8 @@
     0.0,
     0.0,
     0.03238
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_45_70Govt_LRNFP",
@@ -10875,7 +11430,8 @@
     0.0,
     0.0,
     0.03238
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_45_70Govt_LRNFPTracer",
@@ -10895,7 +11451,8 @@
     0.0,
     0.0,
     0.03238
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_45_70Govt_WFN_730gr_Subsonic",
@@ -10915,7 +11472,8 @@
     0.0,
     0.0,
     0.03238
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_500SW_Frangible",
@@ -10935,7 +11493,8 @@
     0.0,
     0.0,
     0.0285
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_500SW_JHP_350gr",
@@ -10955,7 +11514,8 @@
     0.0,
     0.0,
     0.0285
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_500SW_SJSP_325gr",
@@ -10975,7 +11535,8 @@
     0.0,
     0.0,
     0.0285
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_500SW_THP_300gr",
@@ -10995,7 +11556,8 @@
     0.0,
     0.0,
     0.0285
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_50BMG_FMJ_M33",
@@ -11015,7 +11577,8 @@
     0.0,
     0.0,
     0.069047
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_50RemingtonBlackPowder_Frangible",
@@ -11035,7 +11598,8 @@
     0.0,
     0.0,
     0.016349
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_50RemingtonBlackPowder_LRN_M1868",
@@ -11055,7 +11619,8 @@
     0.0,
     0.0,
     0.016466
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_545x39mm_APTracer_7BT4",
@@ -11075,7 +11640,8 @@
     0.0,
     0.0,
     0.028437
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_545x39mm_AP_7N22_BP",
@@ -11095,7 +11661,8 @@
     0.0,
     0.0,
     0.028437
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_545x39mm_AP_7N40",
@@ -11115,7 +11682,8 @@
     0.0,
     0.0,
     0.028437
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_545x39mm_FMJTracer_7T3",
@@ -11135,7 +11703,8 @@
     0.0,
     0.0,
     0.028437
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_545x39mm_FMJ_7N6_PS",
@@ -11155,7 +11724,8 @@
     0.0,
     0.0,
     0.028437
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_545x39mm_FMJ_7U1",
@@ -11175,7 +11745,8 @@
     0.0,
     0.0,
     0.028437
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_545x39mm_Frangible",
@@ -11195,7 +11766,8 @@
     0.0,
     0.0,
     0.028437
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_556x45mm_AP_M855A1",
@@ -11215,7 +11787,8 @@
     0.0,
     0.0,
     0.0287
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_556x45mm_AP_M995",
@@ -11235,7 +11808,8 @@
     0.0,
     0.0,
     0.0287
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_556x45mm_FMJSubsonic_77gr",
@@ -11255,7 +11829,8 @@
     0.0,
     0.0,
     0.028779
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_556x45mm_FMJTracer_M196",
@@ -11275,7 +11850,8 @@
     0.0,
     0.0,
     0.0287
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_556x45mm_FMJTracer_M856",
@@ -11295,7 +11871,8 @@
     0.0,
     0.0,
     0.028779
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_556x45mm_FMJTracer_M856A1",
@@ -11315,7 +11892,8 @@
     0.0,
     0.0,
     0.028779
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_556x45mm_FMJ_M193",
@@ -11335,7 +11913,8 @@
     0.0,
     0.0,
     0.0287
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_556x45mm_FMJ_M855",
@@ -11355,7 +11934,8 @@
     0.0,
     0.0,
     0.028779
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_556x45mm_FMJ_Mk262Mod1",
@@ -11375,7 +11955,8 @@
     0.0,
     0.0,
     0.028779
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_556x45mm_Frangible",
@@ -11395,7 +11976,8 @@
     0.0,
     0.0,
     0.017126
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_577_450MartiniHenry_Frangible",
@@ -11415,7 +11997,8 @@
     0.0,
     0.0,
     0.04
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_577_450MartiniHenry_LRN_Mk2",
@@ -11435,7 +12018,8 @@
     0.0,
     0.0,
     0.04
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_57x28_APTracer_L191",
@@ -11455,7 +12039,8 @@
     0.0,
     0.0,
     0.02
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_57x28_AP_SS190",
@@ -11475,7 +12060,8 @@
     0.0,
     0.0,
     0.02
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_57x28_FMJSubsonic_SB193",
@@ -11495,7 +12081,8 @@
     0.0,
     0.0,
     0.02
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_57x28_FMJ_SS192",
@@ -11515,7 +12102,8 @@
     0.0,
     0.0,
     0.02
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_57x28_Frangible",
@@ -11535,7 +12123,8 @@
     0.0,
     0.0,
     0.02
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_762x39mm_API_BZ",
@@ -11555,7 +12144,8 @@
     0.0,
     0.0,
     0.028057
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_762x39mm_AP_BP",
@@ -11575,7 +12165,8 @@
     0.0,
     0.0,
     0.028057
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_762x39mm_AP_LTC",
@@ -11595,7 +12186,8 @@
     0.0,
     0.0,
     0.028057
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_762x39mm_FMJSubsonic_US",
@@ -11615,7 +12207,8 @@
     0.0,
     0.0,
     0.028057
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_762x39mm_FMJTracer_T45",
@@ -11635,7 +12228,8 @@
     0.0,
     0.0,
     0.028057
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_762x39mm_FMJ_M67",
@@ -11655,7 +12249,8 @@
     0.0,
     0.0,
     0.028057
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_762x39mm_FMJ_PS",
@@ -11675,7 +12270,8 @@
     0.0,
     0.0,
     0.028057
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_762x39mm_Frangible",
@@ -11695,7 +12291,8 @@
     0.0,
     0.0,
     0.028057
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_762x39mm_JSP_125gr",
@@ -11715,7 +12312,8 @@
     0.0,
     0.0,
     0.028057
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_762x51mm_AP_M61",
@@ -11735,7 +12333,8 @@
     0.0,
     0.0,
     0.035467
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_762x51mm_AP_M993",
@@ -11755,7 +12354,8 @@
     0.0,
     0.0,
     0.035467
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_762x51mm_FMJTracer_M62",
@@ -11775,7 +12375,8 @@
     0.0,
     0.0,
     0.035467
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_762x51mm_FMJ_M118LR",
@@ -11795,7 +12396,8 @@
     0.0,
     0.0,
     0.035467
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_762x51mm_FMJ_M80",
@@ -11815,7 +12417,8 @@
     0.0,
     0.0,
     0.035467
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_762x51mm_Frangible",
@@ -11835,7 +12438,8 @@
     0.0,
     0.0,
     0.035467
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_762x54mmR_AP_BS",
@@ -11855,7 +12459,8 @@
     0.0,
     0.0,
     0.0375
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_762x54mmR_FMJT_T46",
@@ -11875,7 +12480,8 @@
     0.0,
     0.0,
     0.0375
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_762x54mmR_FMJ_PS",
@@ -11895,7 +12501,8 @@
     0.0,
     0.0,
     0.0375
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_762x54mmR_Frangible",
@@ -11915,7 +12522,8 @@
     0.0,
     0.0,
     0.037989
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_8x50mmR_FMJ_BalleM",
@@ -11935,7 +12543,8 @@
     0.0,
     0.0,
     0.037327
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_8x50mmR_FMJ_BalleN",
@@ -11955,7 +12564,8 @@
     0.0,
     0.0,
     0.037366
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_8x50mmR_Frangible",
@@ -11975,7 +12585,8 @@
     0.0,
     -0.0,
     0.037348
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_9mmBelgian_Frangible",
@@ -11995,7 +12606,8 @@
     0.0,
     0.0,
     0.017782
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_9mmBelgian_LRN",
@@ -12015,7 +12627,8 @@
     0.0,
     0.0,
     0.01786
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_9x19mm_AP_7N21",
@@ -12035,7 +12648,8 @@
     0.0,
     0.0,
     0.014916
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_9x19mm_FMJTracer_115gr",
@@ -12055,7 +12669,8 @@
     0.0,
     0.0,
     0.014916
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_9x19mm_FMJ_115gr",
@@ -12075,7 +12690,8 @@
     0.0,
     0.0,
     0.014916
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_9x19mm_FMJ_M882",
@@ -12095,7 +12711,8 @@
     0.0,
     0.0,
     0.014916
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_9x19mm_Frangible",
@@ -12115,7 +12732,8 @@
     0.0,
     0.0,
     0.014916
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_9x19mm_JHP_HST124_PlusP",
@@ -12135,7 +12753,8 @@
     0.0,
     0.0,
     0.0148
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Round_9x19mm_JHP_HST147",
@@ -12155,7 +12774,8 @@
     0.0,
     0.0,
     0.0148
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/RustedHorseshoe",
@@ -12175,7 +12795,8 @@
     0.0,
     0.0,
     0.000716
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/S2000",
@@ -12195,7 +12816,8 @@
     -0.000673,
     -0.037746,
     0.038379
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/S9RDerringer",
@@ -12215,7 +12837,8 @@
     0.0,
     -0.00692,
     0.029888
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/SCARH",
@@ -12235,7 +12858,8 @@
     -0.001875,
     -0.029332,
     0.000886
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/SCARH_CQC",
@@ -12255,7 +12879,8 @@
     -0.001875,
     -0.029332,
     -0.039113
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/SCARH_Magazine10rd",
@@ -12275,7 +12900,8 @@
     0.0,
     -0.023599,
     -0.000101
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/SCARH_Magazine10rd_FDE",
@@ -12295,7 +12921,8 @@
     0.0,
     -0.023599,
     -0.000101
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/SCARH_Magazine20rd",
@@ -12315,7 +12942,8 @@
     0.0,
     -0.053599,
     -0.000101
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/SCARH_Magazine20rd_FDE",
@@ -12335,7 +12963,8 @@
     0.0,
     -0.053599,
     -0.000101
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/SCARL",
@@ -12355,7 +12984,8 @@
     -0.001875,
     -0.029332,
     -0.013113
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/SCARL_CQC",
@@ -12375,7 +13005,8 @@
     -0.001875,
     -0.029332,
     -0.063614
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Scope_1xMicroprism",
@@ -12396,7 +13027,8 @@
     0.000915,
     0.023547,
     -0.0115
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Scope_3xMicroprism",
@@ -12416,7 +13048,8 @@
     -0.003806,
     0.024755,
     -0.015211
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Scope_ACOGTA31",
@@ -12436,7 +13069,8 @@
     0.001376,
     0.032555,
     -0.0145
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Scope_GhostDR_1_4x",
@@ -12456,7 +13090,8 @@
     -0.005125,
     0.033625,
     -0.029
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Scope_MosinPU",
@@ -12476,7 +13111,8 @@
     -0.016864,
     0.026077,
     -0.031
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Scope_VRZ_1_6x24mm",
@@ -12496,7 +13132,8 @@
     -0.007,
     0.0333,
     0.00725
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Scope_VRZ_6_36x56mm",
@@ -12516,7 +13153,8 @@
     0.001875,
     0.043435,
     0.05285
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Screwdriver",
@@ -12536,7 +13174,8 @@
     -0.0,
     0.0,
     0.073815
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/SecCard_L0",
@@ -12554,7 +13193,8 @@
     0.0,
     0.0,
     -0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/SecCard_L1",
@@ -12572,7 +13212,8 @@
     0.0,
     0.0,
     -0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/SecCard_L2",
@@ -12590,7 +13231,8 @@
     0.0,
     0.0,
     -0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/SecCard_L3",
@@ -12608,7 +13250,8 @@
     0.0,
     0.0,
     -0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/SecCard_L4",
@@ -12626,7 +13269,8 @@
     0.0,
     0.0,
     -0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/SecCard_L5",
@@ -12644,7 +13288,8 @@
     0.0,
     0.0,
     -0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/SecCard_L6",
@@ -12662,7 +13307,8 @@
     0.0,
     0.0,
     -0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/SecCard_L7",
@@ -12680,7 +13326,8 @@
     0.0,
     0.0,
     -0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/SecCard_WRH",
@@ -12698,7 +13345,8 @@
     0.0,
     0.0,
     -0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/SharpsPepperbox",
@@ -12718,7 +13366,8 @@
     0.0,
     -0.004415,
     0.015606
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Shooting Gloves",
@@ -12736,7 +13385,8 @@
     -0.018667,
     0.003257,
     -0.00329
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/ShortSledge",
@@ -12756,7 +13406,8 @@
     0.0,
     7.1e-05,
     0.099315
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Shuriken",
@@ -12776,7 +13427,8 @@
     0.0,
     0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/SimpleGun",
@@ -12796,7 +13448,8 @@
     0.0,
     -0.019007,
     0.056756
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Sosig Despawn Gun",
@@ -12816,7 +13469,8 @@
     0.0,
     -0.01076,
     0.054278
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Sosig Spawn Gun",
@@ -12836,11 +13490,12 @@
     0.0,
     -0.01076,
     0.054278
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/SosigAmmoCell_Energy",
-   "name": "SosigAmmoCell_Energy",
+   "name": "Sosig Ammo Cell Energy",
    "kind": "other",
    "folders": [],
    "hidden": false,
@@ -12854,11 +13509,12 @@
     0.0,
     -0.001558,
     0.000368
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/SosigAmmoCell_Ordnance",
-   "name": "SosigAmmoCell_Ordnance",
+   "name": "Sosig Ammo Cell Ordnance",
    "kind": "other",
    "folders": [],
    "hidden": false,
@@ -12872,11 +13528,12 @@
     0.0,
     -0.001558,
     1.7e-05
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/SosigAmmoCell_Pistol",
-   "name": "SosigAmmoCell_Pistol",
+   "name": "Sosig Ammo Cell Pistol",
    "kind": "other",
    "folders": [],
    "hidden": false,
@@ -12890,11 +13547,12 @@
     0.0,
     -0.001558,
     0.000368
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/SosigAmmoCell_Rifle",
-   "name": "SosigAmmoCell_Rifle",
+   "name": "Sosig Ammo Cell Rifle",
    "kind": "other",
    "folders": [],
    "hidden": false,
@@ -12908,11 +13566,12 @@
     0.0,
     -0.001558,
     0.000385
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/SosigAmmoCell_Shotgun",
-   "name": "SosigAmmoCell_Shotgun",
+   "name": "Sosig Ammo Cell Shotgun",
    "kind": "other",
    "folders": [],
    "hidden": false,
@@ -12926,7 +13585,8 @@
     0.0,
     -0.001557,
     0.000368
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/SosigBackpack_Rack",
@@ -12946,7 +13606,8 @@
     0.001014,
     0.004811,
     -0.226327
-   ]
+   ],
+   "wearSlot": "Backpack"
   },
   {
    "id": "extref://footlong.base/SosigBackpack_RifleBagShort",
@@ -12966,7 +13627,8 @@
     0.000689,
     1.2e-05,
     -0.183191
-   ]
+   ],
+   "wearSlot": "Backpack"
   },
   {
    "id": "extref://footlong.base/SosigGun_AA12",
@@ -12986,7 +13648,8 @@
     0.0,
     -0.022981,
     0.045815
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/SosigGun_APC9k",
@@ -13006,7 +13669,8 @@
     0.0,
     -0.027244,
     0.033371
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/SosigGun_Deagle",
@@ -13026,7 +13690,8 @@
     0.0,
     -0.021558,
     0.043452
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/SosigGun_M1014",
@@ -13046,7 +13711,8 @@
     0.0,
     -0.018547,
     0.091602
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/SosigGun_M870",
@@ -13066,7 +13732,8 @@
     0.0,
     -0.000479,
     0.134359
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/SosigGun_M9",
@@ -13086,7 +13753,8 @@
     0.0,
     -0.012222,
     0.034603
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/SosigGun_MP7",
@@ -13106,7 +13774,8 @@
     0.0,
     -0.007902,
     0.021381
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/SosigGun_Mk18CQB",
@@ -13126,7 +13795,8 @@
     0.0,
     -0.015496,
     0.068966
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/SosigGun_R40DS",
@@ -13146,7 +13816,8 @@
     0.0,
     -0.006545,
     0.038335
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/SosigGun_R700",
@@ -13166,7 +13837,8 @@
     0.0,
     -0.012148,
     0.093583
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/SosigGun_Scar17",
@@ -13186,7 +13858,8 @@
     0.0,
     0.007307,
     0.057259
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/SosigGun_Vector45",
@@ -13206,7 +13879,8 @@
     0.0,
     -0.020783,
     0.034738
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/SosigHeadwear_FaceShield",
@@ -13226,7 +13900,8 @@
     0.0,
     -0.023636,
     0.116234
-   ]
+   ],
+   "wearSlot": "Face"
   },
   {
    "id": "extref://footlong.base/SosigHeadwear_HardHat",
@@ -13246,7 +13921,8 @@
     -0.0,
     0.20403,
     0.040817
-   ]
+   ],
+   "wearSlot": "Head"
   },
   {
    "id": "extref://footlong.base/SosigHeadwear_LightEyepro",
@@ -13266,7 +13942,8 @@
     -0.0,
     0.043354,
     0.049292
-   ]
+   ],
+   "wearSlot": "Face"
   },
   {
    "id": "extref://footlong.base/SosigHeadwear_LightHelmet",
@@ -13286,7 +13963,8 @@
     0.0,
     0.140341,
     0.0
-   ]
+   ],
+   "wearSlot": "Head"
   },
   {
    "id": "extref://footlong.base/SosigHeadwear_MediumEyepro",
@@ -13306,7 +13984,8 @@
     -0.000134,
     0.028451,
     0.136147
-   ]
+   ],
+   "wearSlot": "Face"
   },
   {
    "id": "extref://footlong.base/SosigHeadwear_MediumHelmet",
@@ -13326,7 +14005,8 @@
     0.0,
     0.163262,
     0.0
-   ]
+   ],
+   "wearSlot": "Head"
   },
   {
    "id": "extref://footlong.base/SosigHeadwear_OldGasMask1",
@@ -13346,7 +14026,8 @@
     0.0,
     -0.012823,
     0.150009
-   ]
+   ],
+   "wearSlot": "Face"
   },
   {
    "id": "extref://footlong.base/SosigHeadwear_OldGasMask2",
@@ -13366,7 +14047,8 @@
     0.0,
     -0.050195,
     0.159882
-   ]
+   ],
+   "wearSlot": "Face"
   },
   {
    "id": "extref://footlong.base/SosigHeadwear_OldGasMask3",
@@ -13386,7 +14068,8 @@
     -0.008358,
     -0.019887,
     0.163907
-   ]
+   ],
+   "wearSlot": "Face"
   },
   {
    "id": "extref://footlong.base/SosigHeadwear_OperatorGasmask",
@@ -13406,7 +14089,8 @@
     -0.0,
     -0.062821,
     0.146493
-   ]
+   ],
+   "wearSlot": "Face"
   },
   {
    "id": "extref://footlong.base/SosigMelee_Nightstick",
@@ -13426,7 +14110,8 @@
     -0.0,
     0.169284,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/SosigRapier",
@@ -13446,7 +14131,8 @@
     0.0,
     -0.010843,
     0.243112
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Speedloader_HKS_357_38_6round",
@@ -13466,7 +14152,8 @@
     0.0,
     0.0,
     -0.001375
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Speedloader_SLV_357_38_6round",
@@ -13486,7 +14173,8 @@
     0.0,
     0.0,
     -0.0125
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Squlb_Red",
@@ -13504,7 +14192,8 @@
     0.0,
     0.025919,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Squlb_White",
@@ -13522,7 +14211,8 @@
     0.0,
     0.025919,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Squornament_Pattern00_Gold",
@@ -13540,7 +14230,8 @@
     0.0,
     0.009355,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Squornament_Pattern00_Red",
@@ -13558,7 +14249,8 @@
     0.0,
     0.009355,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Squornament_Pattern00_White",
@@ -13576,7 +14268,8 @@
     0.0,
     0.009355,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Squornament_Pattern01_Color1",
@@ -13594,7 +14287,8 @@
     0.0,
     0.009355,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Squornament_Pattern02_Color1",
@@ -13612,7 +14306,8 @@
     0.0,
     0.009355,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Squornament_Pattern03_Color1",
@@ -13630,7 +14325,8 @@
     0.0,
     0.009355,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Squornament_Pattern04_Color1",
@@ -13648,7 +14344,8 @@
     0.0,
     0.009355,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Squornament_Pattern05_Color1",
@@ -13666,7 +14363,8 @@
     0.0,
     0.009355,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Squornament_Pattern06_Color1",
@@ -13684,7 +14382,8 @@
     0.0,
     0.009355,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Squornament_Pattern07_Color1",
@@ -13702,7 +14401,8 @@
     0.0,
     0.009355,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/SteelThrowingKnife",
@@ -13722,7 +14422,8 @@
     0.0,
     0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/SterlingCoupledMagazine",
@@ -13742,7 +14443,8 @@
     -1.4e-05,
     -0.013464,
     0.03137
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/SterlingMk4",
@@ -13762,7 +14464,8 @@
     -0.021157,
     -0.05579,
     -0.108602
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/SterlingMk5",
@@ -13782,7 +14485,8 @@
     -0.021157,
     -0.05579,
     -0.023807
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/SterlingMk7",
@@ -13802,7 +14506,8 @@
     -0.021157,
     -0.046208,
     -0.054266
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/SterlingShortMagazine",
@@ -13822,7 +14527,8 @@
     0.0,
     -0.06757,
     0.001597
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/SterlingStandardMagazine",
@@ -13842,11 +14548,12 @@
     0.0,
     -0.122361,
     0.017368
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/StoreBox",
-   "name": "StoreBox",
+   "name": "Store Box",
    "kind": "other",
    "folders": [],
    "hidden": false,
@@ -13860,7 +14567,8 @@
     0.0,
     0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Suppressor_KNT4",
@@ -13880,7 +14588,8 @@
     -0.000994,
     0.000763,
     0.084777
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Suppressor_KNT4_Tan",
@@ -13900,7 +14609,8 @@
     -0.000994,
     0.000763,
     0.084777
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Suppressor_Magma45",
@@ -13920,7 +14630,8 @@
     0.0,
     -0.0,
     0.110625
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Suppressor_Magma45K",
@@ -13940,7 +14651,8 @@
     0.0,
     -0.0,
     0.0865
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Suppressor_OilFilter",
@@ -13960,7 +14672,8 @@
     0.0,
     0.0,
     0.085646
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Suppressor_PBS1",
@@ -13980,7 +14693,8 @@
     -0.0,
     -0.0,
     0.098
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Suppressor_R2",
@@ -14000,7 +14714,8 @@
     0.0,
     0.0,
     0.091375
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Suppressor_SRC",
@@ -14020,7 +14735,8 @@
     -0.00029,
     -0.001525,
     0.0795
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Suppressor_SRC_Tan",
@@ -14040,7 +14756,8 @@
     -0.00029,
     -0.001525,
     0.0795
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Suppressor_Sol22",
@@ -14060,7 +14777,8 @@
     0.0,
     0.0,
     0.0762
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Suppressor_Vittra12_10inch",
@@ -14080,7 +14798,8 @@
     0.0,
     -0.023383,
     0.110552
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/TacHammerAxe",
@@ -14100,7 +14819,8 @@
     0.0,
     -0.032022,
     0.094546
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/TacKarambit",
@@ -14120,7 +14840,8 @@
     0.0,
     -0.038,
     0.038807
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/TacSickle",
@@ -14140,7 +14861,8 @@
     0.0,
     -0.066887,
     0.019769
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/TacTomahawk",
@@ -14160,7 +14882,8 @@
     0.0,
     0.008447,
     0.064601
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Tactical Gloves",
@@ -14178,7 +14901,8 @@
     -0.018785,
     0.00335,
     -0.00329
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/Target_PopSteelClassic",
@@ -14195,7 +14919,8 @@
     -0.0,
     0.430238,
     -0.237293
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Target_Spinning",
@@ -14212,7 +14937,8 @@
     0.0,
     0.237008,
     -0.000169
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Target_StandingBullseye_Large",
@@ -14229,7 +14955,8 @@
     0.0,
     0.688683,
     -0.389358
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Target_StandingBullseye_Small",
@@ -14246,7 +14973,8 @@
     0.0,
     0.366235,
     -0.17782
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Test Dump Pouch",
@@ -14264,7 +14992,8 @@
     0.0,
     0.0106,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/ThrowbackSingleShotgun_12Gauge",
@@ -14284,7 +15013,8 @@
     0.0,
     -0.033958,
     0.233422
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/ThrowbackSingleShotgun_20Gauge",
@@ -14304,7 +15034,8 @@
     0.0,
     -0.033958,
     0.233422
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/TippyToy",
@@ -14324,7 +15055,8 @@
     0.0,
     0.0,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Trapdoor1884",
@@ -14344,7 +15076,8 @@
     0.00714,
     -0.017151,
     -0.110621
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/TreeTopper_Handgrenade",
@@ -14362,7 +15095,8 @@
     0.004502,
     0.124165,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/TreeTopper_Horseshoe",
@@ -14380,7 +15114,8 @@
     0.0,
     0.124738,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/TreeTopper_Hotdog",
@@ -14398,7 +15133,8 @@
     -0.006662,
     0.117485,
     0.0
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/USAS12",
@@ -14418,7 +15154,8 @@
     -0.01582,
     0.040949,
     0.16337
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/USAS12_BoxMagazine",
@@ -14438,7 +15175,8 @@
     -0.0,
     -0.123134,
     0.011753
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/USAS12_DrumMagazine",
@@ -14458,7 +15196,8 @@
     -0.0,
     -0.079977,
     -0.005897
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/USMCBayonet",
@@ -14479,7 +15218,8 @@
     0.0,
     -0.02125,
     0.03875
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Utility Gloves",
@@ -14497,7 +15237,8 @@
     -0.018465,
     0.003392,
     -0.003789
-   ]
+   ],
+   "wearSlot": "Gloves"
   },
   {
    "id": "extref://footlong.base/UtilityKnife",
@@ -14517,7 +15258,8 @@
     0.0,
     -0.008374,
     0.01918
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Vz61Skorpion",
@@ -14538,7 +15280,8 @@
     0.0,
     0.019239,
     -0.019988
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Vz61Skorpion_Magazine_10rd",
@@ -14558,7 +15301,8 @@
     0.0,
     -0.013185,
     0.001274
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Vz61Skorpion_Magazine_20rd",
@@ -14578,7 +15322,8 @@
     0.0,
     -0.031403,
     0.008488
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Vz68Skorpion",
@@ -14598,7 +15343,8 @@
     0.0,
     0.019239,
     -0.015602
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Vz68Skorpion_Magazine_10rd",
@@ -14618,7 +15364,8 @@
     0.0,
     -0.012309,
     -0.001578
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Vz68Skorpion_Magazine_20rd",
@@ -14638,7 +15385,8 @@
     0.0,
     -0.036916,
     -0.001578
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Vz68Skorpion_Magazine_30rd",
@@ -14658,7 +15406,8 @@
     0.0,
     -0.0619,
     -0.001578
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/VzSkorpionFrontRail",
@@ -14678,7 +15427,8 @@
     0.0,
     0.00175,
     -0.015151
-   ]
+   ],
+   "wearSlot": null
   },
   {
    "id": "extref://footlong.base/Wireframe Hands",
@@ -14696,7 +15446,8 @@
     -0.018245,
     0.003346,
     -0.00331
-   ]
+   ],
+   "wearSlot": "Gloves"
   }
  ],
  "flags": [
@@ -14707,14 +15458,6 @@
    "max": 10,
    "initial": 0,
    "label": "Extract Capacity"
-  },
-  {
-   "key": "extref://footlong.base/FacilityFlag/BaseUpgrade/HomeApartment",
-   "group": "BaseUpgrade",
-   "min": 0,
-   "max": 1,
-   "initial": 0,
-   "label": "Home Apartment"
   },
   {
    "key": "extref://footlong.base/FacilityFlag/BaseUpgrade/HomeCloset",
@@ -14771,22 +15514,6 @@
    "max": 5,
    "initial": 0,
    "label": "Store Discount"
-  },
-  {
-   "key": "extref://footlong.base/FacilityFlag/BaseUpgrade/StoreB",
-   "group": "BaseUpgrade",
-   "min": 0,
-   "max": 5,
-   "initial": 0,
-   "label": "Store B"
-  },
-  {
-   "key": "extref://footlong.base/FacilityFlag/BaseUpgrade/StoreC",
-   "group": "BaseUpgrade",
-   "min": 0,
-   "max": 5,
-   "initial": 0,
-   "label": "Store C"
   },
   {
    "key": "extref://footlong.base/FacilityFlag/LevelUnlock_Bunker_1_InfectedReach",
@@ -14883,6 +15610,196 @@
    "max": 2,
    "initial": 1,
    "label": "Hoarding Meat"
+  },
+  {
+   "key": "extref://footlong.base/FacilityFlag/CannedMeat",
+   "group": "NPC",
+   "min": 1,
+   "max": 2,
+   "initial": 1,
+   "label": "Canned Meat"
+  }
+ ],
+ "scannables": [
+  {
+   "id": "extref://footlong.base/Scannable/Scannable_Facility_AlarmButton",
+   "label": "Alarm Button"
+  },
+  {
+   "id": "extref://footlong.base/Scannable/Scannable_Facility_AlarmLight",
+   "label": "Alarm Light"
+  },
+  {
+   "id": "extref://footlong.base/Scannable/Scannable_Facility_WallLaser",
+   "label": "Alert Laser"
+  },
+  {
+   "id": "extref://footlong.base/Scannable/Scannable_Facility_LaserFieldAlert",
+   "label": "Alert Laser Field"
+  },
+  {
+   "id": "extref://footlong.base/Scannable/Scannable_Sosig_AlertResponse",
+   "label": "Alert Response Sosig"
+  },
+  {
+   "id": "extref://footlong.base/Scannable/Scannable_Robot_AmmoWeenie",
+   "label": "Ammo Weenie"
+  },
+  {
+   "id": "extref://footlong.base/Scannable/Scannable_Facility_LaserFieldBarrier",
+   "label": "Barrier Field"
+  },
+  {
+   "id": "extref://footlong.base/Scannable/Scannable_StatusEffect_Cleanse",
+   "label": "Cleanse Powerup"
+  },
+  {
+   "id": "extref://footlong.base/Scannable/Scannable_StatusEffect_DamageResistance",
+   "label": "Damage Resistance Powerup"
+  },
+  {
+   "id": "extref://footlong.base/Scannable/Scannable_Robot_DetonatorWeenie",
+   "label": "Detonator Weenie"
+  },
+  {
+   "id": "extref://footlong.base/Scannable/Scannable_Facility_Extruder",
+   "label": "Extruder"
+  },
+  {
+   "id": "extref://footlong.base/Scannable/Scannable_Sosig_Greydog_Fast",
+   "label": "Fast Greydog"
+  },
+  {
+   "id": "extref://footlong.base/Scannable/Scannable_Robot_FloatingMine",
+   "label": "Floating Mine"
+  },
+  {
+   "id": "extref://footlong.base/Scannable/Scannable_StatusEffect_Ghost",
+   "label": "Ghost Powerup"
+  },
+  {
+   "id": "extref://footlong.base/Scannable/Scannable_Sosig_Greydog",
+   "label": "Greydog"
+  },
+  {
+   "id": "extref://footlong.base/Scannable/Scannable_Facility_Grinder",
+   "label": "Grinder"
+  },
+  {
+   "id": "extref://footlong.base/Scannable/Scannable_Facility_GunshotSensor",
+   "label": "Gunshot Sensor"
+  },
+  {
+   "id": "extref://footlong.base/Scannable/Scannable_Robot_HealerWeenie",
+   "label": "Healer Weenie"
+  },
+  {
+   "id": "extref://footlong.base/Scannable/Scannable_StatusEffect_Healing",
+   "label": "Healing Powerup"
+  },
+  {
+   "id": "extref://footlong.base/Scannable/Scannable_Sosig_Infected",
+   "label": "Heavy Greydog"
+  },
+  {
+   "id": "extref://footlong.base/Scannable/Scannable_Facility_LaserFieldHiSec",
+   "label": "Hi-Sec Laser Field"
+  },
+  {
+   "id": "extref://footlong.base/Scannable/Scannable_StatusEffect_InfiniteAmmo",
+   "label": "Infinite Ammo Powerup"
+  },
+  {
+   "id": "extref://footlong.base/Scannable/Scannable_Terminal_InVentO",
+   "label": "InVentO"
+  },
+  {
+   "id": "extref://footlong.base/Scannable/Scannable_Robot_JuicerWeenie",
+   "label": "Juicer Weenie"
+  },
+  {
+   "id": "extref://footlong.base/Scannable/Scannable_Facility_LaserFieldKill",
+   "label": "Kill Laser Field"
+  },
+  {
+   "id": "extref://footlong.base/Scannable/Scannable_StatusEffect_LowGravity",
+   "label": "Low Gravity Powerup"
+  },
+  {
+   "id": "extref://footlong.base/Scannable/Scannable_Robot_MeathackWeenie",
+   "label": "Meathack Weenie"
+  },
+  {
+   "id": "extref://footlong.base/Scannable/Scannable_Robot_MortarWeenie",
+   "label": "Mortar Weenie"
+  },
+  {
+   "id": "extref://footlong.base/Scannable/Scannable_StatusEffect_MuscleMeat",
+   "label": "Muscle Meat Powerup"
+  },
+  {
+   "id": "extref://footlong.base/Scannable/Scannable_StatusEffect_Network",
+   "label": "Network Powerup"
+  },
+  {
+   "id": "extref://footlong.base/Scannable/Scannable_Facility_PneumaticTube",
+   "label": "Pneumatic Tube"
+  },
+  {
+   "id": "extref://footlong.base/Scannable/Scannable_StatusEffect_QuadDamage",
+   "label": "Quad Damage Powerup"
+  },
+  {
+   "id": "extref://footlong.base/Scannable/Scannable_Facility_SecurityKeycard",
+   "label": "Security Keycard"
+  },
+  {
+   "id": "extref://footlong.base/Scannable/Scannable_Facility_SecurityNode",
+   "label": "Security Node"
+  },
+  {
+   "id": "extref://footlong.base/Scannable/Scannable_Robot_SecWeenie",
+   "label": "Security Weenie"
+  },
+  {
+   "id": "extref://footlong.base/Scannable/Scannable_Robot_ShieldWeenie",
+   "label": "Shield Weenie"
+  },
+  {
+   "id": "extref://footlong.base/Scannable/Scannable_Robot_ShriekerWeenie",
+   "label": "Shrieker Weenie"
+  },
+  {
+   "id": "extref://footlong.base/Scannable/Scannable_StatusEffect_SlowMotion",
+   "label": "Slow Motion Powerup"
+  },
+  {
+   "id": "extref://footlong.base/Scannable/Scannable_Sosig_SoSecEnforcer",
+   "label": "SoSec Enforcer"
+  },
+  {
+   "id": "extref://footlong.base/Scannable/Scannable_Sosig_SoSecGuard",
+   "label": "SoSec Guard"
+  },
+  {
+   "id": "extref://footlong.base/Scannable/Scannable_Sosig_SoSecSergeant",
+   "label": "SoSec Sergeant"
+  },
+  {
+   "id": "extref://footlong.base/Scannable/Scannable_Robot_TeslaWeenie",
+   "label": "Tesla Weenie"
+  },
+  {
+   "id": "extref://footlong.base/Scannable/Scannable_Terminal_TippyTerminal",
+   "label": "Tippy Terminal"
+  },
+  {
+   "id": "extref://footlong.base/Scannable/Scannable_Facility_SecurityTurret",
+   "label": "Turret"
+  },
+  {
+   "id": "extref://footlong.base/Scannable/Scannable_Terminal_Vendo",
+   "label": "VendO"
   }
  ]
 }

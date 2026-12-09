@@ -35,7 +35,31 @@
      "spawnable": false, "storable": true, "boundsCenter": null},
     {"id": "extref://footlong.base/PowerupCapsule_Health", "name": "Health Capsule", "kind": "capsule",
      "folders": ["Consumables"], "hidden": false, "footprint": [1, 1],
-     "spawnable": true, "storable": true, "boundsCenter": [0.0, 0.01, -0.02]}
+     "spawnable": true, "storable": true, "boundsCenter": [0.0, 0.01, -0.02]},
+    {"id": "extref://footlong.base/Shooting Gloves", "name": "Shooting Gloves", "kind": "wearable",
+     "folders": ["Wearables/Gloves"], "hidden": false, "footprint": [1, 1],
+     "spawnable": false, "storable": true, "boundsCenter": [-0.018667, 0.003257, -0.00329], "wearSlot": "Gloves"},
+    {"id": "extref://footlong.base/Item/Gloves_Camo_7", "name": "Gloves Camo 7", "kind": "wearable",
+     "folders": ["Wearables/Gloves"], "hidden": false, "footprint": [1, 1],
+     "spawnable": false, "storable": true, "boundsCenter": [-0.018785, 0.00335, -0.00329], "wearSlot": "Gloves"},
+    {"id": "extref://footlong.base/Item/Outfit_Handy", "name": "Handy Outfit", "kind": "wearable",
+     "folders": ["Wearables/Outfit"], "hidden": false, "footprint": [2, 2],
+     "spawnable": true, "storable": true, "boundsCenter": [0.0, 0.0, 0.0], "wearSlot": "Outfit"},
+    {"id": "extref://footlong.base/Outfit Security", "name": "Security Outfit", "kind": "wearable",
+     "folders": ["Wearables/Outfit"], "hidden": false, "footprint": [2, 2],
+     "spawnable": true, "storable": true, "boundsCenter": [0.0, 0.0, 0.0], "wearSlot": "Outfit"},
+    {"id": "extref://footlong.base/Item/UtilityRig", "name": "Utility Chest Rig", "kind": "wearable",
+     "folders": ["Wearables/Torso/Armor"], "hidden": false, "footprint": [3, 3],
+     "spawnable": true, "storable": true, "boundsCenter": [0.000252, -0.000819, 0.042468], "wearSlot": "Chest"},
+    {"id": "extref://footlong.base/Item/ScoutRig", "name": "Scout Chest Rig", "kind": "wearable",
+     "folders": ["Wearables/Torso/Armor"], "hidden": false, "footprint": [3, 3],
+     "spawnable": true, "storable": true, "boundsCenter": [0.0, 0.0, 0.04], "wearSlot": "Chest"},
+    {"id": "extref://footlong.base/Item/Belt_Tac_Rookie", "name": "Rookie Tactical Belt", "kind": "wearable",
+     "folders": ["Wearables/Torso/Belt"], "hidden": false, "footprint": [4, 2],
+     "spawnable": true, "storable": true, "boundsCenter": [0.011985, 0.002862, -0.0625], "wearSlot": "Belt"},
+    {"id": "extref://footlong.base/SosigHeadwear_HardHat", "name": "Hard Hat", "kind": "wearable",
+     "folders": ["Wearables/Head/Helmet"], "hidden": false, "footprint": [2, 2],
+     "spawnable": true, "storable": true, "boundsCenter": [0.0, 0.0, 0.0], "wearSlot": "Head"}
   ],
   "flags": [
     {"key": "extref://footlong.base/FacilityFlag/BaseUpgrade/MeatCapacity", "group": "BaseUpgrade",
@@ -53,6 +77,14 @@
     {"key": "extref://footlong.base/FacilityFlag/LoadoutUnlock_2_Sentry", "group": "Loadout",
      "min": 0, "max": 1, "initial": 0, "label": "Sentry"},
     {"key": "extref://footlong.base/FacilityFlag/LoadoutUnlock_3_Noisemaker", "group": "Loadout",
-     "min": 0, "max": 1, "initial": 0, "label": "Noisemaker"}
+     "min": 0, "max": 1, "initial": 0, "label": "Noisemaker"},
+    {"key": "extref://footlong.base/FacilityFlag/CannedMeat", "group": "NPC",
+     "min": 1, "max": 2, "initial": 1, "label": "Canned Meat"}
+  ],
+  "scannables": [
+    {"id": "extref://footlong.base/Scannable/Scannable_Facility_AlarmButton", "label": "Alarm Button"},
+    {"id": "extref://footlong.base/Scannable/Scannable_Facility_Extruder", "label": "Extruder"},
+    {"id": "extref://footlong.base/Scannable/Scannable_Sosig_SoSecGuard", "label": "SoSec Guard"},
+    {"id": "extref://footlong.base/Scannable/Scannable_Robot_TeslaWeenie", "label": "Tesla Weenie"}
   ]
 }

@@ -17,6 +17,7 @@ from ..catalog import Catalog, CatalogItem
 from ..model.inventory import (InvEntry, NoRoomError, add_item, can_add, grid_size,
                                inventory_pages, is_unopened_page, list_inventory)
 from ..model.profile import Profile
+from .widgets import no_wheel_unless_focused
 
 UNOPENED_NOTE = "Empty page (not opened in the game yet)"
 _COLOURS = ["#cfe8ff", "#ffe2c6", "#d8f5d0", "#f3d6f5", "#fff4b8", "#d9e0ff", "#ffd6d6"]
@@ -25,14 +26,17 @@ _COLOURS = ["#cfe8ff", "#ffe2c6", "#d8f5d0", "#f3d6f5", "#fff4b8", "#d9e0ff", "#
 class CatalogPicker(QDialog):
     """Pick one item from a searchable list."""
 
-    def __init__(self, items: list[CatalogItem], parent: QWidget | None = None):
+    def __init__(self, items: list[CatalogItem], parent: QWidget | None = None, *,
+                 title: str = "Add item to storage",
+                 note: str = "Only item kinds confirmed to load in-game can be added for now."):
         super().__init__(parent)
-        self.setWindowTitle("Add item to storage")
+        self.setWindowTitle(title)
         self.search = QLineEdit()
         self.search.setPlaceholderText("Search")
         self.list = QListWidget()
         for it in items:
-            row = QListWidgetItem(f"{it.name}  ({it.footprint[0]}×{it.footprint[1]})")
+            size = f"  ({it.footprint[0]}×{it.footprint[1]})" if it.footprint else ""
+            row = QListWidgetItem(it.name + size)
             row.setData(Qt.ItemDataRole.UserRole, it)
             row.setToolTip(it.id)
             self.list.addItem(row)
@@ -43,7 +47,7 @@ class CatalogPicker(QDialog):
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         lay = QVBoxLayout(self)
-        lay.addWidget(QLabel("Only item kinds confirmed to load in-game can be added for now."))
+        lay.addWidget(QLabel(note))
         lay.addWidget(self.search)
         lay.addWidget(self.list)
         lay.addWidget(buttons)
@@ -70,7 +74,7 @@ class InventoryTab(QWidget):
         self._entries: list[InvEntry] = []
         self._read_only = False
 
-        self.page = QComboBox()
+        self.page = no_wheel_unless_focused(QComboBox())
         self.page.currentIndexChanged.connect(self._show_page)
         self.add_button = QPushButton("Add item…")
         self.add_button.clicked.connect(self._add)

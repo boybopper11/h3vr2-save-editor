@@ -71,6 +71,32 @@ needed, since unlocks do the same job.
   progress, or a run state that cannot be read, refuses. This applies to headset and folder saves.
 - After the run, slot 2 was writable under this rule, and every edit above was made to it.
 
+## Cosmetics, worn gear, store stock and Story NPCs (2026-12-08, game 20261203O)
+
+Slot 2 (Profile2), done by the owner on a Quest 3. On this install the save folders were written by
+the game itself, so `adb` cannot read or write them. The save went out and back through two small
+in-game helper mods, and the edits were made on the PC copy with the same code as manual mode:
+
+1. A helper copied Profile2 to the shared Download folder at game start (14 files, 0 errors), and
+   it was pulled to the PC.
+2. The editor backed the copy up, then made the edits below. Exactly four files changed
+   (Cosmetics, Flags, PlayerHubState, Stores); the other ten stayed byte-identical.
+3. A second helper replaced Profile2 with the edited copy at the next game start (14 restored,
+   0 errors), and its read-back of the restored files matched the edited copy byte for byte.
+
+The owner then loaded slot 2 and saw every change:
+
+| Edit | Result in-game |
+|---|---|
+| Gloves set to Gloves Camo 7 (not obtainable in normal play) | Worn |
+| `CannedMeat` set to 2 ("Rescued") | Canned Meat is in the hub |
+| Hoarding Meat box 0: item set to USAS-12, price 1 | Sold on the shelf for 1 |
+| Worn Head changed from Medium Helmet to Hard Hat | Worn |
+| Chest rig, belt and backpack (their pockets hold items) | The editor refused to change them; unchanged in-game |
+
+Slot 2 has no `ScanData.json` yet (the game writes it on the first scan, and the editor never
+creates it), so the Scans tab was not tested.
+
 ## Observations
 
 - Overflow pages: at Inventory Capacity 5 the game wrote 6 pages, one of them 0x0 and empty.
@@ -86,4 +112,8 @@ needed, since unlocks do the same job.
   editor, so `ADDABLE_KINDS` stays `{"capsule"}`. The chip above went in through a test script,
   not the editor.
 - The Store, Home and LevelUnlock flags (see Observations).
+- Scans (Mark all scanned): needs a save that already has scan data.
+- Changing a gear slot to "(none)", and swapping a chest rig, belt or backpack whose pockets are
+  empty.
+- Manual mode was checked by hand once, on a PC copy of slot 2.
 - The macOS and Linux builds. Everything above ran on Windows.

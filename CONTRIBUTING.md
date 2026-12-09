@@ -7,8 +7,9 @@ can lose or corrupt someone's save.
 
 - Never add code that writes a save without taking a backup first, and keep the check that reads
   the written files back.
-- Do not read or write run, score or stats data. The editor's scope is the files listed in
-  `docs/research.md`.
+- Do not read or write run, score or stats data. The editor writes only the files in
+  `WRITABLE` (`src/h3vr2save/model/profile.py`), which the README's "What it edits" section
+  describes; a run, score or stats file must never be added to it.
 - Keep new item kinds out of `ADDABLE_KINDS` until an in-game test confirms the game accepts
   them.
 - The UI talks to hardware and disks through `workers.run`; do not block the Qt event loop.
