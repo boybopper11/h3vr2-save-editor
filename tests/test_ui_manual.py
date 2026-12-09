@@ -6,6 +6,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QDialog, QFileDialog
 
 from fake_adb import FakeRunner
+from h3vr2save.model.locate import clean_path, profile_folders
 from h3vr2save.ui import main_window as mw
 from h3vr2save.ui.manual_dialog import ManualModeDialog
 from test_ui import (Dialogs, FakeQuest, find_item, make_window, no_unexpected_dialogs, settings, store,  # noqa: F401
@@ -67,18 +68,20 @@ def test_offer_goes_away_when_headset_arrives(qtbot, store, settings, tmp_path, 
 class FakeDialog:
     """Stands in for ManualModeDialog: the user picked `picked` and pressed Open (or cancelled)."""
     picked = None
+    freed = 0
 
     def __init__(self, parent=None):
         self.folders = []
 
+    def deleteLater(self):
+        FakeDialog.freed += 1
+
     def exec(self):
         if FakeDialog.picked is None:
             return QDialog.DialogCode.Rejected
-        d = ManualModeDialog()
-        d.path.setText(str(FakeDialog.picked))
-        d.accept()
-        self.folders = d.folders
-        return d.result()
+        # the real lookup the dialog runs on Open, without building a second window
+        self.folders = profile_folders(clean_path(str(FakeDialog.picked)))
+        return QDialog.DialogCode.Accepted
 
 
 def test_manual_mode_opens_a_save_file(qtbot, store, settings, tmp_path, profile_copy, monkeypatch):
@@ -96,8 +99,10 @@ def test_manual_mode_cancel_opens_nothing(qtbot, store, settings, tmp_path, monk
     w = make_window(qtbot, store, settings, tmp_path)
     FakeDialog.picked = None
     monkeypatch.setattr(mw, "ManualModeDialog", FakeDialog)
+    freed = FakeDialog.freed
     w.manual_mode()
     assert w.source is None and w.profile is None
+    assert FakeDialog.freed == freed + 1  # the dialog is freed after use
 
 
 # --- the dialog ----------------------------------------------------------------------------

@@ -442,8 +442,11 @@ class MainWindow(QMainWindow):
     def manual_mode(self) -> None:
         """Ask for a save file, folder or path on this computer and open it."""
         dialog = ManualModeDialog(self)
-        if dialog.exec() == QDialog.DialogCode.Accepted and dialog.folders:
-            self.open_folders(dialog.folders)
+        try:
+            if dialog.exec() == QDialog.DialogCode.Accepted and dialog.folders:
+                self.open_folders(dialog.folders)
+        finally:
+            dialog.deleteLater()  # one dialog per use; never left for interpreter exit
 
     def open_folders(self, folders: list[Path]) -> None:
         """Add these Profile folders to the list and select the first."""
