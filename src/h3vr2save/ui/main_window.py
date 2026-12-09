@@ -425,8 +425,12 @@ class MainWindow(QMainWindow):
         self.manual_box.setVisible(reason is not None)
 
     def _offer_manual_for(self, infos) -> None:
-        """Offer manual mode unless some headset has H3VR2 installed and readable."""
-        if any(i.installed and not i.error for i in infos):
+        """Offer manual mode unless some headset has H3VR2 installed and readable, and always
+        when a headset has save folders adb may not open."""
+        if any(i.installed and not i.error and i.locked for i in infos):
+            self._offer_manual("The save folders on the connected headset can't be read over adb "
+                               "(permission denied).")
+        elif any(i.installed and not i.error for i in infos):
             self._offer_manual(None)
         elif not infos:
             self._offer_manual("No headset was detected.")

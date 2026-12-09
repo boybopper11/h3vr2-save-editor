@@ -29,6 +29,21 @@ class AdbError(RuntimeError):
     pass
 
 
+class ProfileLockedError(AdbError):
+    """A profile folder exists but adb may not open it ("Permission denied"). On some installs
+    only the game can open the save folders it wrote itself."""
+
+
+def locked_text(n: int) -> str:
+    return (f"Profile {n} can't be read over adb (permission denied). On this install only the "
+            f"game can open its save folders, so the editor cannot load or save it on the "
+            f"headset. Copy the save to this computer another way and use manual mode.")
+
+
+_DENIED = re.compile(r"permission denied", re.I)
+_LOCKED = re.compile(r"^h3vr2save-locked Profile(\d+) ")
+
+
 def _pidof_missing(rc: int, out: str, err: str) -> bool:
     """The device shell has no pidof (not adb's own 'device ... not found' error)."""
     if re.search(r"pidof: (inaccessible or )?not found", out + err):
@@ -140,6 +155,24 @@ class Headset:
         found = (_PROFILE.match(line.strip()) for line in out.splitlines())
         return sorted(int(m.group(1)) for m in found if m)
 
+    def locked_profiles(self) -> list[int]:
+        """Profile numbers whose folder adb may not open ("Permission denied"). A missing
+        SaveData folder means none; any other adb failure raises AdbError."""
+        q = shlex.quote(SAVE_ROOT)
+        rc, out, err = self._shell(
+            f"cd {q} || exit 0; for d in Profile*; do [ -d \"$d\" ] || continue; "
+            f"e=$(ls \"$d/\" 2>&1 >/dev/null) || echo \"h3vr2save-locked $d $e\"; done")
+        if rc != 0:
+            raise AdbError(f"cannot check the profile folders: {(err or out).strip()}")
+        found = (_LOCKED.match(line) for line in out.splitlines() if _DENIED.search(line))
+        return sorted(int(m.group(1)) for m in found if m)
+
+    def _refuse_if_locked(self, n: int) -> None:
+        """Raise ProfileLockedError when adb may not open Profile<n>."""
+        rc, out, err = self._shell(f"ls {shlex.quote(f'{SAVE_ROOT}/Profile{n}')}/")
+        if rc != 0 and _DENIED.search(err + out):
+            raise ProfileLockedError(locked_text(n))
+
     def orphaned_profiles(self) -> list[int]:
         """Profile numbers that have a leftover .Profile<N>.h3vr2save_old on the headset: an
         earlier swap was interrupted and that folder may be the only copy of the real profile
@@ -215,6 +248,9 @@ class Headset:
             if rc != 0:
                 raise AdbError(f"pull of Profile{n} failed: {(err or out).strip()}")
             pulled = tmp / f"Profile{n}"
+            if not pulled.is_dir() or not any(pulled.iterdir()):
+                # adb "pulls" a folder it may not open as an empty one and still reports success
+                self._refuse_if_locked(n)
             if not pulled.is_dir():
                 raise AdbError(f"pull of Profile{n} produced no Profile{n} folder")
             _replace_retrying(pulled, final)
@@ -275,6 +311,8 @@ class Headset:
         rc, out, err = self._shell(
             f"cd {shlex.quote(f'{SAVE_ROOT}/Profile{n}')} && find . -type f -exec md5sum {{}} +")
         if rc != 0:
+            if _DENIED.search(err + out):
+                raise ProfileLockedError(locked_text(n))
             raise AdbError(f"md5 of Profile{n} failed: {(err or out).strip()}")
         result = {}
         for line in out.splitlines():

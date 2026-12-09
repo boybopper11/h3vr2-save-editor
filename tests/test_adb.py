@@ -699,3 +699,42 @@ def test_push_refuses_source_holding_only_os_metadata(tmp_path):
     with pytest.raises(AdbError):
         Headset(run, SERIAL).push_profile(src, 0)
     assert run.calls == []
+
+
+# --- profile folders adb may not open (the game wrote them; "Permission denied") ------------
+
+_DENIED_LS = ("h3vr2save-locked Profile0 ls: Profile0/: Permission denied\n"
+              "h3vr2save-locked Profile2 ls: Profile2/: Permission denied\n")
+
+
+def test_locked_profiles():
+    assert Headset(FakeRunner().on("h3vr2save-locked", out=_DENIED_LS), SERIAL).locked_profiles() == [0, 2]
+    assert Headset(FakeRunner(), SERIAL).locked_profiles() == []  # every folder opened
+    # a folder that failed for another reason is not reported as locked
+    other = "h3vr2save-locked Profile1 ls: Profile1/: I/O error\n"
+    assert Headset(FakeRunner().on("h3vr2save-locked", out=other), SERIAL).locked_profiles() == []
+    with pytest.raises(AdbError):
+        Headset(FakeRunner().on("h3vr2save-locked", rc=255, err="error: device offline"),
+                SERIAL).locked_profiles()
+
+
+def test_pull_of_locked_profile_says_why(tmp_path):
+    """adb reports success and leaves an empty folder when it may not open the profile."""
+    run = FakeRunner().on(f"ls {SAVES}/Profile2/", rc=1,
+                          err=f"ls: {SAVES}/Profile2/: Permission denied")
+
+    def empty_pull(args):
+        if len(args) > 2 and args[2] == "pull":
+            (Path(args[4]) / "Profile2").mkdir()
+            return 0, f"{SAVES}/Profile2/: 0 files pulled, 0 skipped.\n", ""
+        return None
+    run.hook(empty_pull)
+    with pytest.raises(headset.ProfileLockedError, match="permission denied.*manual mode"):
+        Headset(run, SERIAL).pull_profile(2, tmp_path / "out")
+    assert not (tmp_path / "out" / "Profile2").exists()
+
+
+def test_remote_md5s_of_locked_profile():
+    run = FakeRunner().on("md5sum", rc=2, err=f"/system/bin/sh: cd: {SAVES}/Profile2: Permission denied")
+    with pytest.raises(headset.ProfileLockedError):
+        Headset(run, SERIAL).remote_md5s(2)

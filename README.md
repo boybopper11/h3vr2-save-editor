@@ -37,6 +37,12 @@ its path. A single save file opens its whole Profile folder, because the run che
 files next to it. On the Quest the saves are in `Android/data/com.rustltd.h3vr2/files/SaveData`:
 copy the whole Profile folder over, edit it, then copy it back with the game closed.
 
+**"Can't be read over adb (permission denied)".** On some installs, for example after the saves
+were restored by the game itself, only the game can open its own save folders, and adb is refused.
+The editor then lists those profiles as warnings and offers manual mode. Editing on the headset is
+not possible for them, so the save has to be copied off and back by something running inside the
+game (such as a save backup/restore mod), and edited here in manual mode.
+
 ## Download and first launch
 
 Downloads are on the Releases page: `H3VR2SaveEditor-<version>-windows-x64.zip`,

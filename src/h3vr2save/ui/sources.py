@@ -15,7 +15,7 @@ from PySide6.QtWidgets import QTreeWidget, QTreeWidgetItem
 
 from ..backups.store import Backup
 from ..devices.adb import Runner, list_devices
-from ..devices.headset import SAVE_ROOT, AdbError, Headset
+from ..devices.headset import SAVE_ROOT, AdbError, Headset, locked_text
 
 ROLE = Qt.ItemDataRole.UserRole
 
@@ -28,6 +28,7 @@ class HeadsetInfo:
     game_version: str | None = None
     profiles: list[int] = field(default_factory=list)
     orphans: list[int] = field(default_factory=list)
+    locked: list[int] = field(default_factory=list)  # profiles adb may not open
     error: str | None = None
 
     @property
@@ -114,6 +115,7 @@ def listing_headsets(run: Runner) -> list[HeadsetInfo]:
                 info.game_version = info.headset.game_version()
                 info.profiles = info.headset.profiles()
                 info.orphans = info.headset.orphaned_profiles()
+                info.locked = info.headset.locked_profiles()
         except AdbError as e:
             info.error = str(e)
         out.append(info)
@@ -194,6 +196,11 @@ class SourcesPanel(QTreeWidget):
                 if not info.profiles:
                     _status(head, "No profiles yet (start the game once).")
                 for n in info.profiles:
+                    if n in info.locked:  # adb may not open it: shown, never selectable
+                        row = _status(head, f"Profile {n}: can't be read over adb (permission denied)",
+                                      warn=True)
+                        row.setToolTip(0, locked_text(n))
+                        continue
                     row = QTreeWidgetItem(head, [f"Profile {n}"])
                     row.setData(0, ROLE, HeadsetSource(info, n))
             head.setExpanded(True)

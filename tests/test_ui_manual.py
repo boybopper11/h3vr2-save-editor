@@ -2,12 +2,13 @@
 import shutil
 
 import pytest
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QDialog, QFileDialog
 
 from fake_adb import FakeRunner
 from h3vr2save.ui import main_window as mw
 from h3vr2save.ui.manual_dialog import ManualModeDialog
-from test_ui import (Dialogs, FakeQuest, make_window, no_unexpected_dialogs, settings, store,  # noqa: F401
+from test_ui import (Dialogs, FakeQuest, find_item, make_window, no_unexpected_dialogs, settings, store,  # noqa: F401
                      sync_workers)
 
 
@@ -158,3 +159,16 @@ def test_open_folder_not_a_save_message(qtbot, store, settings, tmp_path, monkey
     w.open_folder(tmp_path / "junk")
     assert [c[1] for c in dialogs.calls] == ["Not a save folder"]
     assert "holds none" in dialogs.texts()
+
+
+def test_locked_profiles_shown_not_selectable_and_offer_manual(qtbot, store, settings, tmp_path, profile_copy):
+    quest = FakeQuest({0: profile_copy, 2: profile_copy})
+    quest.runner.on("h3vr2save-locked", 0, "h3vr2save-locked Profile2 ls: Profile2/: Permission denied\n")
+    w = make_window(qtbot, store, settings, tmp_path, runner=quest.runner)
+    w.refresh()
+    head = find_item(w.sources, "Headset (")
+    rows = [head.child(i) for i in range(head.childCount())]
+    assert [r.text(0) for r in rows] == ["Profile 0", "Profile 2: can't be read over adb (permission denied)"]
+    assert rows[1].data(0, Qt.ItemDataRole.UserRole) is None  # never a save source
+    assert "manual mode" in rows[1].toolTip(0)
+    assert not w.manual_box.isHidden() and "permission denied" in w.manual_note.text()
