@@ -28,6 +28,15 @@ Restoring to a folder skips the game and run checks.
 
 You can also open a `Profile<N>` folder from disk (for example a copy you made earlier).
 
+### Manual mode (no headset)
+
+When no headset is detected, or H3VR2 isn't installed on it, the left panel offers **Manual mode:
+edit a save on this computer…**. Choose a save file (any `.json.gz` in a `footlong.base` folder),
+a `Profile<N>` folder (a renamed copy works too), or the `SaveData` folder that holds them, or paste
+its path. A single save file opens its whole Profile folder, because the run checks need the
+files next to it. On the Quest the saves are in `Android/data/com.rustltd.h3vr2/files/SaveData`:
+copy the whole Profile folder over, edit it, then copy it back with the game closed.
+
 ## Download and first launch
 
 Downloads are on the Releases page: `H3VR2SaveEditor-<version>-windows-x64.zip`,

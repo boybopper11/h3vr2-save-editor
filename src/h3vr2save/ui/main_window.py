@@ -8,7 +8,6 @@ are shown to the user exactly as raised.
 from __future__ import annotations
 
 import copy
-import re
 import shutil
 import sys
 import tempfile
@@ -17,8 +16,8 @@ from typing import Callable
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QAction
-from PySide6.QtWidgets import (QFileDialog, QLabel, QMainWindow, QMessageBox, QSplitter,
-                               QTabWidget, QToolBar, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QDialog, QFileDialog, QFrame, QLabel, QMainWindow, QMessageBox,
+                               QPushButton, QSplitter, QTabWidget, QToolBar, QVBoxLayout, QWidget)
 
 from .. import service
 from ..backups.store import BackupStore
@@ -27,10 +26,12 @@ from ..devices.adb import find_adb, subprocess_runner
 from ..model import fields
 from ..model.guards import run_state
 from ..model.inventory import inventory_pages, list_inventory
+from ..model.locate import NotASaveError, profile_folders
 from ..model.profile import Profile
 from . import workers
 from .editor_tabs import EconomyTab, FlagsTab, ProgressTab
 from .inventory_tab import InventoryTab
+from .manual_dialog import ManualModeDialog
 from .restore_dialog import RestoreDialog, RestoreTarget
 from .settings import AppSettings, SettingsDialog, offer_adb_download
 from .sources import (BackupSource, FolderSource, HeadsetSource, SourcesPanel, listing_headsets,
@@ -38,7 +39,7 @@ from .sources import (BackupSource, FolderSource, HeadsetSource, SourcesPanel, l
 from .spawner_tab import NO_UNLOCK_LIST, SpawnerTab
 
 APP_NAME = "H3VR2 Save Editor"
-_PROFILE_DIR = re.compile(r"^Profile\d+$")
+MANUAL_BUTTON = "Manual mode: edit a save on this computer…"
 ABOUT_TEXT = (
     "H3VR2 Save Editor\n\n"
     "Single-player save tool. It never reads, changes or creates run, score or stats data. "
@@ -206,8 +207,26 @@ class MainWindow(QMainWindow):
         lay.setContentsMargins(0, 0, 0, 0)
         lay.addWidget(self.banner)
         lay.addWidget(self.tabs)
+        # Offered while no headset with H3VR2 is available (no adb, no headset, or the game is
+        # not installed): edit a save copied to this computer instead.
+        self.manual_box = QFrame()
+        self.manual_box.setStyleSheet("QFrame { background: #eef4ff; border-radius: 4px; }")
+        box = QVBoxLayout(self.manual_box)
+        self.manual_note = QLabel("")
+        self.manual_note.setWordWrap(True)
+        self.manual_button = QPushButton(MANUAL_BUTTON)
+        self.manual_button.setToolTip("Open a save file or Profile folder on this computer")
+        self.manual_button.clicked.connect(self.manual_mode)
+        box.addWidget(self.manual_note)
+        box.addWidget(self.manual_button)
+        self.manual_box.setVisible(False)
+        left = QWidget()
+        left_lay = QVBoxLayout(left)
+        left_lay.setContentsMargins(0, 0, 0, 0)
+        left_lay.addWidget(self.manual_box)
+        left_lay.addWidget(self.sources, 1)
         split = QSplitter(Qt.Orientation.Horizontal)
-        split.addWidget(self.sources)
+        split.addWidget(left)
         split.addWidget(right)
         split.setStretchFactor(1, 1)
         split.setSizes([330, 770])
@@ -232,6 +251,7 @@ class MainWindow(QMainWindow):
         self.restore_action.setEnabled(not busy and isinstance(self.source, BackupSource))
         self.refresh_action.setEnabled(not busy)
         self.open_action.setEnabled(not busy)
+        self.manual_button.setEnabled(not busy)
         self.settings_action.setEnabled(not busy)
         if blocked and self.profile is not None:
             self.banner.setText(blocked)
@@ -294,6 +314,7 @@ class MainWindow(QMainWindow):
                 self._list_headsets(runner)
                 return
             self.sources.set_headsets([], "adb not found — choose it in Settings, or download it.")
+            self._offer_manual("adb was not found, so no headset can be reached.")
             if offer_adb or not self._adb_offered:
                 self._adb_offered = True
                 offer_adb_download(self, self.settings, lambda exe: self.refresh() if exe else None)
@@ -301,6 +322,7 @@ class MainWindow(QMainWindow):
         def failed(e):
             self._end()
             self.sources.set_headsets([], f"Cannot look for adb: {e}")
+            self._offer_manual("No headset can be reached.")
         self._begin()
         workers.run(self._runner, found, failed)  # adb discovery touches the disk
 
@@ -314,10 +336,12 @@ class MainWindow(QMainWindow):
                                       "No headset found. Connect a Quest with USB debugging on "
                                       "and allow this computer in the headset.")
             self._rebind_source(infos)
+            self._offer_manual_for(infos)
             self._end()
 
         def failed(e):
             self.sources.set_headsets([], f"Cannot list headsets: {e}")
+            self._offer_manual("No headset can be reached.")
             self._end()
         workers.run(lambda: listing_headsets(runner), done, failed)
 
@@ -332,35 +356,54 @@ class MainWindow(QMainWindow):
                 self.source = HeadsetSource(info, self.source.n)
                 return
 
+    def _offer_manual(self, reason: str | None) -> None:
+        """Show the manual mode offer with `reason`, or hide it (None)."""
+        self.manual_note.setText(f"{reason} You can still edit a save copied to this computer."
+                                 if reason else "")
+        self.manual_box.setVisible(reason is not None)
+
+    def _offer_manual_for(self, infos) -> None:
+        """Offer manual mode unless some headset has H3VR2 installed and readable."""
+        if any(i.installed and not i.error for i in infos):
+            self._offer_manual(None)
+        elif not infos:
+            self._offer_manual("No headset was detected.")
+        elif any(not i.installed and not i.error for i in infos):
+            self._offer_manual("H3VR2 is not installed on the connected headset.")
+        else:
+            self._offer_manual("The connected headset could not be read.")
+
+    def manual_mode(self) -> None:
+        """Ask for a save file, folder or path on this computer and open it."""
+        dialog = ManualModeDialog(self)
+        if dialog.exec() == QDialog.DialogCode.Accepted and dialog.folders:
+            self.open_folders(dialog.folders)
+
+    def open_folders(self, folders: list[Path]) -> None:
+        """Add these Profile folders to the list and select the first."""
+        rows = [self.sources.add_folder(Path(f)) for f in folders]
+        if rows:
+            self.sources.setCurrentItem(rows[0])
+
     def _open_folder_dialog(self) -> None:
         path = QFileDialog.getExistingDirectory(self, "Open a Profile folder (or the folder that holds them)")
         if path:
             self.open_folder(Path(path))
 
     def open_folder(self, path: Path) -> None:
-        """Add a Profile<N> folder (or every Profile<N> inside a folder) and select the first."""
+        """Add the Profile folders `path` points at (see locate.profile_folders: a Profile
+        folder, a folder holding them, or a save file) and select the first."""
         path = Path(path)
-
-        def find() -> list[Path]:
-            if _PROFILE_DIR.match(path.name):
-                return [path]
-            if not path.is_dir():
-                return []
-            return sorted(p for p in path.iterdir() if p.is_dir() and _PROFILE_DIR.match(p.name))
 
         def done(folders: list[Path]):
             self._end()
-            if not folders:
-                self._error("Not a save folder", f"{path} is not a Profile<N> folder and holds none.")
-                return
-            rows = [self.sources.add_folder(f) for f in folders]
-            self.sources.setCurrentItem(rows[0])
+            self.open_folders(folders)
 
         def failed(e):
             self._end()
-            self._error("Cannot open folder", e)
+            self._error("Not a save folder" if isinstance(e, NotASaveError) else "Cannot open folder", e)
         self._begin()
-        workers.run(find, done, failed)
+        workers.run(lambda: profile_folders(path), done, failed)
 
     def _on_source_changed(self, current, previous) -> None:
         src = current.data(0, Qt.ItemDataRole.UserRole) if current is not None else None
