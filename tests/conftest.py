@@ -30,6 +30,7 @@ def sounds():
     rec = RecordingSound()
     sound.set_backend(rec)
     sound.configure(effects=True, music=False, volume=60)
+    sound._last_hover = 0.0  # a hover in the test before must not swallow this test's first one
     yield rec
     sound.set_backend(None)
     sound.configure(effects=True, music=False, volume=60)
