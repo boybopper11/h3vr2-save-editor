@@ -23,8 +23,9 @@ from . import workers
 from .settings import AppSettings, wiki_cache_dir
 
 NO_SAVE_NOTE = "Open a save to browse its items."
-CONSENT_TEXT = ("Item pictures come from the H3VR2 Wiki (wiki.h3vr2.com). Loading them sends "
-                "only each item's game id or name to the wiki.")
+CONSENT_TEXT = ("Item pictures (and prices, when paying for items in Storage) come from the "
+                "H3VR2 Wiki (wiki.h3vr2.com). Turning this on sends only each item's game id "
+                "or name to the wiki.")
 SOURCE_NOTE = "Pictures and item pages: the H3VR2 Wiki (wiki.h3vr2.com), a community site."
 MAX_IN_FLIGHT = 3
 STOP_AFTER_FAILURES = 3
@@ -96,7 +97,7 @@ class WikiTab(QWidget):
 
         self.consent_bar = QFrame()
         self.consent_bar.setFrameShape(QFrame.Shape.StyledPanel)
-        self.consent_button = QPushButton("Load pictures")
+        self.consent_button = QPushButton("Use the wiki")
         self.consent_button.clicked.connect(self.turn_pictures_on)
         consent_label = QLabel(CONSENT_TEXT)
         consent_label.setWordWrap(True)

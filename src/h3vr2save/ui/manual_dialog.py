@@ -40,7 +40,7 @@ class ManualModeDialog(QDialog):
         row = QHBoxLayout()
         self.path = QLineEdit(start)
         self.path.setPlaceholderText(r"e.g. C:\Saves\Profile2  or  …\Profile2\footlong.base\Economy.json.gz")
-        self.path.textChanged.connect(lambda _t: self.error.setText(""))
+        self.path.textChanged.connect(lambda _t: self._set_error(""))
         self.path.returnPressed.connect(self.accept)
         self.file_button = QPushButton("Choose file…")
         self.file_button.clicked.connect(self._choose_file)
@@ -54,6 +54,7 @@ class ManualModeDialog(QDialog):
         self.error = QLabel("")
         self.error.setWordWrap(True)
         self.error.setStyleSheet(theme.ERROR_STYLE + " padding: 2px 4px;")
+        self.error.setVisible(False)  # its badge background would show as an empty bar
         lay.addWidget(self.error)
 
         self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Open
@@ -61,6 +62,10 @@ class ManualModeDialog(QDialog):
         self.buttons.accepted.connect(self.accept)
         self.buttons.rejected.connect(self.reject)
         lay.addWidget(self.buttons)
+
+    def _set_error(self, text: str) -> None:
+        self.error.setText(text)
+        self.error.setVisible(bool(text))
 
     def _start_dir(self) -> str:
         try:
@@ -88,9 +93,9 @@ class ManualModeDialog(QDialog):
         try:
             self.folders = profile_folders(clean_path(self.path.text()))
         except NotASaveError as e:
-            self.error.setText(str(e))
+            self._set_error(str(e))
             return
         except OSError as e:
-            self.error.setText(f"Cannot read {self.path.text().strip()}: {e}")
+            self._set_error(f"Cannot read {self.path.text().strip()}: {e}")
             return
         super().accept()

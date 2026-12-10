@@ -24,6 +24,30 @@ self-extracting file. The Qt and PySide6 libraries are ordinary files inside it,
 The macOS app keeps them inside `H3VR2SaveEditor.app/Contents/` and can be changed the same way,
 after which the app must be re-signed ad hoc (`codesign --force --deep -s - H3VR2SaveEditor.app`).
 
+## Fonts (SIL Open Font License 1.1)
+
+The Facility theme uses three fonts, bundled unmodified from
+[Google Fonts](https://github.com/google/fonts):
+
+- [Chakra Petch](https://github.com/m4rc1e/Chakra-Petch) (Medium, Bold), Copyright 2018 The
+  Chakra Petch Project Authors.
+- [Barlow](https://github.com/jpt/barlow) (Regular, Medium, SemiBold), Copyright 2017 The Barlow
+  Project Authors.
+- [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) (variable weight), Copyright 2020
+  The JetBrains Mono Project Authors.
+
+Their license texts are `LICENSES/OFL-1.1-ChakraPetch.txt`, `LICENSES/OFL-1.1-Barlow.txt` and
+`LICENSES/OFL-1.1-JetBrainsMono.txt`.
+
+## Venture edition (MIT)
+
+The Facility look, its hot-dog and gun drawings, the interface sounds, the menu music, paying
+for storage items with wiki prices and the All files tab are ported from the Venture edition by buizness
+([h3vr2-save-editor-pcvr-only-venture](https://github.com/buizness/h3vr2-save-editor-pcvr-only-venture)),
+which is MIT licensed. Its license is `LICENSES/MIT-Venture-edition.txt`. There are no audio
+recordings: like Venture, the editor builds every sound and the music loop from code
+(`src/h3vr2save/ui/sound.py`) and keeps the results as WAV files in its cache folder.
+
 ## Other components
 
 - [PyInstaller](https://pyinstaller.org/) builds the packages (GPLv2 with a bootloader

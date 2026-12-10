@@ -18,6 +18,7 @@ def smoke_test(out_path: str | None = None) -> int:
     from PySide6.QtWidgets import QApplication
 
     from .backups.store import BackupStore
+    from .ui import theme
     from .ui.main_window import MainWindow, default_catalog_loader
     from .ui.settings import AppSettings
 
@@ -29,6 +30,18 @@ def smoke_test(out_path: str | None = None) -> int:
     if not catalog.items:
         _say("catalog is empty", None, stream="stderr")
         return 1
+    # the default look must find its bundled fonts and icons in a packaged build
+    from .ui import fx
+    missing = theme.missing_assets() + fx.missing_art()
+    if missing:
+        _say("Facility theme files missing: " + ", ".join(missing), None, stream="stderr")
+        return 1
+    from .ui import sound
+    problem = sound.check()
+    if problem:
+        _say("Sound: " + problem, None, stream="stderr")
+        return 1
+    theme.apply(app, "facility")
     with tempfile.TemporaryDirectory(prefix="h3vr2save-smoke-") as tmp:
         settings = AppSettings(QSettings(str(Path(tmp) / "settings.ini"), QSettings.Format.IniFormat))
         window = MainWindow(store=BackupStore(Path(tmp) / "backups"), settings=settings, runner=no_adb,
@@ -36,6 +49,7 @@ def smoke_test(out_path: str | None = None) -> int:
         window.close()
         window.deleteLater()
     app.processEvents()
+    theme.apply(app, "system")  # leave the app as it was (tests run this in-process)
     _say("ok", out_path)
     return 0
 
@@ -71,6 +85,8 @@ def main(argv: list[str] | None = None) -> int:
     theme.apply(app, AppSettings().theme)  # before the window, so it never flashes light
     window = MainWindow()
     window.show()
+    from .ui import sound
+    QTimer.singleShot(0, sound.backend)  # make the sound files and load them before the first click
     QTimer.singleShot(0, window.refresh)  # list headsets and backups once the window is up
     code = app.exec()
     QThreadPool.globalInstance().waitForDone()  # never exit in the middle of a write

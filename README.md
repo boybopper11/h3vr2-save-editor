@@ -88,14 +88,25 @@ Steam Frame support was contributed by [ahward21](https://github.com/ahward21) (
 [h3vr2-save-editor-Frame](https://github.com/ahward21/h3vr2-save-editor-Frame)). It is
 community-tested: the maintainers do not have a Steam Frame to test it on.
 
+The Facility look (the default theme) is ported from the Venture edition by
+[buizness](https://github.com/buizness)
+([h3vr2-save-editor-pcvr-only-venture](https://github.com/buizness/h3vr2-save-editor-pcvr-only-venture),
+MIT). Its fonts are Chakra Petch, Barlow and JetBrains Mono (SIL Open Font License); see
+`THIRD_PARTY.md`.
+
 ## Using it
 
 1. **Close the game before saving.** Writes to a headset are refused while H3VR2 is running or a
    run is in progress, but closing the game first avoids surprises.
-2. Choose a source on the left: a headset, a backup, or a folder.
+2. Choose a source on the left: a headset, a backup, or a folder. You can also drag a save
+   folder (a Profile folder, SaveData, or one save file in it) onto the window to open it.
 3. Edit on the tabs and press **Save to source**. A backup of what is being replaced is made first.
 
-**Settings** also has a **Theme**: the same as your system (the default), Light or Dark.
+**Settings** also has a **Theme**: Facility (the default, a dark look from the Venture edition), the
+same as your system, Light or Dark. Facility comes with a little animation (a wobbling hot-dog logo,
+guns firing hot dogs, a burst of them when you save or add to storage); turn it off with
+**Animations** in Settings. **Sound** in Settings turns the button and dialog sounds off or on
+(on at first), turns on a short menu music loop (off at first) and sets the volume.
 
 The editor only writes a save that has done at least one facility run (it checks that the
 game has a run history for the save, and never reads what is in it) and that has no run in
@@ -109,6 +120,14 @@ you, **Keep placing** adds several in a row, and Esc stops. The grid shows row 0
 the way the game's save data counts rows.
 **Quick add…** adds one of every item in a group (such as every capsule) to the first free spots,
 skipping items you already have (including ones inside a pouch or pocket) unless you untick that.
+
+Adding is free unless you choose otherwise. **Pay with** (in the placing bar and in Quick add)
+can instead take **Money** (the price the wiki lists under Sellable, which the game's store may
+not match) or the **VendO cost** in meat, metal and mustard from the save's Economy. A warning
+shows while a paid choice is picked, and the editor asks before taking anything, showing what
+will be left. Nothing is paid if the item doesn't fit, nothing goes in if the save can't pay, and
+nothing is written until you click **Save to source** (Restore backup undoes a save). Prices are
+filled in from the wiki when the wiki is turned on in Settings; otherwise type them in.
 
 ## What it edits
 
@@ -127,6 +146,18 @@ Economy, Experience, VendOS, Flags, Inventory, Cosmetics, ScanData, Stores and P
 - **Scans:** which WienRpedia entries are scanned, with **Mark all scanned**.
 - **Story NPCs:** on Base & Levels, whether Canned Meat has been rescued and shows in the hub.
 
+## All files tab
+
+The **All files** tab is an advanced, raw view of the save: every value in every file, by name,
+with a search box and a **Numbers only** switch. Values in the files the editor writes anyway
+(the ones the other tabs change) can be edited: double-click a value and type a new one. A value
+keeps its kind (a whole number stays a whole number, true/false stays true/false), and nothing is
+added or removed, only changed. A change goes straight into the file with no other checks, so use
+the other tabs where you can; the tab that shows the same file updates at once, and if it can't
+show the new value the change is undone. Other files are shown read-only. Files with run, score
+or statistics data are never shown, the paid preorder gloves can't be typed in, and saving still
+refuses a save with a run in progress or one that has never done a run.
+
 ## Wiki tab
 
 The **Wiki** tab lists every item in the open save's catalog by category, with a search box.
@@ -134,10 +165,11 @@ Click an item to see its type, grid size, whether it can be unlocked in the Vend
 stored, and its game id. **Open on the H3VR2 Wiki** opens its page in your browser, and
 **Add to storage…** switches to the Storage tab so you can click where it goes.
 
-Item pictures come from the community [H3VR2 Wiki](https://wiki.h3vr2.com). They are off until
-you click **Load pictures** in the tab (or turn them on in **Settings**). Only each item's game
-id or name is sent to wiki.h3vr2.com, only pictures on screen are loaded, and they are kept in
-this computer's cache folder, and nothing is fetched while another tab is open. Apart from this,
+Item pictures, and the prices used when paying for items in Storage, come from the community
+[H3VR2 Wiki](https://wiki.h3vr2.com). The wiki is off until you click **Use the wiki** in the tab
+(or turn it on in **Settings**). Only each item's game id or name is sent to wiki.h3vr2.com, only
+pictures on screen are loaded, prices are fetched only when you pay for an item, everything is
+kept in this computer's cache folder, and no pictures are fetched while another tab is open. Apart from this,
 the adb download you agree to and connecting to your headset, the app does not go online.
 
 ## Backups and restoring

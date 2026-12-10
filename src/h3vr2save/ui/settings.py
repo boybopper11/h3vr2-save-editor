@@ -5,11 +5,11 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Callable
 
-from PySide6.QtCore import QSettings, QStandardPaths
+from PySide6.QtCore import QSettings, QStandardPaths, Qt
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog,
                                QFormLayout, QHBoxLayout,
                                QLabel, QLineEdit, QMessageBox, QProgressDialog, QPushButton,
-                               QWidget)
+                               QSlider, QWidget)
 
 from ..backups.store import default_root
 from ..devices.adb import adb_setting_ok, download_platform_tools
@@ -78,13 +78,52 @@ class AppSettings:
 
     @property
     def theme(self) -> str:
-        """"system" (the default), "light" or "dark"."""
+        """One of theme.THEMES; "facility" unless the user picked another."""
         v = self._get("theme")
-        return v if v in themes.THEMES else "system"
+        return v if v in themes.THEMES else themes.DEFAULT
 
     @theme.setter
     def theme(self, value: str) -> None:
-        self._set("theme", value if value in themes.THEMES else "system")
+        self._set("theme", value if value in themes.THEMES else themes.DEFAULT)
+
+    @property
+    def animations(self) -> bool:
+        """Facility theme animations (on unless switched off)."""
+        return self._get("animations") != "0"
+
+    @animations.setter
+    def animations(self, on: bool) -> None:
+        self._set("animations", "1" if on else "0")
+
+    @property
+    def sound_effects(self) -> bool:
+        """Button and dialog sounds (on unless switched off)."""
+        return self._get("sound_effects") != "0"
+
+    @sound_effects.setter
+    def sound_effects(self, on: bool) -> None:
+        self._set("sound_effects", "1" if on else "0")
+
+    @property
+    def music(self) -> bool:
+        """The menu music loop (off unless switched on)."""
+        return self._get("music") == "1"
+
+    @music.setter
+    def music(self, on: bool) -> None:
+        self._set("music", "1" if on else "0")
+
+    @property
+    def volume(self) -> int:
+        """Sound volume, 0-100 (60 unless changed)."""
+        try:
+            return max(0, min(100, int(self._get("volume") or 60)))
+        except ValueError:
+            return 60
+
+    @volume.setter
+    def volume(self, value: int) -> None:
+        self._set("volume", str(max(0, min(100, int(value)))))
 
     def effective_backup_root(self) -> Path:
         return Path(self.backup_root) if self.backup_root else default_root()
@@ -195,17 +234,38 @@ class SettingsDialog(QDialog):
         form.addRow(QLabel("Every save and restore first copies what it replaces into the "
                            "backup folder."))
 
-        self.wiki_pictures = QCheckBox("Load item pictures from the H3VR2 Wiki (wiki.h3vr2.com)")
+        self.wiki_pictures = QCheckBox("Use the H3VR2 Wiki (wiki.h3vr2.com) for item pictures "
+                                       "and prices")
         self.wiki_pictures.setChecked(settings.wiki_pictures)
-        self.wiki_pictures.setToolTip("Used by the Wiki tab. Only the item's game id or name is "
-                                      "sent; pictures are kept in this computer's cache folder.")
-        form.addRow("Wiki tab:", self.wiki_pictures)
+        self.wiki_pictures.setToolTip("Pictures in the Wiki tab, and prices when paying for "
+                                      "items in the Storage tab. Only the item's game id or name "
+                                      "is sent; answers are kept in this computer's cache folder.")
+        form.addRow("Wiki:", self.wiki_pictures)
 
         self.theme = QComboBox()
         for key in themes.THEMES:
             self.theme.addItem(themes.LABELS[key], key)
         self.theme.setCurrentIndex(themes.THEMES.index(settings.theme))
         form.addRow("Theme:", self.theme)
+        self.animations = QCheckBox("Moving logo, guns and hot dogs (Facility theme)")
+        self.animations.setChecked(settings.animations)
+        form.addRow("Animations:", self.animations)
+        self.sound_effects = QCheckBox("Button and dialog sounds")
+        self.sound_effects.setChecked(settings.sound_effects)
+        self.music = QCheckBox("Menu music (a short funk loop)")
+        self.music.setChecked(settings.music)
+        self.volume = QSlider(Qt.Orientation.Horizontal)
+        self.volume.setRange(0, 100)
+        self.volume.setValue(settings.volume)
+        self.volume.setToolTip("Volume of the sounds and music")
+        sound_row = QWidget()
+        sound_lay = QHBoxLayout(sound_row)
+        sound_lay.setContentsMargins(0, 0, 0, 0)
+        sound_lay.addWidget(self.sound_effects)
+        sound_lay.addWidget(self.music)
+        sound_lay.addWidget(QLabel("Volume:"))
+        sound_lay.addWidget(self.volume, 1)
+        form.addRow("Sound:", sound_row)
 
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok
                                    | QDialogButtonBox.StandardButton.Cancel)
@@ -256,4 +316,8 @@ class SettingsDialog(QDialog):
         self._settings.backup_root = self.backups.text().strip()
         self._settings.wiki_pictures = self.wiki_pictures.isChecked()
         self._settings.theme = self.theme.currentData()
+        self._settings.animations = self.animations.isChecked()
+        self._settings.sound_effects = self.sound_effects.isChecked()
+        self._settings.music = self.music.isChecked()
+        self._settings.volume = self.volume.value()
         self.accept()

@@ -32,5 +32,8 @@ dev = ["pytest", "pytest-qt", "pyinstaller>=6.6", "pyyaml"]
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+"h3vr2save.ui" = ["fonts/*.ttf", "icons/*.png", "art/*.svg"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]

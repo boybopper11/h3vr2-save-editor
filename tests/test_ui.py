@@ -740,7 +740,7 @@ def test_storage_no_room_shown(qtbot, store, settings, tmp_path, profile_copy, m
 
     def full(*a, **k):
         raise NoRoomError("no room for Health Capsule (1x1)")
-    monkeypatch.setattr("h3vr2save.ui.inventory_tab.add_item", full)
+    monkeypatch.setattr("h3vr2save.model.purchase.add_item", full)
     dialogs = Dialogs(monkeypatch, "warning")
     w.storage.add_button.click()
     w.storage.first_free_button.click()

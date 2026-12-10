@@ -67,7 +67,7 @@ def test_tab_order(qtbot, store, settings, tmp_path):
     w = make_window(qtbot, store, settings, tmp_path)
     assert [w.tabs.tabText(i) for i in range(w.tabs.count())] == [
         "Economy", "Progress", "Spawner", "Base && Levels", "Storage", "Worn gear", "Cosmetics",
-        "Store stock", "Scans", "Wiki"]
+        "Store stock", "Scans", "Wiki", "All files"]
 
 
 # --- Story NPCs --------------------------------------------------------------------------------

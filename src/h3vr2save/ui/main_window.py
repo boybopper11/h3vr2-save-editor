@@ -14,13 +14,13 @@ import tempfile
 from pathlib import Path
 from typing import Callable
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QPointF, Qt
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import (QApplication, QDialog, QFileDialog, QFrame, QLabel, QMainWindow,
                                QMessageBox, QPushButton, QSplitter, QTabWidget, QToolBar,
                                QVBoxLayout, QWidget)
 
-from .. import service
+from .. import service, wiki
 from ..backups.store import BackupStore
 from ..catalog import Catalog, pick_catalog
 from ..devices.adb import find_adb, subprocess_runner
@@ -39,8 +39,10 @@ from .gear_tab import GearTab
 from .inventory_tab import InventoryTab
 from .manual_dialog import ManualModeDialog
 from .restore_dialog import RestoreDialog, RestoreTarget
-from .settings import AppSettings, SettingsDialog, offer_adb_download, ssh_known_hosts
-from . import theme
+from .settings import (AppSettings, SettingsDialog, offer_adb_download, ssh_known_hosts,
+                       wiki_cache_dir)
+from . import fx, sound, theme
+from .files_tab import FilesTab
 from .wiki_tab import WikiTab
 from .sources import (BackupSource, FolderSource, HeadsetInfo, HeadsetSource, SourcesPanel,
                       listing_frames, listing_headsets, listing_venture, orphan_text)
@@ -221,7 +223,12 @@ class MainWindow(QMainWindow):
         self._writing = False  # a save or restore is running: no switching, no closing
         self._adb_offered = False
 
-        self.resize(1100, 720)
+        self.resize(1200, 720)
+        self._price_cache = None
+        self.setAcceptDrops(True)  # drop a save file or folder anywhere on the window
+        fx.set_enabled(self.settings.animations)
+        sound.install(QApplication.instance())
+        self.apply_sound_settings()
         self._build_ui()
         self._update_state()
 
@@ -231,6 +238,15 @@ class MainWindow(QMainWindow):
         tb = QToolBar("Main")
         tb.setMovable(False)
         self.addToolBar(tb)
+        self.toolbar = tb
+        # the Facility header: logo, title and the little gun (hidden in other themes)
+        self.logo, self.toolbar_gun = fx.Logo(), fx.ToolbarGun()
+        brand = QLabel("H3VR2 SAVE EDITOR<br><span style='font-family: \"JetBrains Mono\"; "
+                       "font-size: 7pt; font-weight: 400; color: #f2b705;'>"
+                       "FOOTLONG.BASE // PROFILE TOOL</span>")
+        brand.setObjectName("brand")
+        self._facility_actions = [tb.addWidget(self.logo), tb.addWidget(brand),
+                                  tb.addWidget(self.toolbar_gun), tb.addSeparator()]
 
         def action(text: str, slot, tip: str) -> QAction:
             a = QAction(text, self)
@@ -250,6 +266,7 @@ class MainWindow(QMainWindow):
         self.settings_action = action("Settings", self._settings_dialog,
                                       "adb path, Steam Frame address and backup folder")
         self.about_action = action("About", self._about, "About this tool")
+        tb.widgetForAction(self.save_action).setObjectName("primary")  # mustard in Facility
 
         self.sources = SourcesPanel()
         self.sources.currentItemChanged.connect(self._on_source_changed)
@@ -268,11 +285,22 @@ class MainWindow(QMainWindow):
             self.tabs.addTab(widget, title)  # "&&" shows a literal "&"
             self._titles[widget] = title
             widget.edited.connect(self._on_edited)
+        self.storage.placed.connect(self._placed)
+        self.storage.paid.connect(self._paid)
+        self.storage.wiki_on = lambda: self.settings.wiki_pictures
+        self.storage.price_lookup = self._wiki_prices
         # Not a save tab: it only reads the catalog, and hands "Add to storage…" to Storage.
         self.wiki = WikiTab(self.settings)
         self.wiki.can_store = self.storage.can_start_placing
         self.wiki.add_to_storage.connect(self._add_from_wiki)
         self.tabs.addTab(self.wiki, "Wiki")
+        # every value of every file, for what the other tabs do not cover (as Venture)
+        self.files = FilesTab()
+        self.tabs.addTab(self.files, "All files")
+        self._titles[self.files] = "All files"
+        self.files.edited.connect(self._on_edited)
+        self.files.raw_edited.connect(self._raw_edited)
+        self.tabs.currentChanged.connect(self._tab_changed)
 
         self.banner = QLabel("")
         self.banner.setWordWrap(True)
@@ -281,6 +309,19 @@ class MainWindow(QMainWindow):
         lay = QVBoxLayout(right)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.addWidget(self.banner)
+        # Facility start screen: the gun scene while nothing is open
+        self.welcome = QWidget()
+        welcome_lay = QVBoxLayout(self.welcome)
+        welcome_lay.setContentsMargins(0, 10, 0, 6)
+        self.scene = fx.GunScene()
+        welcome_lay.addWidget(self.scene, 0, Qt.AlignmentFlag.AlignHCenter)
+        hint = QLabel("Pick a headset, backup or folder on the left to start, or drop a save "
+                      "folder here.")
+        hint.setObjectName("welcome")
+        hint.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+        welcome_lay.addWidget(hint)
+        self.welcome.setVisible(False)
+        lay.addWidget(self.welcome)
         lay.addWidget(self.tabs)
         # Offered while no headset with H3VR2 is available (no adb, no headset, or the game is
         # not installed): edit a save copied to this computer instead.
@@ -305,11 +346,58 @@ class MainWindow(QMainWindow):
         split.addWidget(right)
         split.setStretchFactor(1, 1)
         split.setSizes([330, 770])
-        self.setCentralWidget(split)
+        central = QWidget()
+        central_lay = QVBoxLayout(central)
+        central_lay.setContentsMargins(0, 0, 0, 0)
+        central_lay.setSpacing(0)
+        self.hazard = theme.HazardStripe()
+        central_lay.addWidget(self.hazard)
+        central_lay.addWidget(split, 1)
+        self.setCentralWidget(central)
+        self.statusBar()  # create it now: made lazily later, it can miss the window's layout
+        self.theme_changed()
+
+    def theme_changed(self) -> None:
+        """Show the Facility-only decorations when that theme is on."""
+        self.hazard.setVisible(theme.current() == "facility")
+        self.storage.restyle()
+        facility = theme.current() == "facility"
+        for a in self._facility_actions:
+            a.setVisible(facility)
+        self._update_welcome()
+        fx.sync_all()
+
+    def _update_welcome(self) -> None:
+        self.welcome.setVisible(theme.current() == "facility" and self.profile is None)
+
+    def _wiki_prices(self, item):
+        """An item's prices from the wiki (cached), on a worker thread."""
+        if self._price_cache is None:
+            self._price_cache = wiki.PriceCache(wiki_cache_dir())
+        return wiki.prices_for(item, self._price_cache)
+
+    def _paid(self) -> None:
+        """Storage took resources: show the new amounts on the Economy tab."""
+        if self.profile is not None and "Economy" in self.profile.names():
+            self.economy.load(self.profile)
+
+    def apply_sound_settings(self) -> None:
+        sound.configure(self.settings.sound_effects, self.settings.music, self.settings.volume)
+
+    def _placed(self) -> None:
+        """Items went into storage: a thud, then the jingle (as Venture), and the hot dogs."""
+        sound.play("place")
+        sound.play_later("success", 140)
+        self.burst()
+
+    def burst(self) -> None:
+        """Hot dogs out of the Save button (Facility theme, animations on)."""
+        button = self.toolbar.widgetForAction(self.save_action)
+        fx.burst(self, QPointF(button.mapTo(self, button.rect().center())))
 
     def _tab_widgets(self):
         return (self.economy, self.progress, self.spawner, self.flags, self.storage, self.gear,
-                self.cosmetics, self.stock, self.scans)
+                self.cosmetics, self.stock, self.scans, self.files)
 
     # --- state ---------------------------------------------------------------------------
 
@@ -317,6 +405,7 @@ class MainWindow(QMainWindow):
         return self.profile is not None and bool(self.profile.dirty())
 
     def _update_state(self) -> None:
+        self._update_welcome()
         label = self.source.label if self.source is not None else "no save open"
         self.setWindowTitle(f"{APP_NAME} — {label}" + (" *" if self._dirty() else ""))
         busy = self._busy > 0
@@ -535,9 +624,14 @@ class MainWindow(QMainWindow):
 
     def open_folders(self, folders: list[Path]) -> None:
         """Add these Profile folders to the list and select the first."""
-        rows = [self.sources.add_folder(Path(f)) for f in folders]
-        if rows:
-            self.sources.setCurrentItem(rows[0])
+        if not folders:
+            return
+        for f in folders:
+            self.sources.add_folder(Path(f))
+        # look the row up only now: each new folder rebuilds the list, deleting earlier rows
+        row = self.sources.find_key(FolderSource(Path(folders[0])).key)
+        if row is not None:
+            self.sources.setCurrentItem(row)
 
     def _open_folder_dialog(self) -> None:
         path = QFileDialog.getExistingDirectory(self, "Open a Profile folder (or the folder that holds them)")
@@ -558,6 +652,65 @@ class MainWindow(QMainWindow):
             self._error("Not a save folder" if isinstance(e, NotASaveError) else "Cannot open folder", e)
         self._begin()
         workers.run(lambda: profile_folders(path), done, failed)
+
+    def open_paths(self, paths: list[Path]) -> None:
+        """Open everything that was dropped: each may be a save file or any folder open_folder
+        takes. Profiles found are all listed (the first is selected); the rest are reported
+        together."""
+        paths = [Path(p) for p in paths]
+
+        def find() -> tuple[list[Path], list[str]]:
+            folders: list[Path] = []
+            problems: list[str] = []
+            for p in paths:
+                try:
+                    folders += [f for f in profile_folders(p) if f not in folders]
+                except NotASaveError as e:
+                    problems.append(str(e))
+            return folders, problems
+
+        def done(result):
+            self._end()
+            folders, problems = result
+            if folders:
+                self.open_folders(folders)
+            if problems:
+                self._error("Not a save folder", "\n\n".join(problems))
+
+        def failed(e):
+            self._end()
+            self._error("Cannot open folder", e)
+        self._begin()
+        workers.run(find, done, failed)
+
+    @staticmethod
+    def _dropped_paths(event) -> list[Path]:
+        """Local files and folders being dragged (none if anything else is in the drag)."""
+        mime = event.mimeData()
+        if not mime.hasUrls():
+            return []
+        urls = mime.urls()
+        if not urls or not all(u.isLocalFile() for u in urls):
+            return []
+        return [Path(u.toLocalFile()) for u in urls]
+
+    def dragEnterEvent(self, event) -> None:  # noqa: N802 (Qt name)
+        # same rule as the Open folder button: not while something is loading or saving
+        if self.open_action.isEnabled() and self._dropped_paths(event):
+            event.acceptProposedAction()
+        else:
+            event.ignore()
+
+    def dragMoveEvent(self, event) -> None:  # noqa: N802 (Qt name)
+        self.dragEnterEvent(event)
+
+    def dropEvent(self, event) -> None:  # noqa: N802 (Qt name)
+        paths = self._dropped_paths(event)
+        if not paths or not self.open_action.isEnabled():
+            event.ignore()
+            return
+        event.acceptProposedAction()
+        self.open_paths(paths)
 
     def _on_source_changed(self, current, previous) -> None:
         src = current.data(0, Qt.ItemDataRole.UserRole) if current is not None else None
@@ -633,12 +786,6 @@ class MainWindow(QMainWindow):
         self.source, self.profile, self.catalog = src, p, cat
         self._version, self._missing = version, frozenset(missing)
         self.wiki.set_catalog(cat)
-        loads = {"economy": lambda: self.economy.load(p), "progress": lambda: self.progress.load(p),
-                 "spawner": lambda: self.spawner.load(p, cat),
-                 "flags": lambda: self.flags.load(p, cat), "storage": lambda: self.storage.load(p, cat),
-                 "gear": lambda: self.gear.load(p, cat),
-                 "cosmetics": lambda: self.cosmetics.load(p, cat),
-                 "stock": lambda: self.stock.load(p, cat), "scans": lambda: self.scans.load(p, cat)}
         for name, attr in _TAB_FILES:
             tab = getattr(self, attr)
             i = self.tabs.indexOf(tab)
@@ -653,14 +800,47 @@ class MainWindow(QMainWindow):
             if absent:
                 tab.unload()
             else:
-                loads[attr]()
+                self._load_tab(attr)
             self.tabs.setTabText(i, self._titles[tab] + (NOT_IN_SAVE if absent else ""))
             self.tabs.setTabToolTip(i, f"This save has no {name}.json.gz." if absent else "")
             self.tabs.setTabEnabled(i, not absent)
+        self.files.load(p)
         game = version or "unknown"
         note = "" if version is None or version == cat.game_version else " (closest available)"
         self.statusBar().showMessage(f"Game version {game}; item catalog {cat.game_version}{note}")
         self._update_state()
+
+    def _load_tab(self, attr: str) -> None:
+        """Show the open save in one of the file tabs (attr as in _TAB_FILES)."""
+        p, cat, tab = self.profile, self.catalog, getattr(self, attr)
+        if attr in ("economy", "progress"):
+            tab.load(p)
+        else:
+            tab.load(p, cat)
+
+    def _raw_edited(self, name: str) -> None:
+        """All files changed a file: the tab that shows it reloads. If it cannot show the new
+        value, the change is undone (the other tabs must keep working)."""
+        attr = dict(_TAB_FILES).get(name)
+        if attr is None or self.profile is None:
+            return
+        try:
+            self._load_tab(attr)
+        except Exception as e:  # noqa: BLE001
+            fname, before = self.files.undo
+            self.profile.set_data(fname, before)
+            try:
+                self._load_tab(attr)
+            except Exception:  # noqa: BLE001
+                pass
+            self.files.refresh()
+            self._update_state()
+            self._error("Change undone", f"The {self._titles[getattr(self, attr)].replace('&&', '&')} "
+                        f"tab can't show that value, so the change was undone. ({e})")
+
+    def _tab_changed(self, index: int) -> None:
+        if self.tabs.widget(index) is self.files and self.profile is not None:
+            self.files.refresh()  # other tabs may have changed the files meanwhile
 
     def _clear(self) -> None:
         """Show no save at all."""
@@ -704,6 +884,8 @@ class MainWindow(QMainWindow):
             self._end()
             where = f"\n\nWhat was there before is backed up in:\n{result.backup.path}" if result.backup else ""
             if result.ok:
+                sound.play("success")
+                self.burst()
                 QMessageBox.information(self, "Saved", f"Saved to {src.label}.{where}")
             else:
                 self._error("Check failed", "The files were written, but these do not match what "
@@ -789,6 +971,9 @@ class MainWindow(QMainWindow):
             return
         if SettingsDialog(self.settings, self).exec():
             theme.apply(QApplication.instance(), self.settings.theme)
+            fx.set_enabled(self.settings.animations)
+            self.apply_sound_settings()
+            self.theme_changed()
             self.wiki.pictures_changed()
             if not self._store_fixed:
                 self.store = BackupStore(self.settings.effective_backup_root())

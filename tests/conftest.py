@@ -10,6 +10,31 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 FIXTURES = Path(__file__).parent / "fixtures"
 
 
+class RecordingSound:
+    """Stands in for audio in every test: remembers what would have played."""
+
+    def __init__(self):
+        self.played, self.music_calls = [], []
+
+    def play(self, name, volume):
+        self.played.append(name)
+
+    def music(self, on, volume):
+        self.music_calls.append((on, volume))
+
+
+@pytest.fixture(autouse=True)
+def sounds():
+    """No test touches an audio device; the sound settings go back to their defaults after."""
+    from h3vr2save.ui import sound
+    rec = RecordingSound()
+    sound.set_backend(rec)
+    sound.configure(effects=True, music=False, volume=60)
+    yield rec
+    sound.set_backend(None)
+    sound.configure(effects=True, music=False, volume=60)
+
+
 @pytest.fixture(autouse=True)
 def isolate_frameport(tmp_path, monkeypatch):
     """Tests never read the developer's real FramePort folder or probe USB/hotspot interfaces."""

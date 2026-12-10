@@ -128,4 +128,8 @@ creates it), so the Scans tab was not tested.
 - Venture saves: tested only against a copy of Venture's folder layout (taken from Venture's
   source and a second editor that targets it), not a real Venture install. The running check
   looks for a process named `venture-runtime`, also from Venture's source.
+- The Facility theme (the default look) was checked from source on Windows 10 only. The release
+  smoke test fails a packaged build whose fonts or icons are missing, but nobody has looked at
+  the packaged Windows, macOS or Linux builds yet. On macOS the system font is larger, so tabs
+  and buttons may need a size check.
 - The macOS and Linux builds. Everything above ran on Windows.

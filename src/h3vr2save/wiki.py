@@ -1,6 +1,7 @@
-"""Item pictures from the H3VR2 Wiki (wiki.h3vr2.com), for the Wiki tab.
+"""Item pictures (for the Wiki tab) and item prices (for paying in the Storage tab) from the
+H3VR2 Wiki (wiki.h3vr2.com).
 
-Only used once the user turns pictures on. Nothing is sent but the item's game id or name (in
+Only used once the user turns the wiki on. Nothing is sent but the item's game id or name (in
 the URL). A picture is looked up two ways:
 
 1. Special:FilePath/<last part of the game id>.png, the wiki's own file for that id;
@@ -21,6 +22,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass
+from html.parser import HTMLParser
 from pathlib import Path
 from typing import Callable
 
@@ -227,3 +229,164 @@ class PictureCache:
                 (self.folder / "missing.json").write_text(json.dumps(m), encoding="utf-8")
         except OSError:
             pass
+
+
+# --- prices ---------------------------------------------------------------------------------------
+# Only used for paying for items in the Storage tab, and only once the wiki is turned on in
+# Settings. The item's wiki page is read through the MediaWiki API (action=parse) and its infobox
+# values are picked out by their data-source keys. "Sellable" is the money price the wiki lists
+# under Sellable (what the wiki says the item sells for); "Vendable" is the VendO cost in meat,
+# metal and mustard.
+
+PRICES_FOR = 7 * 24 * 3600  # prices (and "no price") are fetched again after a week
+_PRICE_KEYS = ("sellable_price", "vendable_meat", "vendable_metal", "vendable_mustard")
+_VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source",
+         "track", "wbr"}
+
+
+@dataclass(frozen=True)
+class Prices:
+    price: int | None  # money (the wiki's Sellable price), None when the wiki has none
+    vend: tuple[int, int, int] | None  # meat, metal, mustard; None when the wiki has none
+
+    @property
+    def known(self) -> bool:
+        return self.price is not None or self.vend is not None
+
+
+NO_PRICES = Prices(None, None)
+
+
+def api_parse_url(item: CatalogItem) -> str:
+    q = urllib.parse.urlencode({"action": "parse", "page": item.name, "redirects": 1,
+                                "prop": "text", "format": "json"})
+    return f"{WIKI}/api.php?{q}"
+
+
+class _Infobox(HTMLParser):
+    """Collects the text of each portable-infobox value, by its data-source key."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.values: dict[str, str] = {}
+        self._source: str | None = None
+        self._depth = 0  # open tags inside the value being read; 0 when not reading one
+        self._text: list[str] = []
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if self._depth:
+            if tag not in _VOID:
+                self._depth += 1
+            return
+        if a.get("data-source"):
+            self._source = a["data-source"]
+        elif self._source and "pi-data-value" in (a.get("class") or "").split() \
+                and tag not in _VOID:
+            self._depth, self._text = 1, []
+
+    def handle_endtag(self, tag):
+        if not self._depth:
+            return
+        self._depth -= 1
+        if not self._depth:
+            self.values.setdefault(self._source, "".join(self._text).strip())
+            self._source = None
+
+    def handle_data(self, data):
+        if self._depth:
+            self._text.append(data)
+
+
+def _number(text: str | None) -> int | None:
+    """A whole number written like "1,250", or None for anything else."""
+    if text is None:
+        return None
+    t = text.replace(",", "").replace("\xa0", "").strip()
+    if not t.isdigit() or not t.isascii():
+        return None
+    return min(int(t), 2**31 - 1)
+
+
+def parse_prices(html: str) -> Prices:
+    box = _Infobox()
+    box.feed(html)
+    box.close()
+    got = {k: _number(box.values.get(k)) for k in _PRICE_KEYS}
+    vend = [got["vendable_meat"], got["vendable_metal"], got["vendable_mustard"]]
+    return Prices(got["sellable_price"],
+                  None if all(v is None for v in vend) else tuple(v or 0 for v in vend))
+
+
+def fetch_prices(item: CatalogItem, get: Callable[[str], bytes] | None = None) -> Prices:
+    """The item's prices from its wiki page; NO_PRICES when there is no such page or it lists
+    none. Raises WikiError when the wiki cannot be reached or its answer cannot be read."""
+    get = get or http_get
+    try:
+        answer = json.loads(get(api_parse_url(item)).decode("utf-8"))
+    except _NotFound:
+        return NO_PRICES
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        raise WikiError("the wiki's answer cannot be read") from None
+    if not isinstance(answer, dict) or "error" in answer:  # e.g. missingtitle: no such page
+        return NO_PRICES
+    html = answer.get("parse", {}).get("text", {}).get("*") if isinstance(
+        answer.get("parse"), dict) else None
+    if not isinstance(html, str):
+        return NO_PRICES
+    return parse_prices(html)
+
+
+class PriceCache:
+    """prices.json in the wiki cache folder: item id -> [when, price, vend]."""
+
+    def __init__(self, folder: Path, clock: Callable[[], float] = time.time):
+        self.path = Path(folder) / "prices.json"
+        self._clock = clock
+        self._lock = threading.Lock()
+        self._map: dict | None = None
+
+    def _load(self) -> dict:
+        if self._map is None:
+            try:
+                d = json.loads(self.path.read_text(encoding="utf-8"))
+                self._map = d if isinstance(d, dict) else {}
+            except (OSError, ValueError):
+                self._map = {}
+        return self._map
+
+    def get(self, item_id: str) -> Prices | None:
+        """The cached prices, or None when not cached (or cached over a week ago)."""
+        with self._lock:
+            e = self._load().get(item_id)
+        try:
+            when, price, vend = e
+            if self._clock() - float(when) >= PRICES_FOR:
+                return None
+            return Prices(price if isinstance(price, int) else None,
+                          tuple(vend) if isinstance(vend, list) and len(vend) == 3
+                          and all(isinstance(v, int) for v in vend) else None)
+        except (TypeError, ValueError):
+            return None
+
+    def put(self, item_id: str, prices: Prices) -> None:
+        """Remember prices (errors writing are ignored: the cache only saves downloads)."""
+        with self._lock:
+            m = self._load()
+            m[item_id] = [self._clock(), prices.price, list(prices.vend) if prices.vend else None]
+            try:
+                self.path.parent.mkdir(parents=True, exist_ok=True)
+                self.path.write_text(json.dumps(m), encoding="utf-8")
+            except OSError:
+                pass
+
+
+def prices_for(item: CatalogItem, cache: PriceCache,
+               get: Callable[[str], bytes] | None = None) -> Prices:
+    """Cached prices, or fetched ones (then cached). A WikiError is raised, never cached."""
+    hit = cache.get(item.id)
+    if hit is not None:
+        return hit
+    found = fetch_prices(item, get)
+    cache.put(item.id, found)
+    return found

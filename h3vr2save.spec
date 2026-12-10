@@ -10,9 +10,13 @@ a = Analysis(
     [str(ROOT / "src" / "h3vr2save" / "__main__.py")],
     pathex=[str(ROOT / "src")],
     # catalog/*.json lands in sys._MEIPASS/catalog, which ui.main_window.catalog_dir() reads
-    datas=[(str(p), "catalog") for p in sorted((ROOT / "catalog").glob("*.json"))],
+    datas=[(str(p), "catalog") for p in sorted((ROOT / "catalog").glob("*.json"))]
+    # the Facility theme's fonts and icons, read by ui.theme from next to its own module
+    + [(str(p), f"h3vr2save/ui/{p.parent.name}")
+       for d, pattern in (("fonts", "*.ttf"), ("icons", "*.png"), ("art", "*.svg"))
+       for p in sorted((ROOT / "src" / "h3vr2save" / "ui" / d).glob(pattern))],
     excludes=["tkinter", "PySide6.QtWebEngineCore", "PySide6.QtWebEngineWidgets",
-              "PySide6.QtQuick", "PySide6.QtQml", "PySide6.Qt3DCore", "PySide6.QtMultimedia"],
+              "PySide6.QtQuick", "PySide6.QtQml", "PySide6.Qt3DCore"],  # QtMultimedia plays sounds
 )
 pyz = PYZ(a.pure)
 exe = EXE(

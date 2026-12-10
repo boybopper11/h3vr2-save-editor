@@ -124,8 +124,10 @@ def test_dialog_stays_open_with_reason(qtbot, tmp_path):
     d.accept()
     assert d.result() != QDialog.DialogCode.Accepted and d.folders == []
     assert "not an H3VR2 save file" in d.error.text()
+    assert not d.error.isHidden()
     d.path.setText("")
     assert d.error.text() == ""  # typing clears the message
+    assert d.error.isHidden()  # an empty message shows no bar
     d.accept()
     assert "Enter the path" in d.error.text()
 

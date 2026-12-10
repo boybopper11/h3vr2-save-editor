@@ -41,6 +41,19 @@ def test_spec_bundles_every_catalog_file():
     assert {"20261119E.json", "20261124C.json"} <= {p.name for p in (REPO / "catalog").glob("*.json")}
 
 
+def test_spec_and_package_data_bundle_the_theme_files():
+    spec = (REPO / "h3vr2save.spec").read_text(encoding="utf-8")
+    assert '("fonts", "*.ttf"), ("icons", "*.png"), ("art", "*.svg")' in spec
+    assert '"fonts/*.ttf", "icons/*.png", "art/*.svg"' in (REPO / "pyproject.toml").read_text(
+        encoding="utf-8")
+
+
+def test_smoke_test_fails_when_theme_files_are_missing(qapp, monkeypatch, tmp_path):
+    from h3vr2save.ui import theme
+    monkeypatch.setattr(theme, "ICON_DIR", tmp_path)
+    assert app.main(["--smoke-test"]) == 1
+
+
 def test_smoke_test_returns_zero_and_prints_ok(qapp, capsys):
     assert app.main(["--smoke-test"]) == 0
     assert capsys.readouterr().out.strip() == "ok"
