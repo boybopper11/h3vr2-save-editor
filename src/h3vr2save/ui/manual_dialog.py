@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QFileDialog, QHBoxLayo
 
 from ..model.locate import NotASaveError, clean_path, profile_folders
 from ..model.profile import SUFFIX
+from . import theme
 
 INTRO = (
     "Edit a save stored on this computer instead of on a headset. Choose a save file "
@@ -52,7 +53,7 @@ class ManualModeDialog(QDialog):
 
         self.error = QLabel("")
         self.error.setWordWrap(True)
-        self.error.setStyleSheet("color: #b00020;")
+        self.error.setStyleSheet(theme.ERROR_STYLE + " padding: 2px 4px;")
         lay.addWidget(self.error)
 
         self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Open

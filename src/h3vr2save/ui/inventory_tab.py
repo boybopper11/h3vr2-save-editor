@@ -18,10 +18,11 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDialog,
                                QVBoxLayout, QWidget)
 
 from ..catalog import Catalog, CatalogItem
-from ..model.inventory import (InvEntry, NoRoomError, UnreadableInventoryError, add_item, can_add,
-                               fits, grid_size, inventory_pages, is_unopened_page, list_inventory,
-                               occupied_cells)
+from ..model.inventory import (InvEntry, NoRoomError, UnreadableInventoryError, add_item, add_many,
+                               can_add, fits, grid_size, inventory_pages, is_unopened_page,
+                               list_inventory, occupied_cells, stored_ids)
 from ..model.profile import Profile
+from . import theme
 from .widgets import no_wheel_unless_focused
 
 UNOPENED_NOTE = "Empty page (not opened in the game yet)"
@@ -82,6 +83,83 @@ class CatalogPicker(QDialog):
         return row.data(Qt.ItemDataRole.UserRole) if row is not None and not row.isHidden() else None
 
 
+def quick_groups(cat: Catalog) -> list[tuple[str, list[CatalogItem]]]:
+    """Groups for Quick add: each spawner folder (top level, then one level down) holding
+    items that may be added, by label; items without a folder are grouped by kind. Hidden
+    items are left out."""
+    items = sorted((i for i in cat.items if can_add(i) and not i.hidden),
+                   key=lambda i: i.name.casefold())
+    paths: dict[str, list[CatalogItem]] = {}
+    loose: dict[str, list[CatalogItem]] = {}
+    for it in items:
+        if not it.folders:
+            loose.setdefault(it.kind, []).append(it)
+        for f in it.folders:
+            segs = [x for x in f.split("/") if x]
+            for depth in (1, 2):
+                if len(segs) >= depth:
+                    group = paths.setdefault("/".join(segs[:depth]), [])
+                    if it not in group:
+                        group.append(it)
+    out: list[tuple[str, list[CatalogItem]]] = []
+    for top in sorted((p for p in paths if "/" not in p), key=lambda p: cat.folder_label(p).casefold()):
+        out.append((cat.folder_label(top), paths[top]))
+        for sub in sorted((p for p in paths if p.startswith(top + "/")),
+                          key=lambda p: cat.folder_label(p).casefold()):
+            out.append(("    " + cat.folder_label(sub), paths[sub]))
+    for kind in sorted(loose):
+        out.append((f"{kind.title()} (no spawner folder)", loose[kind]))
+    return out
+
+
+class QuickAddDialog(QDialog):
+    """Pick a group; one of each of its items goes to the first free spots."""
+
+    def __init__(self, groups: list[tuple[str, list[CatalogItem]]], stored: set[str],
+                 parent: QWidget | None = None):
+        super().__init__(parent)
+        self.setWindowTitle("Quick add to storage")
+        self._groups, self._stored = groups, stored
+        self.group = QComboBox()
+        for label, items in groups:
+            self.group.addItem(f"{label.rstrip()} ({len(items)})" if not label.startswith(" ")
+                               else f"{label} ({len(items)})")
+        self.skip = QCheckBox("Skip items already in storage")
+        self.skip.setChecked(True)
+        self.summary = QLabel("")
+        self.summary.setWordWrap(True)
+        self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok
+                                        | QDialogButtonBox.StandardButton.Cancel)
+        self.buttons.accepted.connect(self.accept)
+        self.buttons.rejected.connect(self.reject)
+        self.group.currentIndexChanged.connect(self._update)
+        self.skip.toggled.connect(self._update)
+        lay = QVBoxLayout(self)
+        lay.addWidget(QLabel("Adds one of every item in a group to the first free spots. "
+                             "Only item kinds confirmed to load in-game are offered."))
+        lay.addWidget(self.group)
+        lay.addWidget(self.skip)
+        lay.addWidget(self.summary)
+        lay.addWidget(self.buttons)
+        self._update()
+
+    def chosen(self) -> list[CatalogItem]:
+        """The items that will be added (after skipping stored ones, if asked)."""
+        n = self.group.currentIndex()
+        if not 0 <= n < len(self._groups):
+            return []
+        items = self._groups[n][1]
+        return [i for i in items if not (self.skip.isChecked() and i.id in self._stored)]
+
+    def _update(self) -> None:
+        todo = self.chosen()
+        ok = self.buttons.button(QDialogButtonBox.StandardButton.Ok)
+        ok.setText(f"Add {len(todo)}")
+        ok.setEnabled(bool(todo))
+        self.summary.setText("You already have one of each in storage." if not todo
+                             else ", ".join(i.name for i in todo))
+
+
 class _LeaveFilter(QObject):
     """Calls back when the mouse leaves the grid, so the placing outline does not linger."""
 
@@ -114,10 +192,14 @@ class InventoryTab(QWidget):
         self.page.currentIndexChanged.connect(self._show_page)
         self.add_button = QPushButton("Add item…")
         self.add_button.clicked.connect(self._add)
+        self.quick_button = QPushButton("Quick add…")
+        self.quick_button.setToolTip("Add one of every item in a group, such as every capsule.")
+        self.quick_button.clicked.connect(self._quick_add)
         top = QHBoxLayout()
         top.addWidget(QLabel("Page:"))
         top.addWidget(self.page)
         top.addStretch(1)
+        top.addWidget(self.quick_button)
         top.addWidget(self.add_button)
 
         self.placing_bar = QFrame()
@@ -194,6 +276,7 @@ class InventoryTab(QWidget):
         self.page.setCurrentIndex(min(max(current, 0), len(pages) - 1) if pages else -1)
         self._show_page(self.page.currentIndex())
         self.add_button.setEnabled(bool(pages) and not self._read_only)
+        self.quick_button.setEnabled(bool(pages) and not self._read_only)
 
     def _show_page(self, index: int) -> None:
         self._ghost = []
@@ -231,6 +314,7 @@ class InventoryTab(QWidget):
             if e.placed and 0 <= x < gw and 0 <= y < gh:
                 cell = QTableWidgetItem(e.name + (f" (+{_count(e.children)})" if e.children else ""))
                 cell.setBackground(QColor(_COLOURS[n % len(_COLOURS)]))
+                cell.setForeground(theme.CELL_TEXT)  # pastel cells: dark text in any theme
                 cell.setToolTip("\n".join([e.name, e.item_id] + [f"  · {c.name}" for c in e.children]))
                 if x + w <= gw and y + h <= gh and not cells & taken:
                     r = display_row(y, h, gh)
@@ -294,6 +378,48 @@ class InventoryTab(QWidget):
         """A save with storage pages is open, it is not read-only, and item may be added."""
         return (self.profile is not None and not self._read_only and self.page_count() > 0
                 and can_add(item))
+
+    def ask_quick_add(self, groups, stored) -> list[CatalogItem] | None:
+        """The items to add, or None if the user cancelled (tests replace this)."""
+        d = QuickAddDialog(groups, stored, self)
+        try:
+            return d.chosen() if d.exec() else None
+        finally:
+            d.deleteLater()
+
+    def _quick_add(self) -> None:
+        if self.profile is None or self._read_only or self.catalog is None:
+            return
+        groups = quick_groups(self.catalog)
+        if not groups:
+            QMessageBox.information(self, "Quick add", "No items can be added to storage yet.")
+            return
+        self.stop_placing()
+        try:
+            stored = stored_ids(self.profile)
+        except Exception:  # noqa: BLE001 - listing never fails, but adding must not crash
+            stored = set()
+        todo = self.ask_quick_add(groups, stored)
+        if not todo:
+            return
+        try:
+            r = add_many(self.profile, todo, skip_stored=False)  # the dialog already skipped
+        except ValueError as e:
+            QMessageBox.warning(self, "Cannot add items", str(e))
+            return
+        self._reload(keep_page=True)
+        if r.added:
+            self.page.setCurrentIndex(r.added[0][1])
+            self.edited.emit()
+        parts = [f"Added {len(r.added)} of {len(todo)}."]
+        if r.no_room:
+            parts.append(f"{len(r.no_room)} did not fit: " + ", ".join(i.name for i in r.no_room)
+                         + f".\n({r.reason}) More pages come with Inventory Capacity on "
+                         "Base & Levels.")
+        if r.added:
+            parts.append("Save to keep them.")
+        box = QMessageBox.warning if r.no_room else QMessageBox.information
+        box(self, "Quick add", "\n".join(parts))
 
     def start_placing(self, item: CatalogItem) -> None:
         """Enter placing mode for item: the next click on a grid cell adds it there."""
@@ -401,6 +527,7 @@ class InventoryTab(QWidget):
         if ro:
             self.stop_placing()
         self.add_button.setEnabled(not ro and self.page.count() > 0)
+        self.quick_button.setEnabled(not ro and self.page.count() > 0)
 
 
 def _count(es: list[InvEntry]) -> int:

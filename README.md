@@ -95,6 +95,8 @@ community-tested: the maintainers do not have a Steam Frame to test it on.
 2. Choose a source on the left: a headset, a backup, or a folder.
 3. Edit on the tabs and press **Save to source**. A backup of what is being replaced is made first.
 
+**Settings** also has a **Theme**: the same as your system (the default), Light or Dark.
+
 The editor only writes a save that has done at least one facility run (it checks that the
 game has a run history for the save, and never reads what is in it) and that has no run in
 progress. A save that has never done a run can be opened and looked at, but not saved: play one
@@ -105,6 +107,8 @@ To add one, open the **Storage** tab, click **Add item…**, pick the item, then
 on the page: green means it fits, red means it doesn't. **Put at first free spot** places it for
 you, **Keep placing** adds several in a row, and Esc stops. The grid shows row 0 at the bottom,
 the way the game's save data counts rows.
+**Quick add…** adds one of every item in a group (such as every capsule) to the first free spots,
+skipping items you already have (including ones inside a pouch or pocket) unless you untick that.
 
 ## What it edits
 

@@ -16,8 +16,9 @@ from typing import Callable
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QAction
-from PySide6.QtWidgets import (QDialog, QFileDialog, QFrame, QLabel, QMainWindow, QMessageBox,
-                               QPushButton, QSplitter, QTabWidget, QToolBar, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QApplication, QDialog, QFileDialog, QFrame, QLabel, QMainWindow,
+                               QMessageBox, QPushButton, QSplitter, QTabWidget, QToolBar,
+                               QVBoxLayout, QWidget)
 
 from .. import service
 from ..backups.store import BackupStore
@@ -39,6 +40,7 @@ from .inventory_tab import InventoryTab
 from .manual_dialog import ManualModeDialog
 from .restore_dialog import RestoreDialog, RestoreTarget
 from .settings import AppSettings, SettingsDialog, offer_adb_download, ssh_known_hosts
+from . import theme
 from .wiki_tab import WikiTab
 from .sources import (BackupSource, FolderSource, HeadsetInfo, HeadsetSource, SourcesPanel,
                       listing_frames, listing_headsets, listing_venture, orphan_text)
@@ -283,7 +285,7 @@ class MainWindow(QMainWindow):
         # Offered while no headset with H3VR2 is available (no adb, no headset, or the game is
         # not installed): edit a save copied to this computer instead.
         self.manual_box = QFrame()
-        self.manual_box.setStyleSheet("QFrame { background: #eef4ff; border-radius: 4px; }")
+        self.manual_box.setStyleSheet(f"QFrame {{ {theme.INFO_STYLE} border-radius: 4px; }}")
         box = QVBoxLayout(self.manual_box)
         self.manual_note = QLabel("")
         self.manual_note.setWordWrap(True)
@@ -786,6 +788,7 @@ class MainWindow(QMainWindow):
         if self._busy:
             return
         if SettingsDialog(self.settings, self).exec():
+            theme.apply(QApplication.instance(), self.settings.theme)
             self.wiki.pictures_changed()
             if not self._store_fixed:
                 self.store = BackupStore(self.settings.effective_backup_root())

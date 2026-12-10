@@ -23,6 +23,7 @@ from ..devices.headset import (SAVE_ROOT, AdbError, DeviceError, Headset, Remote
                                locked_text)
 from ..devices.venture import VentureError, VentureSave, find_saves
 from ..model.locate import NotASaveError, profile_folders
+from . import theme
 
 ROLE = Qt.ItemDataRole.UserRole
 
@@ -217,7 +218,7 @@ def _status(parent, text: str, warn: bool = False) -> QTreeWidgetItem:
     row.setData(0, ROLE, None)
     row.setToolTip(0, text)
     if warn:
-        row.setForeground(0, QBrush(QColor("#b35c00")))
+        row.setForeground(0, QBrush(QColor("#ffb366" if theme.is_dark() else "#b35c00")))
     return row
 
 

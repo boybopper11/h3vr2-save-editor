@@ -16,7 +16,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, 
 
 from ..backups.store import Backup
 from ..devices.headset import Headset, RemoteHeadset
-from . import workers
+from . import theme, workers
 
 MAX_SLOT = 9
 NO_SLOTS_HINT = ("No save slots on this headset yet — start the game once, or tick Experimental "
@@ -75,7 +75,7 @@ class RestoreDialog(QDialog):
         form.addRow(self.hint_label)
         self.blocked_label = QLabel("")
         self.blocked_label.setWordWrap(True)
-        self.blocked_label.setStyleSheet("color: #6b3d00;")
+        self.blocked_label.setStyleSheet(theme.WARNING_STYLE + " padding: 2px 4px;")
         form.addRow(self.blocked_label)
         self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok
                                         | QDialogButtonBox.StandardButton.Cancel)

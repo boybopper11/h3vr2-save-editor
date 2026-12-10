@@ -748,6 +748,79 @@ def test_storage_no_room_shown(qtbot, store, settings, tmp_path, profile_copy, m
     assert w.profile.dirty() == set()
 
 
+def test_quick_groups_follow_spawner_folders(qtbot, store, settings, tmp_path, profile_copy):
+    from h3vr2save.ui.inventory_tab import quick_groups
+    w = make_window(qtbot, store, settings, tmp_path)
+    w.open_folder(profile_copy)
+    groups = quick_groups(w.catalog)
+    assert [(label, [i.id for i in items]) for label, items in groups] == [("Consumables", [CAPSULE])]
+
+
+def test_quick_add_dialog_counts_and_skips(qtbot):
+    from h3vr2save.catalog import Catalog
+    from h3vr2save.ui.inventory_tab import QuickAddDialog
+    cat = Catalog.load(Path(__file__).parent / "fixtures" / "catalog_small.json")
+    capsule = cat.by_id(CAPSULE)
+    d = QuickAddDialog([("Consumables", [capsule])], {CAPSULE})
+    qtbot.addWidget(d)
+    ok = d.buttons.button(d.buttons.StandardButton.Ok)
+    assert d.chosen() == [] and not ok.isEnabled()
+    assert "already have one of each" in d.summary.text()
+    d.skip.setChecked(False)
+    assert d.chosen() == [capsule] and ok.isEnabled() and ok.text() == "Add 1"
+
+
+def test_quick_add_adds_and_reports(qtbot, store, settings, tmp_path, profile_copy, monkeypatch):
+    w = make_window(qtbot, store, settings, tmp_path)
+    w.open_folder(profile_copy)
+    st = w.storage
+    asked = []
+
+    def ask(groups, stored):
+        asked.append(stored)
+        return [w.catalog.by_id(CAPSULE)]
+    monkeypatch.setattr(st, "ask_quick_add", ask)
+    dialogs = Dialogs(monkeypatch, "information", "warning")
+    n = len(st.listed_names())
+    st.quick_button.click()
+    assert CAPSULE in asked[0]  # the dialog is told what is already stored
+    assert len(st.listed_names()) == n + 1
+    assert dialogs.calls[0][0] == "information" and "Added 1 of 1" in dialogs.texts()
+    assert w.windowTitle().endswith("*")
+
+
+def test_quick_add_cancel_changes_nothing(qtbot, store, settings, tmp_path, profile_copy, monkeypatch):
+    w = make_window(qtbot, store, settings, tmp_path)
+    w.open_folder(profile_copy)
+    monkeypatch.setattr(w.storage, "ask_quick_add", lambda groups, stored: None)
+    w.storage.quick_button.click()
+    assert w.profile.dirty() == set()
+
+
+def test_quick_add_reports_what_did_not_fit(qtbot, store, settings, tmp_path, profile_copy, monkeypatch):
+    from h3vr2save.model.inventory import AddManyResult
+    from h3vr2save.ui import inventory_tab
+    w = make_window(qtbot, store, settings, tmp_path)
+    w.open_folder(profile_copy)
+    capsule = w.catalog.by_id(CAPSULE)
+    monkeypatch.setattr(w.storage, "ask_quick_add", lambda groups, stored: [capsule])
+    monkeypatch.setattr(inventory_tab, "add_many", lambda p, items, **k: AddManyResult(
+        no_room=[capsule], reason="no room for Health Capsule (1x1)"))
+    dialogs = Dialogs(monkeypatch, "information", "warning")
+    w.storage.quick_button.click()
+    assert dialogs.calls[0][0] == "warning"
+    assert "1 did not fit: Health Capsule" in dialogs.texts() and "Base & Levels" in dialogs.texts()
+    assert w.profile.dirty() == set()
+
+
+def test_quick_add_disabled_when_read_only(qtbot, store, settings, tmp_path, profile_copy):
+    w = make_window(qtbot, store, settings, tmp_path)
+    w.open_folder(profile_copy)
+    assert w.storage.quick_button.isEnabled()
+    w.storage.set_read_only(True)
+    assert not w.storage.quick_button.isEnabled()
+
+
 def test_adb_missing_offers_download_but_never_auto(qtbot, store, settings, tmp_path, monkeypatch):
     monkeypatch.setattr(mw, "find_adb", lambda setting: None)
 

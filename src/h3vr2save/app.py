@@ -60,12 +60,15 @@ def main(argv: list[str] | None = None) -> int:
     from PySide6.QtCore import QThreadPool, QTimer
     from PySide6.QtWidgets import QApplication
 
+    from .ui import theme
     from .ui.main_window import APP_NAME, MainWindow
+    from .ui.settings import AppSettings
 
     app = QApplication.instance() or QApplication(sys.argv)
     app.setApplicationName("h3vr2save")
     app.setOrganizationName("H3VR2SaveEditor")
     app.setApplicationDisplayName(APP_NAME)
+    theme.apply(app, AppSettings().theme)  # before the window, so it never flashes light
     window = MainWindow()
     window.show()
     QTimer.singleShot(0, window.refresh)  # list headsets and backups once the window is up

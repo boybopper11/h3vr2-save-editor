@@ -6,14 +6,15 @@ from pathlib import Path
 from typing import Callable
 
 from PySide6.QtCore import QSettings, QStandardPaths
-from PySide6.QtWidgets import (QCheckBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout,
-                               QHBoxLayout,
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog,
+                               QFormLayout, QHBoxLayout,
                                QLabel, QLineEdit, QMessageBox, QProgressDialog, QPushButton,
                                QWidget)
 
 from ..backups.store import default_root
 from ..devices.adb import adb_setting_ok, download_platform_tools
 from ..devices.frame import frame_address_setting_ok, frame_key_setting_error
+from . import theme as themes
 from . import workers
 
 
@@ -74,6 +75,16 @@ class AppSettings:
     @wiki_pictures.setter
     def wiki_pictures(self, on: bool) -> None:
         self._set("wiki_pictures", "1" if on else "")
+
+    @property
+    def theme(self) -> str:
+        """"system" (the default), "light" or "dark"."""
+        v = self._get("theme")
+        return v if v in themes.THEMES else "system"
+
+    @theme.setter
+    def theme(self, value: str) -> None:
+        self._set("theme", value if value in themes.THEMES else "system")
 
     def effective_backup_root(self) -> Path:
         return Path(self.backup_root) if self.backup_root else default_root()
@@ -190,6 +201,12 @@ class SettingsDialog(QDialog):
                                       "sent; pictures are kept in this computer's cache folder.")
         form.addRow("Wiki tab:", self.wiki_pictures)
 
+        self.theme = QComboBox()
+        for key in themes.THEMES:
+            self.theme.addItem(themes.LABELS[key], key)
+        self.theme.setCurrentIndex(themes.THEMES.index(settings.theme))
+        form.addRow("Theme:", self.theme)
+
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok
                                    | QDialogButtonBox.StandardButton.Cancel)
         buttons.accepted.connect(self._accept)
@@ -238,4 +255,5 @@ class SettingsDialog(QDialog):
         self._settings.frame_key_path = frame_key
         self._settings.backup_root = self.backups.text().strip()
         self._settings.wiki_pictures = self.wiki_pictures.isChecked()
+        self._settings.theme = self.theme.currentData()
         self.accept()

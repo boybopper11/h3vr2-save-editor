@@ -265,3 +265,51 @@ def add_item(p: Profile, item: CatalogItem, page: int | None = None, *,
             "item could land on top of it.")
     raise NoRoomError(f"no room for {item.name} ({w}x{h})"
                       + (f" on page {page}" if page is not None else ""))
+
+
+def stored_ids(p: Profile) -> set[str]:
+    """Every item id in storage, items inside containers and pockets included."""
+    out: set[str] = set()
+
+    def walk(entries: list[InvEntry]) -> None:
+        for e in entries:
+            if e.item_id:
+                out.add(e.item_id)
+            walk(e.children)
+    walk(list_inventory(p, Catalog("", [], [], {})))
+    return out
+
+
+@dataclass
+class AddManyResult:
+    added: list[tuple[CatalogItem, int, tuple[int, int]]] = field(default_factory=list)
+    already_stored: list[CatalogItem] = field(default_factory=list)
+    no_room: list[CatalogItem] = field(default_factory=list)
+    reason: str = ""  # why the no_room items were not added (the last refusal)
+
+
+def add_many(p: Profile, items: list[CatalogItem], *, skip_stored: bool = True,
+             rng: random.Random | None = None) -> AddManyResult:
+    """Add one of each item at the first free spots, in the order given. Items already in
+    storage are skipped when skip_stored is set. Items that do not fit (or cannot be added) are
+    reported in no_room; the ones that fit stay added. Raises UnreadableInventoryError when the
+    storage data cannot be read at all (nothing is added then)."""
+    data = p.data(NAME)
+    if not isinstance(data.get("InventoryPages") if isinstance(data, dict) else None, list):
+        raise UnreadableInventoryError("The storage data in this save cannot be read, so "
+                                       "nothing can be added to it.")
+    have = stored_ids(p) if skip_stored else set()
+    rng = rng or random.Random()
+    result = AddManyResult()
+    for item in items:
+        if item.id in have:
+            result.already_stored.append(item)
+            continue
+        try:
+            page, spot = add_item(p, item, rng=rng)
+        except (NoRoomError, ValueError) as e:  # UnreadableInventoryError is a ValueError
+            result.no_room.append(item)
+            result.reason = str(e)
+            continue
+        result.added.append((item, page, spot))
+    return result

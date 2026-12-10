@@ -391,3 +391,64 @@ def test_occupied_cells_clamps_zero_size_like_the_game():
     from h3vr2save.model.inventory import occupied_cells
     pg = {"gridSize": [4, 4], "items": [{"rectMin": [2, 3], "rectSize": [0, 0]}]}
     assert occupied_cells(pg) == {(2, 3)}
+
+
+# --- Quick add: one of each ---------------------------------------------------------------
+
+def _capsules(cat, n):
+    base = cat.by_id(CAPSULE)
+    out = []
+    for k in range(n):
+        c = copy.copy(base)
+        c.id, c.name = f"{CAPSULE}_{k}", f"Capsule {k}"
+        out.append(c)
+    return out
+
+
+def test_stored_ids_include_nested_items(fixture_profile):
+    from h3vr2save.model.inventory import stored_ids
+    ids = stored_ids(Profile.load(fixture_profile))
+    assert "extref://footlong.base/PowerupCapsule_MuscleMeat" in ids  # on a page
+    assert HELMET in ids  # inside the work pack
+    assert "extref://footlong.base/M1911A1" in ids  # in a pocket
+
+
+def test_add_many_skips_what_is_stored(fixture_profile, cat):
+    from h3vr2save.model.inventory import add_many
+    p = Profile.load(fixture_profile)
+    have = cat.by_id(CAPSULE)
+    new = _capsules(cat, 2)
+    r = add_many(p, [have, *new], rng=random.Random(1))
+    assert [i.id for i in r.already_stored] == [CAPSULE]
+    assert [i.id for i, _, _ in r.added] == [new[0].id, new[1].id]
+    assert r.no_room == [] and p.dirty() == {"Inventory"}
+    spots = [(page, spot) for _, page, spot in r.added]
+    assert len(set(spots)) == 2  # different cells
+    r2 = add_many(p, new)
+    assert r2.added == [] and len(r2.already_stored) == 2
+
+
+def test_add_many_without_skipping_adds_duplicates(fixture_profile, cat):
+    from h3vr2save.model.inventory import add_many
+    p = Profile.load(fixture_profile)
+    r = add_many(p, [cat.by_id(CAPSULE)], skip_stored=False)
+    assert len(r.added) == 1 and r.already_stored == []
+
+
+def test_add_many_reports_what_did_not_fit(fixture_profile, cat):
+    from h3vr2save.model.inventory import add_many, occupied_cells
+    p = Profile.load(fixture_profile)
+    d = p.data("Inventory")
+    free = sum(pg["gridSize"][0] * pg["gridSize"][1] - len(occupied_cells(pg))
+               for pg in d["InventoryPages"])
+    r = add_many(p, _capsules(cat, free + 2))
+    assert len(r.added) == free and len(r.no_room) == 2
+    assert "no room" in r.reason
+
+
+def test_add_many_on_unreadable_storage_adds_nothing(fixture_profile, cat):
+    from h3vr2save.model.inventory import UnreadableInventoryError, add_many
+    p = Profile.load(fixture_profile)
+    p.set_data("Inventory", {"InventoryPages": "x"})
+    with pytest.raises(UnreadableInventoryError):
+        add_many(p, _capsules(cat, 1))
