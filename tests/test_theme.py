@@ -84,7 +84,7 @@ def test_storage_cells_use_dark_text_on_every_pastel():
 def test_storage_cells_set_their_text_colour(qtbot, store, settings, tmp_path, profile_copy):
     w = make_window(qtbot, store, settings, tmp_path)
     w.open_folder(profile_copy)
-    assert w.storage.grid.item(7, 0).foreground().color() == theme.CELL_TEXT
+    assert w.storage.grid.tile_at(7, 0).text == theme.CELL_TEXT
 
 
 # --- Facility ----------------------------------------------------------------------------
@@ -151,11 +151,11 @@ def test_facility_window_has_the_stripe_and_dark_storage_cells(qtbot, store, set
     theme.apply(app, "facility")
     w.theme_changed()
     assert not w.hazard.isHidden()
-    assert w.storage.grid.item(7, 0).foreground().color() == theme.FACILITY_CELL_TEXT
+    assert w.storage.grid.tile_at(7, 0).text == theme.FACILITY_CELL_TEXT
     theme.apply(app, "system")
     w.theme_changed()
     assert w.hazard.isHidden()
-    assert w.storage.grid.item(7, 0).foreground().color() == theme.CELL_TEXT
+    assert w.storage.grid.tile_at(7, 0).text == theme.CELL_TEXT
 
 
 def test_status_bar_is_laid_out_from_the_start(qtbot, store, settings, tmp_path):

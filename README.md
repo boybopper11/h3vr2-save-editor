@@ -7,6 +7,14 @@ Single-player save tool. It never reads, changes or creates run, score or stats 
 
 Not affiliated with RUST LTD.
 
+> **Version 0.2.0 is almost totally untested.** It adds a lot at once: the Facility look,
+> animations and sounds, drag and drop, paying for items, the All files tab, moving items in
+> Storage, adding any item to storage, and Quick add search. It passes its automated tests, but
+> almost none of it has been checked in the game. In particular, nobody has yet confirmed that
+> non-capsule items load in the game, that moved items end up where the grid shows them, or that
+> the packaged builds play sound and show wiki pictures on every system. Keep your own backups,
+> and use **Restore backup** if something goes wrong. If you want a tested version, use 0.1.2.
+
 ## Who it is for
 
 - Restoring a lost or damaged save from one of your own backups.
@@ -113,13 +121,21 @@ game has a run history for the save, and never reads what is in it) and that has
 progress. A save that has never done a run can be opened and looked at, but not saved: play one
 run in the game, quit, then try again.
 
-Items you add to storage start with capsules only until the full item data has been verified.
-To add one, open the **Storage** tab, click **Add item…**, pick the item, then click a free cell
-on the page: green means it fits, red means it doesn't. **Put at first free spot** places it for
-you, **Keep placing** adds several in a row, and Esc stops. The grid shows row 0 at the bottom,
-the way the game's save data counts rows.
-**Quick add…** adds one of every item in a group (such as every capsule) to the first free spots,
-skipping items you already have (including ones inside a pouch or pocket) unless you untick that.
+The **Storage** tab draws each page as the game's grid, with the item's wiki picture on each tile
+when the wiki is on. Drag an item to move it to another free spot on its page: the outline is
+green where it fits and red where it doesn't, and Esc cancels. Nothing is ever removed.
+
+Any item that can be stored can be added (except the paid preorder gloves). Only capsules are
+confirmed to load in the game; other items are marked **Experimental**, because they go in with
+no extra parts (a gun has no magazine, a bag is empty). Your save is backed up when you save, so
+**Restore backup** undoes it if an item doesn't load right.
+To add one, click **Add item…** (or **Add to storage…** in the Wiki tab), pick the item, then
+move over the page and click where it goes. **Put at first free spot** places it for you,
+**Keep placing** adds several in a row, and Esc stops. The grid shows row 0 at the bottom, the
+way the game's save data counts rows.
+**Quick add…** lets you search every item by name, or pick a group (such as every capsule), tick
+what you want and add it all to the first free spots, skipping items you already have (including
+ones inside a pouch or pocket) unless you untick that.
 
 Adding is free unless you choose otherwise. **Pay with** (in the placing bar and in Quick add)
 can instead take **Money** (the price the wiki lists under Sellable, which the game's store may

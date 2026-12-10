@@ -181,7 +181,7 @@ def test_add_to_storage_only_when_storage_can_take_it(qtbot, store, settings, tm
     tab = w.wiki
     tab.search.setText("coach")
     tab.grid.setCurrentRow(0)
-    assert not tab.store_button.isEnabled()  # only capsules can be added for now
+    assert tab.store_button.isEnabled()  # any storable item, not only capsules
     tab.search.setText("Health Capsule")
     tab.grid.setCurrentRow(0)
     assert tab.store_button.isEnabled()

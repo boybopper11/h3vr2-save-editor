@@ -43,7 +43,7 @@ from .settings import (AppSettings, SettingsDialog, offer_adb_download, ssh_know
                        wiki_cache_dir)
 from . import fx, sound, theme
 from .files_tab import FilesTab
-from .wiki_tab import WikiTab
+from .wiki_tab import WikiTab, _fetch as fetch_picture
 from .sources import (BackupSource, FolderSource, HeadsetInfo, HeadsetSource, SourcesPanel,
                       listing_frames, listing_headsets, listing_venture, orphan_text)
 from .scans_tab import ScansTab
@@ -225,6 +225,7 @@ class MainWindow(QMainWindow):
 
         self.resize(1200, 720)
         self._price_cache = None
+        self._picture_cache = None  # wiki pictures for the Storage grid (made when first needed)
         self.setAcceptDrops(True)  # drop a save file or folder anywhere on the window
         fx.set_enabled(self.settings.animations)
         sound.install(QApplication.instance())
@@ -289,10 +290,12 @@ class MainWindow(QMainWindow):
         self.storage.paid.connect(self._paid)
         self.storage.wiki_on = lambda: self.settings.wiki_pictures
         self.storage.price_lookup = self._wiki_prices
+        self.storage.picture_source = self._wiki_picture
         # Not a save tab: it only reads the catalog, and hands "Add to storage…" to Storage.
         self.wiki = WikiTab(self.settings)
         self.wiki.can_store = self.storage.can_start_placing
         self.wiki.add_to_storage.connect(self._add_from_wiki)
+        self.wiki.wiki_turned_on.connect(self.storage.pictures_changed)
         self.tabs.addTab(self.wiki, "Wiki")
         # every value of every file, for what the other tabs do not cover (as Venture)
         self.files = FilesTab()
@@ -375,6 +378,12 @@ class MainWindow(QMainWindow):
         if self._price_cache is None:
             self._price_cache = wiki.PriceCache(wiki_cache_dir())
         return wiki.prices_for(item, self._price_cache)
+
+    def _wiki_picture(self, item):
+        """An item's wiki picture bytes or None (cached on disk), on a worker thread."""
+        if self._picture_cache is None:
+            self._picture_cache = wiki.PictureCache(wiki_cache_dir())
+        return fetch_picture(self._picture_cache, item)
 
     def _paid(self) -> None:
         """Storage took resources: show the new amounts on the Economy tab."""
@@ -975,6 +984,7 @@ class MainWindow(QMainWindow):
             self.apply_sound_settings()
             self.theme_changed()
             self.wiki.pictures_changed()
+            self.storage.pictures_changed()
             if not self._store_fixed:
                 self.store = BackupStore(self.settings.effective_backup_root())
             self.refresh()

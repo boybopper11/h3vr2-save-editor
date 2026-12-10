@@ -117,7 +117,7 @@ def test_plan_buys_in_order_until_the_money_runs_out():
 def test_buy_many_pays_for_what_went_in(p):
     _, cat = _capsule(p)
     from h3vr2save.model.inventory import can_add
-    items = [i for i in cat.items if can_add(i)][:3]
+    items = [i for i in cat.items if can_add(i) and i.kind == "capsule"][:3]  # 1x1: all fit
     p_econ = fields.get_economy(p)
     r = buy_many(p, items, lambda i: Cost(money=3000), rng=random.Random(1))
     assert len(r.added) == 2 and len(r.too_poor) == 1  # 7,341 pays for two

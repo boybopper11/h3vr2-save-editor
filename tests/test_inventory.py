@@ -6,8 +6,10 @@ from pathlib import Path
 import pytest
 
 from h3vr2save.catalog import Catalog
-from h3vr2save.model.inventory import (ADDABLE_KINDS, InvEntry, NoRoomError, add_item, can_add,
-                                       list_inventory)
+from h3vr2save.catalog import EXCLUDED_ITEMS
+from h3vr2save.model.inventory import (CannotMoveError, InvEntry, NoRoomError, add_item, add_many,
+                                       can_add, experimental, list_inventory, move_item)
+from h3vr2save.model.purchase import FREE, buy_item
 from h3vr2save.model.profile import Profile
 
 CATALOG = Path(__file__).parent / "fixtures" / "catalog_small.json"
@@ -151,12 +153,26 @@ def test_add_leaves_fixture_dumpqueue(fixture_profile, cat):
     assert p.data("Inventory")["DumpQueue"] == before
 
 
-def test_cannot_add_unverified_kind(cat):
-    assert ADDABLE_KINDS == {"capsule"}
-    assert can_add(cat.by_id(COACH)) is False
-    assert can_add(cat.by_id(CAPSULE)) is True
+def test_any_storable_item_can_be_added_and_only_capsules_are_confirmed(fixture_profile, cat):
+    assert can_add(cat.by_id(COACH)) and can_add(cat.by_id(CAPSULE))
+    assert experimental(cat.by_id(COACH)) and not experimental(cat.by_id(CAPSULE))
+    p = Profile.load(fixture_profile)
+    page, at = add_item(p, cat.by_id(COACH))
+    w = p.data("Inventory")["InventoryPages"][page]["items"][-1]
+    assert w["rectSize"] == [4, 2] and w["contents"]["Objects"][0]["Components"] == []
+
+
+def test_the_preorder_gloves_can_never_be_added(fixture_profile, cat):
+    gloves = dataclasses.replace(cat.by_id(CAPSULE), id=next(iter(EXCLUDED_ITEMS)),
+                                 kind="wearable", name="Preorder gloves")
+    p = Profile.load(fixture_profile)
+    assert can_add(gloves) is False
     with pytest.raises(ValueError):
-        add_item(None, cat.by_id(COACH))
+        add_item(p, gloves)
+    with pytest.raises(ValueError):
+        buy_item(p, gloves, FREE, None)
+    assert add_many(p, [gloves]).added == []
+    assert p.dirty() == set()
 
 
 def test_can_add_needs_storable_and_footprint(cat):
@@ -452,3 +468,71 @@ def test_add_many_on_unreadable_storage_adds_nothing(fixture_profile, cat):
     p.set_data("Inventory", {"InventoryPages": "x"})
     with pytest.raises(UnreadableInventoryError):
         add_many(p, _capsules(cat, 1))
+
+
+# --- moving -----------------------------------------------------------------------------------
+
+def _wrapper(p, page, index):
+    return p.data("Inventory")["InventoryPages"][page]["items"][index]
+
+
+def test_move_shifts_rect_and_position_and_keeps_rotation(fixture_profile):
+    p = Profile.load(fixture_profile)
+    before = copy.deepcopy(_wrapper(p, 0, 0))
+    move_item(p, 0, 0, (8, 7))  # the free column, 8 cells right and 7 up
+    after = _wrapper(p, 0, 0)
+    assert after["rectMin"] == [8, 7]
+    assert after["position"] == pytest.approx([before["position"][0] + 0.8,
+                                               before["position"][1] + 0.7, before["position"][2]])
+    assert after["rotation"] == before["rotation"] and after["contents"] == before["contents"]
+    assert p.dirty() == {"Inventory"}
+
+
+def test_move_survives_save_and_load(profile_copy, cat):
+    p = Profile.load(profile_copy)  # a copy: this test writes
+    move_item(p, 0, 0, (8, 7))
+    p.write(profile_copy)
+    e = next(e for e in list_inventory(Profile.load(profile_copy), cat) if e.index == 0
+             and e.page == 0)
+    assert e.rect_min == (8, 7)
+
+
+def test_move_may_overlap_its_own_old_cells(fixture_profile):
+    p = Profile.load(fixture_profile)
+    d = p.data("Inventory")
+    del d["InventoryPages"][0]["items"][13]  # the 1x1 at (8, 0): column 8 is then all free
+    p._parsed["Inventory"]["Data"] = d
+    move_item(p, 0, 8, (8, 0))  # the 3x8 at (9, 0) one column left: overlaps itself only
+    assert _wrapper(p, 0, 8)["rectMin"] == [8, 0]
+
+
+@pytest.mark.parametrize("to", [(0, 2), (11, 0), (-1, 0), (10, 7)])
+def test_move_refuses_taken_or_off_page_spots(fixture_profile, to):
+    p = Profile.load(fixture_profile)
+    index = 3 if to != (0, 2) else 0  # (0, 2) is another item; the rest are off the page
+    with pytest.raises(CannotMoveError):
+        move_item(p, 0, index, to)
+    assert p.dirty() == set()
+
+
+def test_move_refuses_unreadable_places(fixture_profile):
+    p = Profile.load(fixture_profile)
+    d = p.data("Inventory")
+    d["InventoryPages"][0]["items"][1]["rectMin"] = "?"
+    p._parsed["Inventory"]["Data"] = d
+    with pytest.raises(CannotMoveError, match="cannot be read"):
+        move_item(p, 0, 0, (8, 7))  # another item's cells are unknown
+    with pytest.raises(CannotMoveError, match="cannot be read"):
+        move_item(p, 0, 1, (8, 7))
+
+
+def test_moving_to_the_same_spot_changes_nothing(fixture_profile):
+    p = Profile.load(fixture_profile)
+    move_item(p, 0, 0, (0, 0))
+    assert p.dirty() == set()
+
+
+def test_listed_entries_know_their_place(fixture_profile, cat):
+    es = list_inventory(Profile.load(fixture_profile), cat)
+    assert [e.index for e in es if e.page == 0][:3] == [0, 1, 2]
+    assert all(c.index == -1 for e in es for c in e.children)

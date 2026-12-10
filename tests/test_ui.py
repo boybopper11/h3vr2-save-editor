@@ -536,7 +536,7 @@ def test_storage_tab_lists_pages(qtbot, store, settings, tmp_path, profile_copy)
     names = st.listed_names()
     assert "Health Capsule" in names and "Škorpion vz. 61" in names  # nested child included
     grid = st.grid
-    assert grid.rowCount() == 8 and grid.columnCount() == 12
+    assert grid.rows == 8 and grid.cols == 12
 
 
 def test_storage_unopened_page_is_labelled(qtbot, store, settings, tmp_path, profile_unopened_page):
@@ -548,20 +548,22 @@ def test_storage_unopened_page_is_labelled(qtbot, store, settings, tmp_path, pro
     assert st.page_count() == 6
     assert "Health Capsule" in st.listed_names()
     assert "not opened" in st.page.itemText(UNOPENED_PAGE)
-    assert st.empty_note.isHidden() and not st.grid.isHidden()
+    assert st.empty_note.isHidden() and not st.grid_box.isHidden()
     st.page.setCurrentIndex(UNOPENED_PAGE)
     assert st.empty_note.text() == "Empty page (not opened in the game yet)"
-    assert not st.empty_note.isHidden() and st.grid.isHidden()
+    assert not st.empty_note.isHidden() and st.grid_box.isHidden()
     assert st.list.topLevelItemCount() == 0
     st.page.setCurrentIndex(0)
-    assert st.empty_note.isHidden() and not st.grid.isHidden()
-    assert st.grid.rowCount() == 8 and st.grid.columnCount() == 12
+    assert st.empty_note.isHidden() and not st.grid_box.isHidden()
+    assert st.grid.rows == 8 and st.grid.cols == 12
 
 
 def test_storage_picker_filters_by_can_add(qtbot, store, settings, tmp_path, profile_copy):
     w = make_window(qtbot, store, settings, tmp_path)
     w.open_folder(profile_copy)
-    assert [i.id for i in w.storage.addable_items()] == [CAPSULE]
+    ids = [i.id for i in w.storage.addable_items()]
+    assert CAPSULE in ids and "extref://footlong.base/CoachGun12g" in ids  # any storable item
+    assert len(ids) == len([i for i in w.catalog.items if i.storable and i.footprint])
 
 
 def _free_cell(st):
@@ -575,9 +577,9 @@ def test_storage_grid_draws_row_zero_at_the_bottom(qtbot, store, settings, tmp_p
     w = make_window(qtbot, store, settings, tmp_path)
     w.open_folder(profile_copy)
     g = w.storage.grid
-    assert g.item(7, 0).text().startswith("PowerupCapsule_MuscleMeat")  # rectMin [0, 0]
-    assert g.verticalHeaderItem(7).text() == "0" and g.verticalHeaderItem(0).text() == "7"
-    assert g.horizontalHeaderItem(0).text() == "0"
+    t = g.tile_at(7, 0)  # the bottom row of the drawing
+    assert t.name.startswith("PowerupCapsule_MuscleMeat") and (t.top, t.col) == (7, 0)  # rectMin [0, 0]
+    assert g.tile_at(0, 8) is None  # the top of the free column
 
 
 def test_storage_add_item_places_where_clicked(qtbot, store, settings, tmp_path, profile_copy,
@@ -591,7 +593,7 @@ def test_storage_add_item_places_where_clicked(qtbot, store, settings, tmp_path,
     assert st.placing is not None and not st.placing_bar.isHidden()
     assert w.profile.dirty() == set()  # nothing is added until a cell is clicked
     r, c = _free_cell(st)
-    st.grid.cellClicked.emit(r, c)
+    st.grid.clicked.emit(r, c)
     new = w.profile.data("Inventory")["InventoryPages"][0]["items"][-1]
     assert new["rectMin"] == [c, 7 - r]
     assert len(st.listed_names()) == n + 1
@@ -606,14 +608,13 @@ def test_storage_keep_placing(qtbot, store, settings, tmp_path, profile_copy, mo
     st.start_placing(w.catalog.by_id(CAPSULE))
     st.keep_placing.setChecked(True)
     for _ in range(2):
-        st.grid.cellClicked.emit(*_free_cell(st))
+        st.grid.clicked.emit(*_free_cell(st))
     assert st.placing is not None
     assert len(w.profile.data("Inventory")["InventoryPages"][0]["items"]) == 14 + 2
 
 
 def test_storage_place_with_the_real_mouse(qtbot, store, settings, tmp_path, profile_copy):
     """Mouse tracking, the outline and a real click, not emitted signals."""
-    from h3vr2save.ui.inventory_tab import FITS_COLOUR
     w = make_window(qtbot, store, settings, tmp_path)
     w.open_folder(profile_copy)
     w.resize(1200, 800)
@@ -623,15 +624,13 @@ def test_storage_place_with_the_real_mouse(qtbot, store, settings, tmp_path, pro
     st, g = w.storage, w.storage.grid
     st.start_placing(w.catalog.by_id(CAPSULE))
     r, c = _free_cell(st)
-    at = g.visualRect(g.model().index(r, c)).center()
-    # a real move event (QTest.mouseMove only moves the cursor on the offscreen platform);
-    # the grid's mouse tracking turns it into cellEntered
-    QApplication.sendEvent(g.viewport(), QMouseEvent(
-        QEvent.Type.MouseMove, QPointF(at), QPointF(g.viewport().mapToGlobal(at)),
+    at = g.cell_rect(r, c).center()
+    # a real move event (QTest.mouseMove only moves the cursor on the offscreen platform)
+    QApplication.sendEvent(g, QMouseEvent(
+        QEvent.Type.MouseMove, QPointF(at), QPointF(g.mapToGlobal(at)),
         Qt.MouseButton.NoButton, Qt.MouseButton.NoButton, Qt.KeyboardModifier.NoModifier))
-    qtbot.waitUntil(lambda: g.item(r, c) is not None)
-    assert g.item(r, c).background().color() == FITS_COLOUR
-    QTest.mouseClick(g.viewport(), Qt.MouseButton.LeftButton, pos=at)
+    assert g.ghost == (r, c, 1, 1, True)
+    QTest.mouseClick(g, Qt.MouseButton.LeftButton, pos=at)
     new = w.profile.data("Inventory")["InventoryPages"][0]["items"][-1]
     assert new["rectMin"] == [c, 7 - r]
     assert st.placing is None
@@ -648,7 +647,8 @@ def test_storage_damaged_item_still_shows_its_cell(qtbot, store, settings, tmp_p
     w.open_folder(profile_copy)
     st = w.storage
     st.page.setCurrentIndex(1)
-    assert st.grid.item(7, 11).text() == "Health Capsule"
+    t = st.grid.tile_at(7, 11)
+    assert t.name == "Health Capsule" and (t.w, t.h) == (1, 1) and not t.movable
 
 
 def test_storage_click_on_taken_cell_is_refused(qtbot, store, settings, tmp_path, profile_copy,
@@ -658,44 +658,43 @@ def test_storage_click_on_taken_cell_is_refused(qtbot, store, settings, tmp_path
     st = w.storage
     st.start_placing(w.catalog.by_id(CAPSULE))
     dialogs = Dialogs(monkeypatch, "warning")
-    st.grid.cellClicked.emit(7, 0)  # rectMin [0, 0] holds an item
+    st.grid.clicked.emit(7, 0)  # rectMin [0, 0] holds an item
     assert "does not fit there" in dialogs.texts()
     assert w.profile.dirty() == set() and st.placing is not None
 
 
 def test_storage_hover_outline(qtbot, store, settings, tmp_path, profile_copy):
-    from h3vr2save.ui.inventory_tab import BLOCKED_COLOUR, FITS_COLOUR
     w = make_window(qtbot, store, settings, tmp_path)
     w.open_folder(profile_copy)
     st, g = w.storage, w.storage.grid
     st.start_placing(w.catalog.by_id(CAPSULE))
     r, c = _free_cell(st)
-    g.cellEntered.emit(r, c)
-    assert g.item(r, c).background().color() == FITS_COLOUR
-    taken_colour = g.item(7, 0).background().color()
-    g.cellEntered.emit(7, 0)
-    assert g.item(r, c) is None  # the outline moved off the free cell
-    assert g.item(7, 0).background().color() == BLOCKED_COLOUR
+    g.hovered.emit(r, c)
+    assert g.ghost == (r, c, 1, 1, True)  # green
+    g.hovered.emit(7, 0)
+    assert g.ghost == (7, 0, 1, 1, False)  # red: an item is there
+    g.left.emit()
+    assert g.ghost is None
+    g.hovered.emit(7, 0)
     st.stop_placing()
-    assert g.item(7, 0).background().color() == taken_colour  # item colour put back
+    assert g.ghost is None
 
 
 def test_storage_hover_without_placing_changes_nothing(qtbot, store, settings, tmp_path, profile_copy):
     w = make_window(qtbot, store, settings, tmp_path)
     w.open_folder(profile_copy)
     st = w.storage
-    r, c = 0, 11
-    before = st.grid.item(r, c)
-    st.grid.cellEntered.emit(r, c)
-    assert st.grid.item(r, c) is before
+    st.grid.hovered.emit(0, 11)
+    assert st.grid.ghost is None
 
 
 def test_storage_clicking_an_item_selects_its_row(qtbot, store, settings, tmp_path, profile_copy):
     w = make_window(qtbot, store, settings, tmp_path)
     w.open_folder(profile_copy)
     st = w.storage
-    st.grid.cellClicked.emit(7, 0)
+    st.grid.clicked.emit(7, 0)
     assert st.list.currentItem().text(0).startswith("PowerupCapsule_MuscleMeat")
+    assert st.grid.selected == st.grid.tile_at(7, 0).number
     assert w.profile.dirty() == set()
 
 
@@ -752,8 +751,9 @@ def test_quick_groups_follow_spawner_folders(qtbot, store, settings, tmp_path, p
     from h3vr2save.ui.inventory_tab import quick_groups
     w = make_window(qtbot, store, settings, tmp_path)
     w.open_folder(profile_copy)
-    groups = quick_groups(w.catalog)
-    assert [(label, [i.id for i in items]) for label, items in groups] == [("Consumables", [CAPSULE])]
+    groups = dict(quick_groups(w.catalog))
+    assert [i.id for i in groups["Consumables"]] == [CAPSULE]
+    assert "extref://footlong.base/CoachGun12g" in [i.id for g in groups.values() for i in g]
 
 
 def test_quick_add_dialog_counts_and_skips(qtbot):
@@ -761,13 +761,29 @@ def test_quick_add_dialog_counts_and_skips(qtbot):
     from h3vr2save.ui.inventory_tab import QuickAddDialog
     cat = Catalog.load(Path(__file__).parent / "fixtures" / "catalog_small.json")
     capsule = cat.by_id(CAPSULE)
-    d = QuickAddDialog([("Consumables", [capsule])], {CAPSULE})
+    d = QuickAddDialog([("Consumables", [capsule])], {CAPSULE}, items=list(cat.items))
     qtbot.addWidget(d)
     ok = d.buttons.button(d.buttons.StandardButton.Ok)
     assert d.chosen() == [] and not ok.isEnabled()
-    assert "already have one of each" in d.summary.text()
+    d.group.setCurrentIndex(1)  # picking a group ticks its items
+    assert d.chosen() == [] and "already in storage" in d.summary.text()  # skipped
     d.skip.setChecked(False)
     assert d.chosen() == [capsule] and ok.isEnabled() and ok.text() == "Add 1"
+    assert d.experimental_note.isHidden()  # capsules are confirmed
+
+
+def test_quick_add_searches_every_item_by_name(qtbot):
+    from h3vr2save.catalog import Catalog
+    from h3vr2save.ui.inventory_tab import QuickAddDialog
+    cat = Catalog.load(Path(__file__).parent / "fixtures" / "catalog_small.json")
+    d = QuickAddDialog([], set(), items=list(cat.items))
+    qtbot.addWidget(d)
+    d.search.setText("coach")
+    shown = [d.list.item(n) for n in range(d.list.count()) if not d.list.item(n).isHidden()]
+    assert [r.text() for r in shown] == ["Coach Gun 12ga  (4×2)"]
+    d.check_shown.click()
+    assert [i.id for i in d.chosen()] == ["extref://footlong.base/CoachGun12g"]
+    assert not d.experimental_note.isHidden()  # a gun goes in with no extra parts
 
 
 def test_quick_add_adds_and_reports(qtbot, store, settings, tmp_path, profile_copy, monkeypatch):
@@ -1218,7 +1234,7 @@ def test_add_item_on_malformed_inventory_is_refused_cleanly(qtbot, store, settin
     dialogs = Dialogs(monkeypatch, "warning")
     w.storage.add_button.click()
     assert not w.storage.spot_fits(w.storage.spot_at(0, 11))  # every cell shows red
-    w.storage.grid.cellClicked.emit(0, 11)
+    w.storage.grid.clicked.emit(0, 11)
     w.storage.first_free_button.click()
     assert len(dialogs.calls) == 2 and dialogs.calls[0][1] == "Cannot add item"
     assert "cannot be read" in dialogs.texts()

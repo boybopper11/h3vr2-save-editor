@@ -38,8 +38,8 @@ The pre-edit backup has 11 files and the edited one has 12, because the game cre
 Slot 2 had no `VendOS.json.gz` at the start, so the unlock test could not run at first. To find
 out how the file comes into being, a chip (`Module_CHIP`, 3×2) carrying the G17 design was
 placed in storage with a one-off test script that bypassed the editor's add limits (backup
-`2026-11-24_154236`). This is not an editor feature: the shipped app still refuses to add chips
-(`ADDABLE_KINDS` stays `{"capsule"}`).
+`2026-11-24_154236`). This was not an editor feature at the time. Since 0.2.0 the editor adds any storable item, marking
+non-capsules experimental.
 
 The owner uploaded the chip at the VendO terminal. The game consumed the chip and created
 `VendOS.json.gz` with `UploadedItems` = [G17Gen3]. This confirms the research (the upload writes
@@ -109,8 +109,10 @@ creates it), so the Scans tab was not tested.
 ## Not tested in-game
 
 - Adding storage items of any kind other than capsules. Only a Health Capsule was added with the
-  editor, so `ADDABLE_KINDS` stays `{"capsule"}`. The chip above went in through a test script,
-  not the editor.
+  editor and checked in-game. Since 0.2.0 any storable item can be added, marked experimental in
+  the app; they go in with no extra parts. The chip above went in through a test script.
+- Moving stored items (0.2.0). Only rectMin and position change, position by 0.1 per cell; not
+  yet checked in-game, and it relies on the grid orientation below.
 - Which way up the Storage grid is. The editor draws rectMin row 0 at the bottom, because the
   game's cell centre puts y = 0 below the page centre (research.md, Step 3). Nobody has compared
   a page side by side with the game yet, so it could be mirrored (up/down or left/right). Where

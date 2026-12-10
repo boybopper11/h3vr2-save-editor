@@ -6,22 +6,25 @@ rectSize, position, rotation}; the stored objects are contents.Objects[]. Contai
 items in their Components: grid storages as State.items (wrappers with their own rect, relative to
 that container's grid) and pockets as State.contents (a bare CompoundObjectState, no rect).
 
-Adding is limited to ADDABLE_KINDS until an in-game test confirms the game accepts other kinds.
+Any storable item with a footprint may be added (as the Venture edition allows), except the paid
+preorder gloves. Only capsules are confirmed to load in the game; other kinds go in with no extra
+parts (a gun has no magazine, a bag is empty), so experimental() marks them and the UI warns.
+Top-level items can be moved to another free spot on their page (move_item); nothing is removed.
 """
 from __future__ import annotations
 
 import random
 from dataclasses import dataclass, field
 
-from ..catalog import Catalog, CatalogItem
+from ..catalog import EXCLUDED_ITEMS, Catalog, CatalogItem
 from .profile import Profile
 
 NAME = "Inventory"
 CELL = 0.1  # metres per grid cell on the player inventory pages (research.md, Step 3)
 IDENTITY = [0.0, 0.0, 0.0, 1.0]
 
-# Item kinds that may be added; widened only after an in-game test (Task 10).
-ADDABLE_KINDS: set[str] = {"capsule"}
+# Item kinds confirmed to load in the game when added (others are experimental).
+CONFIRMED_KINDS: frozenset[str] = frozenset({"capsule"})
 
 
 class NoRoomError(Exception):
@@ -42,6 +45,7 @@ class InvEntry:
     rect_size: tuple[int, int]
     children: list[InvEntry] = field(default_factory=list)
     placed: bool = True  # False when the saved rect cannot be read (rects are then (0, 0))
+    index: int = -1  # place in its page's items list (top-level entries only; -1 for children)
 
 
 def _pair(v) -> tuple[int, int] | None:
@@ -131,14 +135,64 @@ def list_inventory(p: Profile, cat: Catalog) -> list[InvEntry]:
     placed=False."""
     entries: list[InvEntry] = []
     for page, pg in enumerate(inventory_pages(p)):
-        for wrapper in page_items(pg):
+        for n, wrapper in enumerate(page_items(pg)):
             if isinstance(wrapper, dict) and (e := _from_wrapper(cat, wrapper, page)):
+                e.index = n
                 entries.append(e)
     return entries
 
 
 def can_add(item: CatalogItem) -> bool:
-    return item.storable and item.footprint is not None and item.kind in ADDABLE_KINDS
+    return (item.storable and item.footprint is not None and item.id not in EXCLUDED_ITEMS
+            and all(int(v) > 0 for v in item.footprint))
+
+
+def experimental(item: CatalogItem) -> bool:
+    """True for kinds not yet confirmed to load in the game when added."""
+    return item.kind not in CONFIRMED_KINDS
+
+
+class CannotMoveError(ValueError):
+    """The item cannot be moved there (or at all); nothing was changed."""
+
+
+def move_item(p: Profile, page: int, index: int, to: tuple[int, int]) -> None:
+    """Move the top-level item at pages[page].items[index] so its rectMin is `to`. Only rectMin
+    and position change; position is shifted by the same number of cells, so the item's
+    rotation and any offset it had are kept, and whatever is inside it moves with it. Raises
+    CannotMoveError (nothing changed) when the page or the item's place cannot be read, the item
+    is in a pocket (no grid place), or the spot is off the page or overlaps another item."""
+    data = p.data(NAME)
+    pages = data.get("InventoryPages") if isinstance(data, dict) else None
+    if not isinstance(pages, list) or not 0 <= page < len(pages):
+        raise CannotMoveError("That storage page cannot be read.")
+    pg = pages[page]
+    items = pg.get("items") if isinstance(pg, dict) else None
+    if not isinstance(items, list) or not 0 <= index < len(items) or not isinstance(items[index], dict):
+        raise CannotMoveError("That item is no longer there.")
+    w = items[index]
+    rect_min, rect_size = _pair(w.get("rectMin")), _pair(w.get("rectSize"))
+    pos = w.get("position")
+    if (rect_min is None or rect_size is None or not isinstance(pos, list) or len(pos) != 3
+            or not all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in pos)):
+        raise CannotMoveError("This item's place in storage cannot be read, so it is not moved.")
+    if rect_size == (0, 0):
+        raise CannotMoveError("This item has no place on the grid, so it cannot be moved.")
+    if (to[0], to[1]) == rect_min:
+        return
+    sw, sh = max(rect_size[0], 1), max(rect_size[1], 1)
+    try:
+        grid = _readable_grid(pg)
+        others = occupied_cells({"items": [x for i, x in enumerate(items) if i != index]})
+    except UnreadableInventoryError as e:
+        raise CannotMoveError("Another item on this page cannot be read, so nothing is moved: "
+                              "it could end up on top of it.") from e
+    if not fits(grid, others, to[0], to[1], sw, sh):
+        raise CannotMoveError("It doesn't fit there: the spot is taken or runs off the page.")
+    dx, dy = to[0] - rect_min[0], to[1] - rect_min[1]
+    w["rectMin"] = [to[0], to[1]]
+    w["position"] = [float(pos[0] + CELL * dx), float(pos[1] + CELL * dy), float(pos[2])]
+    p.set_data(NAME, data)
 
 
 def occupied_cells(pg) -> set[tuple[int, int]]:

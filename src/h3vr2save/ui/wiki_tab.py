@@ -67,6 +67,7 @@ def category_path(cat: Catalog, folder: str) -> str:
 
 class WikiTab(QWidget):
     add_to_storage = Signal(str)  # item id
+    wiki_turned_on = Signal()  # the consent button was clicked
 
     def __init__(self, settings: AppSettings):
         super().__init__()
@@ -370,6 +371,7 @@ class WikiTab(QWidget):
 
     def turn_pictures_on(self) -> None:
         self.settings.wiki_pictures = True
+        self.wiki_turned_on.emit()
         self.pictures_changed()
 
     def pictures_changed(self) -> None:
