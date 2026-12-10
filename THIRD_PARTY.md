@@ -41,10 +41,19 @@ Their license texts are `LICENSES/OFL-1.1-ChakraPetch.txt`, `LICENSES/OFL-1.1-Ba
 
 ## Venture edition (MIT)
 
-The Facility look, its hot-dog and gun drawings, the interface sounds, the menu music, paying
-for storage items with wiki prices and the All files tab are ported from the Venture edition by buizness
-([h3vr2-save-editor-pcvr-only-venture](https://github.com/buizness/h3vr2-save-editor-pcvr-only-venture)),
-which is MIT licensed. Its license is `LICENSES/MIT-Venture-edition.txt`. There are no audio
+These are ported from the Venture edition by [buizness](https://github.com/buizness)
+([h3vr2-save-editor-pcvr-only-venture](https://github.com/buizness/h3vr2-save-editor-pcvr-only-venture),
+a separate project, not a GitHub fork of this one), which is MIT licensed:
+
+- Venture support: where Venture keeps H3VR2 saves and how they are laid out.
+- The Facility look, its hot-dog and gun drawings, and its animations.
+- The Wiki tab idea, the picture lookup (by game id, then by the item's wiki page) and wiki prices.
+- The interface sounds and the menu music.
+- Paying for storage items; the Storage grid as tiles with pictures; adding any storable item,
+  with the experimental warning.
+- Drag and drop of save folders, and the All files tab.
+
+Its license is `LICENSES/MIT-Venture-edition.txt`. There are no audio
 recordings: like Venture, the editor builds every sound and the music loop from code
 (`src/h3vr2save/ui/sound.py`) and keeps the results as WAV files in its cache folder.
 

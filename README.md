@@ -96,11 +96,7 @@ Steam Frame support was contributed by [ahward21](https://github.com/ahward21) (
 [h3vr2-save-editor-Frame](https://github.com/ahward21/h3vr2-save-editor-Frame)). It is
 community-tested: the maintainers do not have a Steam Frame to test it on.
 
-The Facility look (the default theme) is ported from the Venture edition by
-[buizness](https://github.com/buizness)
-([h3vr2-save-editor-pcvr-only-venture](https://github.com/buizness/h3vr2-save-editor-pcvr-only-venture),
-MIT). Its fonts are Chakra Petch, Barlow and JetBrains Mono (SIL Open Font License); see
-`THIRD_PARTY.md`.
+See [Credits](#credits) for everyone whose work is in this editor.
 
 ## Using it
 
@@ -205,6 +201,32 @@ dist/H3VR2SaveEditor/H3VR2SaveEditor --smoke-test    # prints "ok" (or --smoke-t
 ```
 
 Pushing a tag like `v0.1.0` builds and attaches the three packages to a GitHub Release.
+
+## Credits
+
+**[buizness](https://github.com/buizness)**, for the Venture edition:
+**[h3vr2-save-editor-pcvr-only-venture](https://github.com/buizness/h3vr2-save-editor-pcvr-only-venture)**
+(MIT). It is a separate project, not a GitHub fork of this one, so it does not show up in this
+repository's forks; it is a single-file editor for H3VR2 saves in Venture on PC. From it:
+
+- **Venture support**: how H3VR2 saves are laid out in Venture, used to find them on this PC.
+- **The facelift**: the Facility look (the default theme), its hot-dog and gun drawings, and the
+  animations (wobbling logo, toolbar gun, start-screen gun scene, hot-dog burst).
+- **The wiki feature**: item pictures from the H3VR2 Wiki, the way they are looked up (by game
+  id, then by the item's wiki page) and wiki prices for paying for storage items.
+- **Interface sounds and the menu music loop**, made in code with no recordings.
+- **Storage**: the grid drawn as tiles with item pictures, adding any storable item (marked
+  experimental), and paying for items.
+- **Drag and drop** of save folders onto the window, and the **All files** tab.
+
+Most of these were rewritten for this editor rather than copied; the license is in
+`LICENSES/MIT-Venture-edition.txt` and the details are in `THIRD_PARTY.md`.
+
+**[ahward21](https://github.com/ahward21)**, for Steam Frame (FramePort) support:
+[h3vr2-save-editor-Frame](https://github.com/ahward21/h3vr2-save-editor-Frame).
+
+Item pictures and prices come from the community-run [H3VR2 Wiki](https://wiki.h3vr2.com) when
+you turn it on. Fonts: Chakra Petch, Barlow and JetBrains Mono (SIL Open Font License).
 
 ## License
 
