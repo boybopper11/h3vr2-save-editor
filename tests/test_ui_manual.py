@@ -41,7 +41,8 @@ def test_offer_when_game_not_installed(qtbot, store, settings, tmp_path):
 
 def test_offer_when_adb_missing(qtbot, store, settings, tmp_path, monkeypatch):
     w = make_window(qtbot, store, settings, tmp_path)
-    monkeypatch.setattr(w, "_runner", lambda: None)
+    # no adb, no Steam Frame: (adb runner, frame runner, targets, explicit, ssh missing)
+    monkeypatch.setattr(w, "_discover_transports", lambda: (None, None, [], False, False))
     monkeypatch.setattr(mw, "offer_adb_download", lambda *a, **k: None)
     w.refresh()
     assert not w.manual_box.isHidden()

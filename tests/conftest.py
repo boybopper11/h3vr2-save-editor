@@ -10,6 +10,13 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 FIXTURES = Path(__file__).parent / "fixtures"
 
 
+@pytest.fixture(autouse=True)
+def isolate_frameport(tmp_path, monkeypatch):
+    """Tests never read the developer's real FramePort folder or probe USB/hotspot interfaces."""
+    monkeypatch.setenv("FRAMEPORT_HOME", str(tmp_path / "no-frameport"))
+    monkeypatch.setattr("h3vr2save.devices.frame.local_ipv4s", lambda: set())
+
+
 @pytest.fixture
 def fixture_profile() -> Path:
     return FIXTURES / "Profile0"
@@ -43,3 +50,11 @@ def profile_unopened_page(tmp_path) -> Path:
     p.set_data("Inventory", d)
     p.write(dst)
     return dst
+
+
+@pytest.fixture(autouse=True)
+def no_real_venture(tmp_path_factory, monkeypatch):
+    """Tests never look in this computer's real Venture folder: its data root is an empty temp
+    folder unless a test points VENTURE_DATA_DIR elsewhere."""
+    monkeypatch.setenv("VENTURE_DATA_DIR", str(tmp_path_factory.mktemp("no-venture")))
+    monkeypatch.delenv("QUESTPORT_DATA_DIR", raising=False)

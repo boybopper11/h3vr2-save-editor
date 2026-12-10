@@ -6,7 +6,9 @@ Nothing is written to a headset or folder before its backup (copy plus manifest)
 Headset writes are refused while the game is running, and while the profile has a run in
 progress; the run check is always made on a fresh pull taken just before the write, never on
 an earlier load. Folders on disk are staging and backup copies, not live saves, so folder
-targets skip both checks.
+targets skip both checks, except folders inside Venture's data (the Quest emulator for PC):
+those are live saves, so writes there are refused while any Venture game is running, and a
+restore there checks the slot's run state as a headset restore does.
 
 Edits are only applied onto the exact file contents they were made on (or onto the edited
 result itself, so a partial save can be retried and a save repeated): if a file the edit
@@ -29,7 +31,8 @@ from pathlib import Path
 
 from .backups import copier
 from .backups.store import Backup, BackupStore
-from .devices.headset import Headset
+from .devices import venture
+from .devices.headset import Headset, RemoteHeadset
 from .model.errors import ProfileNotFoundError
 from .model.guards import run_state
 from .model.profile import SUBDIR, SUFFIX, Profile
@@ -53,9 +56,24 @@ class PushResult:
     mismatched: list[str]  # files (relative paths) whose md5 after the write is not what was sent
 
 
-def _refuse_if_running(h: Headset) -> None:
+def _refuse_if_running(h: RemoteHeadset) -> None:
     if h.is_game_running():
         raise GuardError("H3VR2 is running on the headset. Quit the game completely, then try again.")
+
+
+def _refuse_if_venture_running(folder: Path) -> bool:
+    """For a folder inside Venture's data: refuse while any Venture game is running, or when
+    that cannot be told. Returns whether the folder is a live Venture save."""
+    if venture.venture_root_of(folder) is None:
+        return False
+    try:
+        running = venture.is_venture_running()
+    except venture.VentureError as e:
+        raise GuardError(f"Cannot tell whether a game is running in Venture ({e}), so nothing "
+                         f"was written to its saves.") from None
+    if running:
+        raise GuardError("A game is running in Venture. Quit it completely, then try again.")
+    return True
 
 
 def _refuse_if_run_in_progress(folder: Path, n: int) -> None:
@@ -75,7 +93,7 @@ def _refuse_if_run_in_progress(folder: Path, n: int) -> None:
                          f"Finish or abandon the run in the game, quit, then try again.")
 
 
-def _refuse_if_pull_incomplete(h: Headset, n: int, pulled: Path) -> None:
+def _refuse_if_pull_incomplete(h: RemoteHeadset, n: int, pulled: Path) -> None:
     """The run rules read the pulled copy, so a pull that silently dropped a file (say the
     run-state file) must not be trusted: its file list must match the headset's."""
     got, there = set(copier.md5s(pulled)), set(h.remote_md5s(n))
@@ -181,7 +199,7 @@ def _verify(backup: Backup | None, expected: dict[str, str], actual: dict[str, s
     return PushResult(ok=not mismatched, backup=backup, mismatched=mismatched)
 
 
-def save_to_headset(h: Headset, n: int, edited: Profile, store: BackupStore, workdir: Path) -> PushResult:
+def save_to_headset(h: RemoteHeadset, n: int, edited: Profile, store: BackupStore, workdir: Path) -> PushResult:
     """Apply the edits in `edited` to a fresh pull of Profile<n> and push it back.
 
     Refuses (GuardError) if the game is running, the fresh pull is incomplete, never did a run
@@ -229,6 +247,7 @@ def save_to_folder(folder: Path, edited: Profile, store: BackupStore) -> PushRes
     _refuse_if_in_store(folder, store)
     if not edited.dirty():
         return PushResult(ok=True, backup=None, mismatched=[])
+    live = _refuse_if_venture_running(folder)
     try:
         Profile.load(folder)
     except ProfileNotFoundError:
@@ -243,6 +262,8 @@ def save_to_folder(folder: Path, edited: Profile, store: BackupStore) -> PushRes
             copier.copy_tree(folder, stage)
             copy.deepcopy(edited).write(stage)
             expected = copier.md5s(stage)
+        if live:
+            _refuse_if_venture_running(folder)  # again, just before writing
         copy.deepcopy(edited).write(folder)
         return _verify(backup, expected, copier.md5s(folder))
     except BaseException as e:
@@ -250,7 +271,7 @@ def save_to_folder(folder: Path, edited: Profile, store: BackupStore) -> PushRes
         raise
 
 
-def restore(backup: Backup, target: Headset | Path, n: int, store: BackupStore, *,
+def restore(backup: Backup, target: RemoteHeadset | Path, n: int, store: BackupStore, *,
             replace_unreadable_run_state: bool = False) -> PushResult:
     """Put the backup's files in place as Profile<n> on a headset, or as <target>/Profile<n>
     when target is a folder (the folder that holds the Profile<N> folders).
@@ -270,7 +291,9 @@ def restore(backup: Backup, target: Headset | Path, n: int, store: BackupStore, 
       this version does not recognise: refused with RunStateUnreadableError, unless the
       keyword-only replace_unreadable_run_state is True. Only set it after the user has been
       told the run state could not be read and has chosen to replace the slot anyway.
-    Folder targets are not live saves; they skip the run check and ignore the flag.
+    Folder targets are not live saves; they skip the run check and ignore the flag. Folders
+    inside Venture's data are live saves: refused while a Venture game is running, and checked
+    for a run like a headset slot (the flag applies).
 
     PushResult.backup is None when the slot did not exist or held no files (an empty backup
     could not be restored anyway). A folder target inside the backup store is refused:
@@ -286,7 +309,7 @@ def restore(backup: Backup, target: Headset | Path, n: int, store: BackupStore, 
     if not sums:
         raise GuardError(f"The backup in {backup.path} holds no files. Not restoring it.")
 
-    if isinstance(target, Headset):
+    if isinstance(target, RemoteHeadset):
         h = target
         _refuse_if_running(h)
         prior = None
@@ -322,10 +345,15 @@ def restore(backup: Backup, target: Headset | Path, n: int, store: BackupStore, 
     if dst.exists() and not dst.is_dir():
         raise GuardError(f"{dst} is a file, not a profile folder. Move or rename it, then try "
                          f"again; restore only replaces Profile<N> folders.")
+    live = _refuse_if_venture_running(Path(target))
+    if live and dst.is_dir():
+        _refuse_if_run_not_known_clear(dst, n, replace_unreadable_run_state)
     prior = None
     if dst.exists() and _has_files(dst):
         prior = store.create(dst, source="folder", serial=None, game_version=None, profile=n)
     try:
+        if live:
+            _refuse_if_venture_running(Path(target))  # again, just before writing
         copier.replace_tree(src, dst)
         return _verify(prior, sums, copier.md5s(dst))
     except BaseException as e:

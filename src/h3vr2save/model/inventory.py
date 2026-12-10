@@ -141,14 +141,12 @@ def can_add(item: CatalogItem) -> bool:
     return item.storable and item.footprint is not None and item.kind in ADDABLE_KINDS
 
 
-def _first_fit(pg, w: int, h: int) -> tuple[int, int] | None:
-    """Top-left first free spot, or None. Raises UnreadableInventoryError when the page's grid
-    or any item's place on it cannot be read (its cells would be unknown)."""
-    grid = _pair(pg.get("gridSize")) if isinstance(pg, dict) else None
+def occupied_cells(pg) -> set[tuple[int, int]]:
+    """Every (x, y) cell an item on the page covers. Raises UnreadableInventoryError when the
+    page's items or any item's place cannot be read (its cells would be unknown)."""
     items = pg.get("items") if isinstance(pg, dict) else None
-    if grid is None or not isinstance(items, list):
+    if not isinstance(items, list):
         raise UnreadableInventoryError("the page cannot be read")
-    gw, gh = grid
     taken: set[tuple[int, int]] = set()
     for it in items:
         rect_min = _pair(it.get("rectMin")) if isinstance(it, dict) else None
@@ -156,10 +154,36 @@ def _first_fit(pg, w: int, h: int) -> tuple[int, int] | None:
         if rect_min is None or rect_size is None:
             raise UnreadableInventoryError("an item's place cannot be read")
         (x0, y0), (rw, rh) = rect_min, rect_size
+        # the game clamps a saved size up to at least 1 (research.md, RestoreState)
         taken.update((x, y) for x in range(x0, x0 + max(rw, 1)) for y in range(y0, y0 + max(rh, 1)))
-    for y in range(gh - h + 1):  # top-left first: rows outer, columns inner
-        for x in range(gw - w + 1):
-            if all((x + i, y + j) not in taken for i in range(w) for j in range(h)):
+    return taken
+
+
+def fits(grid: tuple[int, int], taken: set[tuple[int, int]], x: int, y: int, w: int, h: int) -> bool:
+    """True when a w x h item at rectMin (x, y) passes the game's own load checks: no negative
+    rectMin, inside the grid, and no overlap with taken cells. The game silently drops an item
+    that fails them (research.md, RestoreState)."""
+    gw, gh = grid
+    if x < 0 or y < 0 or x + w > gw or y + h > gh:
+        return False
+    return all((x + i, y + j) not in taken for i in range(w) for j in range(h))
+
+
+def _readable_grid(pg) -> tuple[int, int]:
+    grid = _pair(pg.get("gridSize")) if isinstance(pg, dict) else None
+    if grid is None:
+        raise UnreadableInventoryError("the page cannot be read")
+    return grid
+
+
+def _first_fit(pg, w: int, h: int) -> tuple[int, int] | None:
+    """Lowest-row, leftmost free spot (row 0 is the bottom of the page in the game), or None.
+    Raises UnreadableInventoryError when the page's grid or any item's place cannot be read."""
+    grid = _readable_grid(pg)
+    taken = occupied_cells(pg)
+    for y in range(grid[1] - h + 1):  # rows outer, columns inner
+        for x in range(grid[0] - w + 1):
+            if fits(grid, taken, x, y, w, h):
                 return x, y
     return None
 
@@ -174,10 +198,13 @@ def _position(grid: list, rect_min: tuple[int, int], size: tuple[int, int],
 
 
 def add_item(p: Profile, item: CatalogItem, page: int | None = None, *,
+             spot: tuple[int, int] | None = None,
              rng: random.Random | None = None) -> tuple[int, tuple[int, int]]:
-    """Store one new item at the first free spot (top-left first; page 0, then 1, ... unless a
-    page is given). Returns (page, rectMin). Raises ValueError if can_add(item) is False,
-    IndexError for a page that does not exist, NoRoomError when nothing fits, and
+    """Store one new item. With spot (rectMin x, y; needs page) it goes exactly there or not at
+    all; otherwise at the first free spot (lowest row first, then leftmost; page 0, then 1, ...
+    unless a page is given). Returns (page, rectMin). Raises ValueError if can_add(item) is False
+    or spot is given without page, IndexError for a page that does not exist, NoRoomError when
+    nothing fits (or the item does not fit at spot), and
     UnreadableInventoryError (a ValueError) when the storage data cannot be read or nothing fits
     on the pages that can; the profile is then unchanged. A page holding an item whose place
     cannot be read is never added to. The item is placed unrotated: rectSize = footprint,
@@ -191,16 +218,24 @@ def add_item(p: Profile, item: CatalogItem, page: int | None = None, *,
                                        "nothing can be added to it.")
     if page is not None and not 0 <= page < len(pages):
         raise IndexError(f"no inventory page {page}")
+    if spot is not None and page is None:
+        raise ValueError("a spot needs a page")
     w, h = (int(v) for v in item.footprint)
     unreadable: list[int] = []
     for n in ([page] if page is not None else range(len(pages))):
         pg = pages[n]
         try:
-            spot = _first_fit(pg, w, h)
+            if spot is None:
+                at = _first_fit(pg, w, h)
+            else:
+                at = spot if fits(_readable_grid(pg), occupied_cells(pg), *spot, w, h) else None
         except UnreadableInventoryError:
             unreadable.append(n)
             continue
-        if spot is None:
+        if at is None:
+            if spot is not None:
+                raise NoRoomError(f"{item.name} ({w}x{h}) does not fit there: the spot is taken "
+                                  "or runs off the page.")
             continue
         rng = rng or random.Random()
         pg["items"].append({
@@ -215,13 +250,13 @@ def add_item(p: Profile, item: CatalogItem, page: int | None = None, *,
                 "GridSize": [w, h],
                 "Version": 0,
             },
-            "rectMin": [spot[0], spot[1]],
+            "rectMin": [at[0], at[1]],
             "rectSize": [w, h],
-            "position": _position(pg["gridSize"], spot, (w, h), item.bounds_center),
+            "position": _position(pg["gridSize"], at, (w, h), item.bounds_center),
             "rotation": list(IDENTITY),
         })
         p.set_data(NAME, data)
-        return n, spot
+        return n, at
     if unreadable:
         raise UnreadableInventoryError(
             f"No room for {item.name} ({w}x{h}) on the pages that can be read. Page "

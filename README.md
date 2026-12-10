@@ -1,7 +1,7 @@
 # H3VR2 Save Editor
 
 A desktop tool for backing up, inspecting and editing H3VR2 single-player save data, on the
-headset or on your PC.
+headset, in Venture on your PC, or in a folder on your PC.
 
 Single-player save tool. It never reads, changes or creates run, score or stats data. Restoring copies your own backup back unchanged.
 
@@ -19,14 +19,29 @@ that cannot be read also refuses). Saving edits also needs a save that has done 
 facility run; one that never did can be viewed but not saved. Saving edits to a folder on disk
 skips only the game-running check: it still refuses a save with a run in progress or one that
 never did a run.
-Restoring to a folder skips the game and run checks.
+Restoring to a folder skips the game and run checks. Venture saves on this PC are the exception:
+there, saving and restoring are refused while a Venture game is running, and restoring also checks
+for a run in progress.
 
 ## Supported platforms
 
 - Windows 10/11 (x64), macOS (universal2: Intel and Apple silicon), Linux (x64).
-- Headsets: Quest 2, Quest 3, Quest 3S and Quest Pro, connected over USB with developer mode on.
+- Headsets:
+  - **Meta Quest:** Quest 2, Quest 3, Quest 3S and Quest Pro, connected over USB with developer mode on (`adb`).
+  - **Steam Frame:** H3VR2 ported via FramePort (Lepton), connected over USB or Wi-Fi (`ssh`).
+- Venture (the Quest emulator for PC) on Windows and Linux: its saves are listed on their own.
 
 You can also open a `Profile<N>` folder from disk (for example a copy you made earlier).
+
+### Venture (PC)
+
+If you play H3VR2 in [Venture](https://github.com/Villagers654/Venture), the editor finds its saves
+on this computer and lists them under **Venture (this PC)**, one entry per Venture account (and per
+pinned game version). They open and save like a folder, with a backup first. Close the game in
+Venture before saving: the editor refuses to write while any Venture game is running, because it
+cannot tell which game is open. It looks in Venture's data folder: `%LOCALAPPDATA%/Venture` on
+Windows, `~/.local/share/venture` on Linux, or `VENTURE_DATA_DIR` if you set it. Venture support
+has only been tested against a copy of its folder layout, not a real Venture install yet.
 
 ### Manual mode (no headset)
 
@@ -47,6 +62,10 @@ game (such as a save backup/restore mod), and edited here in manual mode.
 
 Downloads are on the Releases page: `H3VR2SaveEditor-<version>-windows-x64.zip`,
 `-macos-universal2.zip` and `-linux-x64.tar.gz`. Unpack the whole folder and keep its files together.
+On Debian, Ubuntu (22.04 or newer) and Mint you can instead install
+`H3VR2SaveEditor-<version>-linux-amd64.deb` with `sudo apt install ./H3VR2SaveEditor-<version>-linux-amd64.deb`:
+it goes to `/opt/h3vr2-save-editor`, adds **H3VR2 Save Editor** to the app menu and the
+`h3vr2-save-editor` command, and pulls in the libraries it needs.
 
 The builds are **not code-signed**, so your system warns you the first time:
 
@@ -55,12 +74,19 @@ The builds are **not code-signed**, so your system warns you the first time:
   quarantine flag in Terminal: `xattr -dr com.apple.quarantine H3VR2SaveEditor.app`
 - **Linux:** run `./H3VR2SaveEditor/H3VR2SaveEditor` (`chmod +x` it if needed).
 
-## adb
+## adb and Steam Frame SSH
 
-The app talks to the headset through `adb`, which is never bundled. It looks for the path set in
+For **Quest** headsets, the app talks to the headset through `adb`, which is never bundled. It looks for the path set in
 Settings, then `adb` on your PATH, then the usual install places (such as an Android SDK).
-If it cannot find one it asks before downloading Google's platform-tools; nothing is downloaded
+If it cannot find one (and no Steam Frame is connected) it asks before downloading Google's platform-tools; nothing is downloaded
 unless you click Yes. You can instead pick an existing adb in Settings.
+
+For **Steam Frame** headsets with H3VR2 installed through FramePort, the app uses your system's built-in OpenSSH (`ssh`) and automatically picks up the Steam Frame address and SSH pairing keys saved by FramePort (as well as direct USB `10.86.200.233` or Frame hotspot `10.35.78.1` links). You can also enter a Steam Frame address (`[user@]host[:port]`) or SSH private key manually in **Settings**.
+The first connection to a Steam Frame records its host key, and later connections must match it.
+
+Steam Frame support was contributed by [ahward21](https://github.com/ahward21) (from
+[h3vr2-save-editor-Frame](https://github.com/ahward21/h3vr2-save-editor-Frame)). It is
+community-tested: the maintainers do not have a Steam Frame to test it on.
 
 ## Using it
 
@@ -75,6 +101,10 @@ progress. A save that has never done a run can be opened and looked at, but not 
 run in the game, quit, then try again.
 
 Items you add to storage start with capsules only until the full item data has been verified.
+To add one, open the **Storage** tab, click **Add item…**, pick the item, then click a free cell
+on the page: green means it fits, red means it doesn't. **Put at first free spot** places it for
+you, **Keep placing** adds several in a row, and Esc stops. The grid shows row 0 at the bottom,
+the way the game's save data counts rows.
 
 ## What it edits
 

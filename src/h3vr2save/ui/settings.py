@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QFileDialog, QFormLayo
 
 from ..backups.store import default_root
 from ..devices.adb import adb_setting_ok, download_platform_tools
+from ..devices.frame import frame_address_setting_ok, frame_key_setting_error
 from . import workers
 
 
@@ -45,8 +46,32 @@ class AppSettings:
     def backup_root(self, value: str) -> None:
         self._set("backup_root", value)
 
+    @property
+    def frame_address(self) -> str:
+        """Optional Steam Frame SSH address(es) ([user@]host[:port]), or "" for auto-discovery."""
+        return self._get("frame_address")
+
+    @frame_address.setter
+    def frame_address(self, value: str) -> None:
+        self._set("frame_address", value)
+
+    @property
+    def frame_key_path(self) -> str:
+        """Optional SSH private key path for Steam Frame, or "" for auto-discovery."""
+        return self._get("frame_key_path")
+
+    @frame_key_path.setter
+    def frame_key_path(self, value: str) -> None:
+        self._set("frame_key_path", value)
+
     def effective_backup_root(self) -> Path:
         return Path(self.backup_root) if self.backup_root else default_root()
+
+
+def ssh_known_hosts() -> Path:
+    """Where Steam Frame SSH host keys are pinned for this app."""
+    base = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppLocalDataLocation)
+    return Path(base or Path.home() / ".h3vr2save") / "ssh" / "known_hosts"
 
 
 def adb_download_dir() -> Path:
@@ -115,7 +140,21 @@ class SettingsDialog(QDialog):
         row.addWidget(self.adb)
         row.addWidget(browse_adb)
         row.addWidget(download)
-        form.addRow("adb:", row)
+        form.addRow("adb (Quest):", row)
+
+        self.frame_address = QLineEdit(settings.frame_address)
+        self.frame_address.setPlaceholderText(
+            "Found automatically from FramePort or USB (or user@host[:port])")
+        form.addRow("Steam Frame:", self.frame_address)
+
+        self.frame_key = QLineEdit(settings.frame_key_path)
+        self.frame_key.setPlaceholderText("Found automatically (FramePort, ~/.ssh, SSH agent)")
+        browse_key = QPushButton("Browse…")
+        browse_key.clicked.connect(self._browse_frame_key)
+        row_key = QHBoxLayout()
+        row_key.addWidget(self.frame_key)
+        row_key.addWidget(browse_key)
+        form.addRow("Steam Frame SSH key:", row_key)
 
         self.backups = QLineEdit(settings.backup_root)
         self.backups.setPlaceholderText(str(default_root()))
@@ -139,6 +178,11 @@ class SettingsDialog(QDialog):
         if path:
             self.adb.setText(path)
 
+    def _browse_frame_key(self) -> None:
+        path, _ = QFileDialog.getOpenFileName(self, "Choose SSH private key", self.frame_key.text())
+        if path:
+            self.frame_key.setText(path)
+
     def _browse_backups(self) -> None:
         path = QFileDialog.getExistingDirectory(self, "Choose backup folder", self.backups.text())
         if path:
@@ -153,6 +197,21 @@ class SettingsDialog(QDialog):
         if adb and not adb_setting_ok(adb):
             QMessageBox.warning(self, "adb not found", f"There is no adb at:\n{adb}")
             return
+        frame_addr = self.frame_address.text().strip()
+        if frame_addr and not frame_address_setting_ok(frame_addr):
+            QMessageBox.warning(
+                self, "Invalid Steam Frame address",
+                f"Cannot parse Steam Frame address:\n{frame_addr}\n\n"
+                f"Use host, user@host, or user@host:port (for example 192.168.1.42 or "
+                f"steamos@10.86.200.233).")
+            return
+        frame_key = self.frame_key.text().strip()
+        key_err = frame_key_setting_error(frame_key)
+        if key_err:
+            QMessageBox.warning(self, "SSH key not usable", key_err)
+            return
         self._settings.adb_path = adb
+        self._settings.frame_address = frame_addr
+        self._settings.frame_key_path = frame_key
         self._settings.backup_root = self.backups.text().strip()
         self.accept()

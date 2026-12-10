@@ -319,3 +319,75 @@ def test_add_skips_unopened_page_to_the_next(profile_unopened_page, cat):
     assert (page, spot) == (UNOPENED_PAGE + 1, (0, 0))
     assert p.data("Inventory")["InventoryPages"][UNOPENED_PAGE] == {"gridSize": [0, 0], "items": [],
                                                                    "Version": d["InventoryPages"][0].get("Version", 0)}
+
+
+# --- placing at a chosen spot (click-to-place in the Storage tab) ---------------------------
+
+def test_add_at_chosen_spot(fixture_profile, cat):
+    p = Profile.load(fixture_profile)
+    capsule = copy.copy(cat.by_id(CAPSULE))
+    capsule.bounds_center = None
+    taken = _occupied(p.data("Inventory")["InventoryPages"][1])
+    spot = next((x, y) for y in range(7, -1, -1) for x in range(11, -1, -1) if (x, y) not in taken)
+    assert add_item(p, capsule, page=1, spot=spot) == (1, spot)
+    new = p.data("Inventory")["InventoryPages"][1]["items"][-1]
+    assert new["rectMin"] == list(spot) and new["rectSize"] == [1, 1]
+    assert new["position"] == pytest.approx([0.1 * (spot[0] + 0.5 - 6), 0.1 * (spot[1] + 0.5 - 4), 0.0])
+
+
+@pytest.mark.parametrize("spot", [(-1, 0), (0, -1), (12, 0), (0, 8), (11, 8)])
+def test_add_at_spot_off_the_page_is_refused(fixture_profile, cat, spot):
+    p = Profile.load(fixture_profile)
+    before = p.data("Inventory")
+    with pytest.raises(NoRoomError, match="does not fit there"):
+        add_item(p, cat.by_id(CAPSULE), page=1, spot=spot)
+    assert p.data("Inventory") == before and p.dirty() == set()
+
+
+def test_add_at_taken_spot_is_refused(fixture_profile, cat):
+    p = Profile.load(fixture_profile)
+    before = p.data("Inventory")
+    first = before["InventoryPages"][0]["items"][0]
+    with pytest.raises(NoRoomError, match="does not fit there"):
+        add_item(p, cat.by_id(CAPSULE), page=0, spot=tuple(first["rectMin"]))
+    assert p.data("Inventory") == before
+
+
+def test_add_at_spot_needs_page(fixture_profile, cat):
+    p = Profile.load(fixture_profile)
+    with pytest.raises(ValueError, match="needs a page"):
+        add_item(p, cat.by_id(CAPSULE), spot=(0, 0))
+
+
+def test_add_at_spot_on_unreadable_page_is_refused(fixture_profile, cat):
+    from h3vr2save.model.inventory import UnreadableInventoryError
+    p = _with_pages(fixture_profile, lambda d: d["InventoryPages"][1]["items"].append({"rectMin": None}))
+    before = p.data("Inventory")
+    with pytest.raises(UnreadableInventoryError):
+        add_item(p, cat.by_id(CAPSULE), page=1, spot=(11, 7))
+    assert p.data("Inventory") == before
+
+
+def test_add_at_spot_on_unopened_page_is_refused(profile_unopened_page, cat):
+    from conftest import UNOPENED_PAGE
+    p = Profile.load(profile_unopened_page)
+    before = p.data("Inventory")
+    with pytest.raises(NoRoomError):
+        add_item(p, cat.by_id(CAPSULE), page=UNOPENED_PAGE, spot=(0, 0))
+    assert p.data("Inventory") == before
+
+
+def test_fits_matches_the_games_load_checks():
+    from h3vr2save.model.inventory import fits
+    taken = {(1, 1)}
+    assert fits((3, 2), taken, 0, 0, 1, 2)
+    assert not fits((3, 2), taken, 1, 0, 1, 2)  # overlaps (1, 1)
+    assert not fits((3, 2), taken, 2, 0, 2, 1)  # runs off the right edge
+    assert not fits((3, 2), taken, -1, 0, 1, 1)
+    assert not fits((0, 0), set(), 0, 0, 1, 1)  # unopened page
+
+
+def test_occupied_cells_clamps_zero_size_like_the_game():
+    from h3vr2save.model.inventory import occupied_cells
+    pg = {"gridSize": [4, 4], "items": [{"rectMin": [2, 3], "rectSize": [0, 0]}]}
+    assert occupied_cells(pg) == {(2, 3)}

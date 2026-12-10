@@ -23,6 +23,8 @@ from .. import service
 from ..backups.store import BackupStore
 from ..catalog import Catalog, pick_catalog
 from ..devices.adb import find_adb, subprocess_runner
+from ..devices.frame import (SteamFrame, discover_frame_targets, find_ssh, reachable_targets,
+                             subprocess_ssh_runner)
 from ..model import fields
 from ..model.guards import run_state
 from ..model import scans, stores, wearables
@@ -36,9 +38,9 @@ from .gear_tab import GearTab
 from .inventory_tab import InventoryTab
 from .manual_dialog import ManualModeDialog
 from .restore_dialog import RestoreDialog, RestoreTarget
-from .settings import AppSettings, SettingsDialog, offer_adb_download
-from .sources import (BackupSource, FolderSource, HeadsetSource, SourcesPanel, listing_headsets,
-                      orphan_text)
+from .settings import AppSettings, SettingsDialog, offer_adb_download, ssh_known_hosts
+from .sources import (BackupSource, FolderSource, HeadsetInfo, HeadsetSource, SourcesPanel,
+                      listing_frames, listing_headsets, listing_venture, orphan_text)
 from .scans_tab import ScansTab
 from .spawner_tab import NO_UNLOCK_LIST, SpawnerTab
 from .stores_tab import StoresTab
@@ -60,7 +62,9 @@ ABOUT_TEXT = (
     "that has done at least one facility run; one that never did can be viewed but not saved. "
     "Saving edits to a folder on disk skips only the game-running check: it still refuses a "
     "save with a run in progress or one that never did a run. Restoring to a folder skips the "
-    "game and run checks.\n\n"
+    "game and run checks. Venture saves on this PC are the exception: there, saving and "
+    "restoring are refused while a Venture game is running, and restoring also checks for a run "
+    "in progress.\n\n"
     "Not affiliated with RUST LTD."
 )
 
@@ -193,13 +197,14 @@ def _pull_profile(src: HeadsetSource, workdir: Path) -> Profile:
 class MainWindow(QMainWindow):
     def __init__(self, *, store: BackupStore | None = None, settings: AppSettings | None = None,
                  catalog_loader: Callable[[str | None], Catalog] | None = None,
-                 runner=None, workdir: Path | None = None):
+                 runner=None, frame_runner=None, workdir: Path | None = None):
         super().__init__()
         self.settings = settings if settings is not None else AppSettings()
         self._store_fixed = store is not None
         self.store = store if store is not None else BackupStore(self.settings.effective_backup_root())
         self.catalog_loader = catalog_loader or default_catalog_loader
         self._fixed_runner = runner  # tests inject a fake; then adb is never searched for
+        self._fixed_frame_runner = frame_runner
         self._own_workdir = workdir is None
         self.workdir = Path(workdir) if workdir is not None else Path(tempfile.mkdtemp(prefix="h3vr2save-"))
         self._catalogs: dict[str | None, Catalog] = {}
@@ -239,7 +244,8 @@ class MainWindow(QMainWindow):
         self.restore_action = action("Restore…", self.restore_selected_backup,
                                      "Put the selected backup back onto a headset or folder")
         tb.addSeparator()
-        self.settings_action = action("Settings", self._settings_dialog, "adb path and backup folder")
+        self.settings_action = action("Settings", self._settings_dialog,
+                                      "adb path, Steam Frame address and backup folder")
         self.about_action = action("About", self._about, "About this tool")
 
         self.sources = SourcesPanel()
@@ -357,23 +363,51 @@ class MainWindow(QMainWindow):
 
     # --- sources -------------------------------------------------------------------------
 
-    def _runner(self):
-        if self._fixed_runner is not None:
-            return self._fixed_runner
-        adb = find_adb(self.settings.adb_path or None)
-        return subprocess_runner(adb) if adb is not None else None
+    def _discover_transports(self):
+        if self._fixed_runner is not None and self._fixed_frame_runner is None:
+            return self._fixed_runner, None, [], False, False
+        adb_runner = self._fixed_runner
+        if adb_runner is None:
+            adb = find_adb(self.settings.adb_path or None)
+            adb_runner = subprocess_runner(adb) if adb is not None else None
+        explicit = bool((self.settings.frame_address or "").strip())
+        # Looking for a Steam Frame must never cost the Quest listing: any failure here leaves
+        # no Frame targets and a note that refresh shows above the headsets.
+        self._frame_problem = None
+        try:
+            targets = discover_frame_targets(self.settings.frame_address or None)
+            if self._fixed_frame_runner is not None:
+                return adb_runner, self._fixed_frame_runner, targets, explicit, False
+            if not targets:
+                return adb_runner, None, [], explicit, False
+            ssh = find_ssh()
+            if ssh is None:
+                return adb_runner, None, targets, explicit, True
+            fr = subprocess_ssh_runner(ssh, key_setting=self.settings.frame_key_path or None,
+                                       known_hosts=ssh_known_hosts())
+            return adb_runner, fr, targets, explicit, False
+        except Exception as e:  # noqa: BLE001 - reported, and the Quest listing goes on
+            self._frame_problem = f"Cannot look for a Steam Frame: {e}"
+            return adb_runner, None, [], explicit, False
 
     def refresh(self, offer_adb: bool = False) -> None:
-        """List backups and headsets again. When adb is missing the download is offered the
-        first time, and again whenever the user asks (offer_adb, the Refresh button)."""
+        """List backups and headsets (Quest over adb, Steam Frame over ssh) again. When no Steam
+        Frame is configured or reachable and adb is missing, the adb download is offered the first
+        time and whenever the user asks (offer_adb, the Refresh button)."""
         self._begin()
         workers.run(self.store.list, lambda bs: (self.sources.set_backups(bs), self._end()),
                     lambda e: (self.sources.set_backups([], f"Cannot list backups: {e}"), self._end()))
+        self._begin()
+        workers.run(listing_venture, lambda r: (self._venture_listed(*r), self._end()),
+                    lambda e: (self._venture_listed([], f"Cannot look for Venture saves: {e}"),
+                               self._end()))
 
-        def found(runner):
+        def found(transports):
             self._end()
-            if runner is not None:
-                self._list_headsets(runner)
+            adb_runner, frame_runner, targets, explicit, ssh_missing = transports
+            if adb_runner is not None or targets:
+                self._list_headsets(adb_runner, frame_runner, targets, explicit, ssh_missing,
+                                    offer_adb=offer_adb)
                 return
             self.sources.set_headsets([], "adb not found — choose it in Settings, or download it.")
             self._offer_manual("adb was not found, so no headset can be reached.")
@@ -383,20 +417,47 @@ class MainWindow(QMainWindow):
 
         def failed(e):
             self._end()
-            self.sources.set_headsets([], f"Cannot look for adb: {e}")
+            self.sources.set_headsets([], f"Cannot look for headsets: {e}")
             self._offer_manual("No headset can be reached.")
         self._begin()
-        workers.run(self._runner, found, failed)  # adb discovery touches the disk
+        workers.run(self._discover_transports, found, failed)
 
-    def _list_headsets(self, runner) -> None:
-        if runner is None:
-            return
+    def _list_headsets(self, adb_runner, frame_runner, targets, explicit: bool,
+                       ssh_missing: bool, *, offer_adb: bool = False) -> None:
         self._begin()
+        check_reach = (lambda ts: list(ts)) if self._fixed_frame_runner is not None else reachable_targets
 
-        def done(infos):
-            self.sources.set_headsets(infos, None if infos else
-                                      "No headset found. Connect a Quest with USB debugging on "
-                                      "and allow this computer in the headset.")
+        def gather() -> list[HeadsetInfo]:
+            infos: list[HeadsetInfo] = []
+            if adb_runner is not None:
+                infos.extend(listing_headsets(adb_runner))
+            if ssh_missing and explicit:
+                for t in targets:
+                    infos.append(HeadsetInfo(
+                        SteamFrame(lambda *_a, **_k: (127, b"", b"ssh not found"), t),
+                        "Steam Frame",
+                        error="OpenSSH (ssh) was not found on this computer."))
+            elif frame_runner is not None and targets:
+                infos.extend(listing_frames(frame_runner, targets, explicit=explicit,
+                                            check_reachable=check_reach))
+            return infos
+
+        def done(infos: list[HeadsetInfo]):
+            if not infos and adb_runner is None:
+                self.sources.set_headsets(
+                    [], "adb not found — choose it in Settings, or download it.")
+                self._offer_manual("adb was not found, so no headset can be reached.")
+                self._end()
+                if offer_adb or not self._adb_offered:
+                    self._adb_offered = True
+                    offer_adb_download(self, self.settings,
+                                       lambda exe: self.refresh() if exe else None)
+                return
+            problem = getattr(self, "_frame_problem", None)
+            self.sources.set_headsets(
+                infos, problem if problem or infos else
+                "No headset found. Connect a Quest (with USB debugging on) or a Steam Frame "
+                "paired with FramePort (or set its address in Settings).")
             self._rebind_source(infos)
             self._offer_manual_for(infos)
             self._end()
@@ -405,7 +466,7 @@ class MainWindow(QMainWindow):
             self.sources.set_headsets([], f"Cannot list headsets: {e}")
             self._offer_manual("No headset can be reached.")
             self._end()
-        workers.run(lambda: listing_headsets(runner), done, failed)
+        workers.run(gather, done, failed)
 
     def _rebind_source(self, infos) -> None:
         """Point the open headset profile at the fresh listing, so a leftover safety copy found
@@ -419,10 +480,19 @@ class MainWindow(QMainWindow):
                 return
 
     def _offer_manual(self, reason: str | None) -> None:
-        """Show the manual mode offer with `reason`, or hide it (None)."""
+        """Show the manual mode offer with `reason`, or hide it (None). While Venture saves are
+        listed it stays hidden: there is already a save on this computer to edit (manual mode
+        is still reachable through Open folder)."""
+        self._manual_reason = reason
+        if reason is not None and any(i.profiles for i in self.sources.venture()):
+            reason = None
         self.manual_note.setText(f"{reason} You can still edit a save copied to this computer."
                                  if reason else "")
         self.manual_box.setVisible(reason is not None)
+
+    def _venture_listed(self, infos, note) -> None:
+        self.sources.set_venture(infos, note)
+        self._offer_manual(getattr(self, "_manual_reason", None))  # Venture may hide or show it
 
     def _offer_manual_for(self, infos) -> None:
         """Offer manual mode unless some headset has H3VR2 installed and readable, and always
@@ -639,9 +709,15 @@ class MainWindow(QMainWindow):
     # --- restore -------------------------------------------------------------------------
 
     def restore_targets(self) -> list[RestoreTarget]:
-        return [RestoreTarget(info.label, info.headset, info.profiles,
-                              blocked=orphan_text(info.orphans[0]) if info.orphans else None)
-                for info in self.sources.headsets() if info.installed and not info.error]
+        """Headsets with H3VR2, then Venture saves on this PC (live saves: service refuses while a
+        Venture game is running and checks the slot's run state)."""
+        heads = [RestoreTarget(info.label, info.headset, info.profiles,
+                               blocked=orphan_text(info.orphans[0], info.headset.save_root)
+                               if info.orphans else None)
+                 for info in self.sources.headsets() if info.installed and not info.error]
+        return heads + [RestoreTarget(info.save.label, info.save.save_root,
+                                      [int(p.name[len("Profile"):]) for p in info.profiles])
+                        for info in self.sources.venture() if not info.error]
 
     def restore_selected_backup(self) -> None:
         if not isinstance(self.source, BackupSource):

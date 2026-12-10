@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, 
                                QWidget)
 
 from ..backups.store import Backup
-from ..devices.headset import Headset
+from ..devices.headset import Headset, RemoteHeadset
 from . import workers
 
 MAX_SLOT = 9
@@ -27,7 +27,7 @@ _PROFILE = re.compile(r"^Profile(\d+)$")
 @dataclass
 class RestoreTarget:
     label: str
-    target: Headset | Path  # a headset, or the folder that holds the Profile<N> folders
+    target: RemoteHeadset | Path  # a headset, or the folder that holds the Profile<N> folders
     slots: list[int]
     blocked: str | None = None  # why nothing may be restored here (a leftover safety copy)
 
@@ -120,7 +120,7 @@ class RestoreDialog(QDialog):
         want = previous if previous in slots else self.backup.profile
         # Never fall back to another slot: if the backup's own slot is not there, the user picks.
         self.slot_combo.setCurrentIndex(slots.index(want) if want in slots else -1)
-        no_slots = (t is not None and isinstance(t.target, Headset) and not t.slots
+        no_slots = (t is not None and isinstance(t.target, RemoteHeadset) and not t.slots
                     and not self.experimental.isChecked())
         self.hint_label.setVisible(no_slots)
         self._update_ok()
@@ -134,7 +134,7 @@ class RestoreDialog(QDialog):
         if ok is not None:
             ok.setEnabled(blocked is None and self.slot_combo.currentIndex() >= 0)
 
-    def chosen(self) -> tuple[Headset | Path, int] | tuple[None, None]:
+    def chosen(self) -> tuple[RemoteHeadset | Path, int] | tuple[None, None]:
         t = self.current_target()
         n = self.slot_combo.currentData()
         if t is None or n is None or t.blocked is not None or self.slot_combo.currentIndex() < 0:

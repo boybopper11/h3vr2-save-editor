@@ -1,26 +1,44 @@
-"""Storage tab: the inventory pages as read-only grids plus a nested list, and "Add item…".
+"""Storage tab: the inventory pages as grids plus a nested list, and "Add item…".
 
 Existing items are never edited or removed. "Add item…" offers only catalog items that
-can_add() allows and places one at the first free spot.
+can_add() allows, then the user clicks a free cell to place it (or puts it at the first free
+spot). The grid is drawn with rectMin row 0 at the bottom: the game's cell centre is
+0.1 * (rectMin.y + h/2 - gridSize.y/2) in the page's local space, where y points up
+(docs/research.md, Step 3). Not yet compared against the game by eye (docs/verification.md).
 """
 from __future__ import annotations
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QEvent, QObject, Qt, Signal
 from PySide6.QtGui import QColor
-from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QDialogButtonBox,
-                               QHBoxLayout, QHeaderView, QLabel, QLineEdit, QListWidget,
+from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDialog,
+                               QDialogButtonBox, QFrame, QHBoxLayout, QHeaderView, QLabel,
+                               QLineEdit, QListWidget,
                                QListWidgetItem, QMessageBox, QPushButton, QSplitter,
                                QTableWidget, QTableWidgetItem, QTreeWidget, QTreeWidgetItem,
                                QVBoxLayout, QWidget)
 
 from ..catalog import Catalog, CatalogItem
-from ..model.inventory import (InvEntry, NoRoomError, add_item, can_add, grid_size,
-                               inventory_pages, is_unopened_page, list_inventory)
+from ..model.inventory import (InvEntry, NoRoomError, UnreadableInventoryError, add_item, can_add,
+                               fits, grid_size, inventory_pages, is_unopened_page, list_inventory,
+                               occupied_cells)
 from ..model.profile import Profile
 from .widgets import no_wheel_unless_focused
 
 UNOPENED_NOTE = "Empty page (not opened in the game yet)"
 _COLOURS = ["#cfe8ff", "#ffe2c6", "#d8f5d0", "#f3d6f5", "#fff4b8", "#d9e0ff", "#ffd6d6"]
+FITS_COLOUR, BLOCKED_COLOUR = QColor("#7fd18b"), QColor("#ff8a75")
+PLACING_HINT = ("Placing {name} ({w}×{h}). Click a cell on the grid: green fits, red does not. "
+                "Esc stops.")
+
+
+def display_row(y: int, h: int, gh: int) -> int:
+    """Table row of the top edge of an item at rectMin y, h rows tall (row 0 at the bottom)."""
+    return gh - y - h
+
+
+def save_y(row: int, h: int, gh: int) -> int:
+    """rectMin y for an item h rows tall whose top edge is on table row `row`."""
+    return gh - row - h
 
 
 class CatalogPicker(QDialog):
@@ -64,6 +82,19 @@ class CatalogPicker(QDialog):
         return row.data(Qt.ItemDataRole.UserRole) if row is not None and not row.isHidden() else None
 
 
+class _LeaveFilter(QObject):
+    """Calls back when the mouse leaves the grid, so the placing outline does not linger."""
+
+    def __init__(self, on_leave):
+        super().__init__()
+        self._on_leave = on_leave
+
+    def eventFilter(self, obj, event):
+        if event.type() == QEvent.Type.Leave:
+            self._on_leave()
+        return False
+
+
 class InventoryTab(QWidget):
     edited = Signal()
 
@@ -73,6 +104,11 @@ class InventoryTab(QWidget):
         self.catalog: Catalog | None = None
         self._entries: list[InvEntry] = []
         self._read_only = False
+        self.placing: CatalogItem | None = None
+        self._taken: set[tuple[int, int]] | None = None  # None: the page cannot be placed on
+        self._grid_wh = (0, 0)
+        self._ghost: list[tuple[int, int, QColor | None]] = []  # (row, col, colour before)
+        self._rows: dict[tuple[int, int], QTreeWidgetItem] = {}  # anchor cell -> list row
 
         self.page = no_wheel_unless_focused(QComboBox())
         self.page.currentIndexChanged.connect(self._show_page)
@@ -84,11 +120,34 @@ class InventoryTab(QWidget):
         top.addStretch(1)
         top.addWidget(self.add_button)
 
+        self.placing_bar = QFrame()
+        self.placing_bar.setFrameShape(QFrame.Shape.StyledPanel)
+        self.placing_label = QLabel()
+        self.placing_label.setWordWrap(True)
+        self.first_free_button = QPushButton("Put at first free spot")
+        self.first_free_button.clicked.connect(self._place_first_free)
+        self.keep_placing = QCheckBox("Keep placing")
+        self.keep_placing.setToolTip("Stay in placing mode after each item, to add several.")
+        self.stop_button = QPushButton("Stop placing")
+        self.stop_button.clicked.connect(self.stop_placing)
+        bar = QHBoxLayout(self.placing_bar)
+        bar.addWidget(self.placing_label, 1)
+        bar.addWidget(self.keep_placing)
+        bar.addWidget(self.first_free_button)
+        bar.addWidget(self.stop_button)
+        self.placing_bar.hide()
+
         self.grid = QTableWidget()
         self.grid.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.grid.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
         self.grid.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.grid.verticalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.grid.setWordWrap(True)
+        self.grid.setMouseTracking(True)
+        self.grid.cellEntered.connect(self._hover)
+        self.grid.cellClicked.connect(self._clicked)
+        self._leave_filter = _LeaveFilter(self._clear_ghost)
+        self.grid.viewport().installEventFilter(self._leave_filter)
         self.list = QTreeWidget()
         self.list.setHeaderLabels(["Item", "Position", "Size"])
         self.list.setColumnWidth(0, 300)
@@ -101,14 +160,17 @@ class InventoryTab(QWidget):
         split.addWidget(self.list)
         lay = QVBoxLayout(self)
         lay.addLayout(top)
+        lay.addWidget(self.placing_bar)
         lay.addWidget(split)
 
     def load(self, p: Profile, cat: Catalog) -> None:
+        self.stop_placing()
         self.profile, self.catalog = p, cat
         self._reload(keep_page=False)
 
     def unload(self) -> None:
         """Show nothing (the open save has no storage file)."""
+        self.stop_placing()
         self.profile, self.catalog = None, None
         self._reload(keep_page=False)
 
@@ -134,6 +196,8 @@ class InventoryTab(QWidget):
         self.add_button.setEnabled(bool(pages) and not self._read_only)
 
     def _show_page(self, index: int) -> None:
+        self._ghost = []
+        self._rows = {}
         self.grid.clear()
         self.grid.clearSpans()
         self.list.clear()
@@ -142,31 +206,49 @@ class InventoryTab(QWidget):
         self.empty_note.setVisible(unopened)
         self.grid.setVisible(not unopened)
         if unopened or not 0 <= index < len(pages):
+            self._grid_wh, self._taken = (0, 0), None
             self.grid.setRowCount(0)
             self.grid.setColumnCount(0)
             return
         gw, gh = grid_size(pages[index])
+        self._grid_wh = (gw, gh)
+        try:
+            self._taken = occupied_cells(pages[index])
+        except UnreadableInventoryError:
+            self._taken = None
         self.grid.setRowCount(gh)
         self.grid.setColumnCount(gw)
+        # headers show the save's own rectMin numbers: x left to right, y bottom to top
+        self.grid.setHorizontalHeaderLabels([str(x) for x in range(gw)])
+        self.grid.setVerticalHeaderLabels([str(gh - 1 - r) for r in range(gh)])
         taken: set[tuple[int, int]] = set()
         top = [e for e in self._entries if e.page == index]
         for n, e in enumerate(top):
             (x, y), (w, h) = e.rect_min, e.rect_size
             w, h = max(w, 1), max(h, 1)
             cells = {(cx, cy) for cx in range(x, x + w) for cy in range(y, y + h)}
-            cell = QTableWidgetItem(e.name + (f" (+{_count(e.children)})" if e.children else ""))
-            cell.setBackground(QColor(_COLOURS[n % len(_COLOURS)]))
-            cell.setToolTip("\n".join([e.name, e.item_id] + [f"  · {c.name}" for c in e.children]))
-            if e.placed and 0 <= y < gh and 0 <= x < gw:
-                self.grid.setItem(y, x, cell)
-                if (w > 1 or h > 1) and not cells & taken and x + w <= gw and y + h <= gh:
-                    self.grid.setSpan(y, x, h, w)
+            row = self._list_row(self.list.invisibleRootItem(), e)
+            if e.placed and 0 <= x < gw and 0 <= y < gh:
+                cell = QTableWidgetItem(e.name + (f" (+{_count(e.children)})" if e.children else ""))
+                cell.setBackground(QColor(_COLOURS[n % len(_COLOURS)]))
+                cell.setToolTip("\n".join([e.name, e.item_id] + [f"  · {c.name}" for c in e.children]))
+                if x + w <= gw and y + h <= gh and not cells & taken:
+                    r = display_row(y, h, gh)
+                    self.grid.setItem(r, x, cell)
+                    if w > 1 or h > 1:
+                        self.grid.setSpan(r, x, h, w)
+                else:
+                    # overlaps another item or runs off the page (a damaged save): show its
+                    # rectMin cell only, so the cells it holds do not look empty
+                    r = display_row(y, 1, gh)
+                    if self.grid.item(r, x) is None:
+                        self.grid.setItem(r, x, cell)
+                self._rows.setdefault((r, x), row)
             if e.placed:
                 taken |= cells
-            self._list_row(self.list.invisibleRootItem(), e)
         self.list.expandToDepth(0)
 
-    def _list_row(self, parent: QTreeWidgetItem, e: InvEntry) -> None:
+    def _list_row(self, parent: QTreeWidgetItem, e: InvEntry) -> QTreeWidgetItem:
         if not e.placed:
             pos, size = "position unreadable", ""
         elif e.rect_size == (0, 0):
@@ -177,6 +259,7 @@ class InventoryTab(QWidget):
         row.setToolTip(0, e.item_id)
         for c in e.children:
             self._list_row(row, c)
+        return row
 
     def listed_names(self) -> list[str]:
         """Names of every listed entry on all pages, nested ones included."""
@@ -198,23 +281,120 @@ class InventoryTab(QWidget):
         picker = CatalogPicker(self.addable_items(), self)
         return picker.selected() if picker.exec() else None
 
+    # --- placing ------------------------------------------------------------------------
+
     def _add(self) -> None:
         if self.profile is None or self._read_only:
             return
         item = self.pick_item()
-        if item is None:
+        if item is not None:
+            self.start_placing(item)
+
+    def start_placing(self, item: CatalogItem) -> None:
+        """Enter placing mode for item: the next click on a grid cell adds it there."""
+        if self.profile is None or self._read_only or not can_add(item):
             return
+        self._clear_ghost()
+        self.placing = item
+        w, h = item.footprint
+        self.placing_label.setText(PLACING_HINT.format(name=item.name, w=w, h=h))
+        self.placing_bar.show()
+        self.grid.setCursor(Qt.CursorShape.CrossCursor)
+        self.grid.setFocus()  # so Esc reaches this tab (macOS buttons do not take focus)
+
+    def stop_placing(self) -> None:
+        self._clear_ghost()
+        self.placing = None
+        self.placing_bar.hide()
+        self.grid.unsetCursor()
+
+    def spot_at(self, row: int, col: int) -> tuple[int, int] | None:
+        """rectMin for the placing item with its top-left corner on the hovered cell, kept on
+        the page; None when not placing or the page is too small for it."""
+        if self.placing is None:
+            return None
+        gw, gh = self._grid_wh
+        w, h = (int(v) for v in self.placing.footprint)
+        if w > gw or h > gh:
+            return None
+        x, row = min(col, gw - w), min(row, gh - h)
+        return x, save_y(row, h, gh)
+
+    def spot_fits(self, spot: tuple[int, int] | None) -> bool:
+        if spot is None or self.placing is None or self._taken is None:
+            return False
+        w, h = (int(v) for v in self.placing.footprint)
+        return fits(self._grid_wh, self._taken, *spot, w, h)
+
+    def _clear_ghost(self) -> None:
+        for r, c, before in self._ghost:
+            if before is None:
+                self.grid.takeItem(r, c)
+            elif (cell := self.grid.item(r, c)) is not None:
+                cell.setBackground(before)
+        self._ghost = []
+
+    def _hover(self, row: int, col: int) -> None:
+        self._clear_ghost()
+        spot = self.spot_at(row, col)
+        if spot is None:
+            return
+        colour = FITS_COLOUR if self.spot_fits(spot) else BLOCKED_COLOUR
+        w, h = (int(v) for v in self.placing.footprint)
+        top = display_row(spot[1], h, self._grid_wh[1])
+        for r in range(top, top + h):
+            for c in range(spot[0], spot[0] + w):
+                cell = self.grid.item(r, c)
+                if cell is None:
+                    cell = QTableWidgetItem("")
+                    self.grid.setItem(r, c, cell)
+                    self._ghost.append((r, c, None))
+                else:
+                    self._ghost.append((r, c, cell.background().color()))
+                cell.setBackground(colour)
+
+    def _clicked(self, row: int, col: int) -> None:
+        if self.placing is None:
+            if (item := self._rows.get((row, col))) is not None:
+                self.list.setCurrentItem(item)
+            return
+        spot = self.spot_at(row, col)
+        if spot is None:
+            QMessageBox.warning(self, "Cannot add item",
+                                f"{self.placing.name} does not fit on this page.")
+            return
+        self._place(self.page.currentIndex(), spot)
+
+    def _place_first_free(self) -> None:
+        self._place(None, None)
+
+    def _place(self, page: int | None, spot: tuple[int, int] | None) -> None:
+        if self.profile is None or self._read_only or self.placing is None:
+            return
+        item = self.placing
+        self._clear_ghost()
         try:
-            page, spot = add_item(self.profile, item)
+            page, _ = add_item(self.profile, item, page, spot=spot)
         except (NoRoomError, ValueError) as e:
             QMessageBox.warning(self, "Cannot add item", str(e))
             return
         self._reload(keep_page=True)
         self.page.setCurrentIndex(page)
+        if not self.keep_placing.isChecked():
+            self.stop_placing()
         self.edited.emit()
+
+    def keyPressEvent(self, event) -> None:
+        # the grid and buttons pass an unused Esc up to here
+        if event.key() == Qt.Key.Key_Escape and self.placing is not None:
+            self.stop_placing()
+            return
+        super().keyPressEvent(event)
 
     def set_read_only(self, ro: bool) -> None:
         self._read_only = ro
+        if ro:
+            self.stop_placing()
         self.add_button.setEnabled(not ro and self.page.count() > 0)
 
 

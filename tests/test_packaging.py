@@ -117,7 +117,7 @@ def test_release_smoke_tests_use_native_platform_plugins():
     assert "QT_QPA_PLATFORM" not in wf["jobs"]["build"].get("env", {})
     assert _step(wf, "Test")["env"]["QT_QPA_PLATFORM"] == "offscreen"
     smokes = [s for s in _steps(wf) if "smoke" in s.get("name", "").lower()]
-    assert len(smokes) == 3
+    assert len(smokes) == 4  # Windows, Linux, macOS, and the installed .deb
     for s in smokes:
         assert "QT_QPA_PLATFORM" not in s.get("env", {}) and "offscreen" not in s["run"]
     assert "xvfb-run" in _step(wf, "Smoke test (Linux)")["run"]
@@ -140,3 +140,16 @@ def test_release_pins_pyside6():
         assert f"{dep}=={version}" in pins, dep
     install = _step(_workflow("release.yml"), "Install")["run"]
     assert "-c release-constraints.txt" in install
+
+
+def test_release_builds_and_installs_a_deb():
+    """The .deb is built from the tested Linux folder, installed and smoke-tested in CI, and
+    uploaded with the other assets."""
+    wf = _workflow("release.yml")
+    assert _step(wf, "Package .deb (Linux)")["if"] == "runner.os == 'Linux'"
+    run = _step(wf, "Package .deb (Linux)")["run"]
+    assert "dpkg-deb --root-owner-group --build" in run and "Package: h3vr2-save-editor" in run
+    install = _step(wf, "Install the .deb and smoke test the installed copy (Linux)")["run"]
+    assert "apt-get install -y" in install and "--smoke-test" in install
+    upload = next(s for s in _steps(wf) if s.get("uses") == "actions/upload-artifact@v4")
+    assert "H3VR2SaveEditor-*.deb" in upload["with"]["path"]

@@ -3,8 +3,10 @@ import shutil
 from pathlib import Path
 
 import pytest
-from PySide6.QtCore import QSettings, Qt
-from PySide6.QtWidgets import QFileDialog, QGroupBox, QInputDialog, QMessageBox
+from PySide6.QtCore import QEvent, QPointF, QSettings, Qt
+from PySide6.QtGui import QMouseEvent
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QApplication, QFileDialog, QGroupBox, QInputDialog, QMessageBox
 
 from fake_adb import FakeRunner
 from h3vr2save import service
@@ -562,14 +564,173 @@ def test_storage_picker_filters_by_can_add(qtbot, store, settings, tmp_path, pro
     assert [i.id for i in w.storage.addable_items()] == [CAPSULE]
 
 
-def test_storage_add_item(qtbot, store, settings, tmp_path, profile_copy, monkeypatch):
+def _free_cell(st):
+    """A table (row, col) whose cell is free for the placing item on the shown page."""
+    gw, gh = st._grid_wh
+    return next((r, c) for r in range(gh) for c in range(gw) if st.spot_fits(st.spot_at(r, c)))
+
+
+def test_storage_grid_draws_row_zero_at_the_bottom(qtbot, store, settings, tmp_path, profile_copy):
+    """rectMin y counts up from the bottom of the page (the game's local y points up)."""
     w = make_window(qtbot, store, settings, tmp_path)
     w.open_folder(profile_copy)
-    n = len(w.storage.listed_names())
-    monkeypatch.setattr(w.storage, "pick_item", lambda: w.catalog.by_id(CAPSULE))
-    w.storage.add_button.click()
-    assert len(w.storage.listed_names()) == n + 1
+    g = w.storage.grid
+    assert g.item(7, 0).text().startswith("PowerupCapsule_MuscleMeat")  # rectMin [0, 0]
+    assert g.verticalHeaderItem(7).text() == "0" and g.verticalHeaderItem(0).text() == "7"
+    assert g.horizontalHeaderItem(0).text() == "0"
+
+
+def test_storage_add_item_places_where_clicked(qtbot, store, settings, tmp_path, profile_copy,
+                                              monkeypatch):
+    w = make_window(qtbot, store, settings, tmp_path)
+    w.open_folder(profile_copy)
+    st = w.storage
+    n = len(st.listed_names())
+    monkeypatch.setattr(st, "pick_item", lambda: w.catalog.by_id(CAPSULE))
+    st.add_button.click()
+    assert st.placing is not None and not st.placing_bar.isHidden()
+    assert w.profile.dirty() == set()  # nothing is added until a cell is clicked
+    r, c = _free_cell(st)
+    st.grid.cellClicked.emit(r, c)
+    new = w.profile.data("Inventory")["InventoryPages"][0]["items"][-1]
+    assert new["rectMin"] == [c, 7 - r]
+    assert len(st.listed_names()) == n + 1
+    assert st.placing is None and st.placing_bar.isHidden()
     assert w.windowTitle().endswith("*")
+
+
+def test_storage_keep_placing(qtbot, store, settings, tmp_path, profile_copy, monkeypatch):
+    w = make_window(qtbot, store, settings, tmp_path)
+    w.open_folder(profile_copy)
+    st = w.storage
+    st.start_placing(w.catalog.by_id(CAPSULE))
+    st.keep_placing.setChecked(True)
+    for _ in range(2):
+        st.grid.cellClicked.emit(*_free_cell(st))
+    assert st.placing is not None
+    assert len(w.profile.data("Inventory")["InventoryPages"][0]["items"]) == 14 + 2
+
+
+def test_storage_place_with_the_real_mouse(qtbot, store, settings, tmp_path, profile_copy):
+    """Mouse tracking, the outline and a real click, not emitted signals."""
+    from h3vr2save.ui.inventory_tab import FITS_COLOUR
+    w = make_window(qtbot, store, settings, tmp_path)
+    w.open_folder(profile_copy)
+    w.resize(1200, 800)
+    w.show()
+    qtbot.waitExposed(w)
+    w.tabs.setCurrentWidget(w.storage)
+    st, g = w.storage, w.storage.grid
+    st.start_placing(w.catalog.by_id(CAPSULE))
+    r, c = _free_cell(st)
+    at = g.visualRect(g.model().index(r, c)).center()
+    # a real move event (QTest.mouseMove only moves the cursor on the offscreen platform);
+    # the grid's mouse tracking turns it into cellEntered
+    QApplication.sendEvent(g.viewport(), QMouseEvent(
+        QEvent.Type.MouseMove, QPointF(at), QPointF(g.viewport().mapToGlobal(at)),
+        Qt.MouseButton.NoButton, Qt.MouseButton.NoButton, Qt.KeyboardModifier.NoModifier))
+    qtbot.waitUntil(lambda: g.item(r, c) is not None)
+    assert g.item(r, c).background().color() == FITS_COLOUR
+    QTest.mouseClick(g.viewport(), Qt.MouseButton.LeftButton, pos=at)
+    new = w.profile.data("Inventory")["InventoryPages"][0]["items"][-1]
+    assert new["rectMin"] == [c, 7 - r]
+    assert st.placing is None
+
+
+def test_storage_damaged_item_still_shows_its_cell(qtbot, store, settings, tmp_path, profile_copy):
+    """An item that runs off the page is drawn on its rectMin cell, not left as a blank cell."""
+    def mangle(env):
+        env["Data"]["InventoryPages"][1]["items"].append(
+            {"contents": {"Objects": [{"ItemDef": CAPSULE}]}, "rectMin": [11, 0], "rectSize": [2, 1],
+             "position": [0.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0, 1.0]})
+    _rewrite(profile_copy, "Inventory", mangle)
+    w = make_window(qtbot, store, settings, tmp_path)
+    w.open_folder(profile_copy)
+    st = w.storage
+    st.page.setCurrentIndex(1)
+    assert st.grid.item(7, 11).text() == "Health Capsule"
+
+
+def test_storage_click_on_taken_cell_is_refused(qtbot, store, settings, tmp_path, profile_copy,
+                                               monkeypatch):
+    w = make_window(qtbot, store, settings, tmp_path)
+    w.open_folder(profile_copy)
+    st = w.storage
+    st.start_placing(w.catalog.by_id(CAPSULE))
+    dialogs = Dialogs(monkeypatch, "warning")
+    st.grid.cellClicked.emit(7, 0)  # rectMin [0, 0] holds an item
+    assert "does not fit there" in dialogs.texts()
+    assert w.profile.dirty() == set() and st.placing is not None
+
+
+def test_storage_hover_outline(qtbot, store, settings, tmp_path, profile_copy):
+    from h3vr2save.ui.inventory_tab import BLOCKED_COLOUR, FITS_COLOUR
+    w = make_window(qtbot, store, settings, tmp_path)
+    w.open_folder(profile_copy)
+    st, g = w.storage, w.storage.grid
+    st.start_placing(w.catalog.by_id(CAPSULE))
+    r, c = _free_cell(st)
+    g.cellEntered.emit(r, c)
+    assert g.item(r, c).background().color() == FITS_COLOUR
+    taken_colour = g.item(7, 0).background().color()
+    g.cellEntered.emit(7, 0)
+    assert g.item(r, c) is None  # the outline moved off the free cell
+    assert g.item(7, 0).background().color() == BLOCKED_COLOUR
+    st.stop_placing()
+    assert g.item(7, 0).background().color() == taken_colour  # item colour put back
+
+
+def test_storage_hover_without_placing_changes_nothing(qtbot, store, settings, tmp_path, profile_copy):
+    w = make_window(qtbot, store, settings, tmp_path)
+    w.open_folder(profile_copy)
+    st = w.storage
+    r, c = 0, 11
+    before = st.grid.item(r, c)
+    st.grid.cellEntered.emit(r, c)
+    assert st.grid.item(r, c) is before
+
+
+def test_storage_clicking_an_item_selects_its_row(qtbot, store, settings, tmp_path, profile_copy):
+    w = make_window(qtbot, store, settings, tmp_path)
+    w.open_folder(profile_copy)
+    st = w.storage
+    st.grid.cellClicked.emit(7, 0)
+    assert st.list.currentItem().text(0).startswith("PowerupCapsule_MuscleMeat")
+    assert w.profile.dirty() == set()
+
+
+def test_storage_placing_stops(qtbot, store, settings, tmp_path, profile_copy):
+    """Esc, Stop placing, read-only and opening another save all leave placing mode."""
+    w = make_window(qtbot, store, settings, tmp_path)
+    w.open_folder(profile_copy)
+    st = w.storage
+    capsule = w.catalog.by_id(CAPSULE)
+    st.start_placing(capsule)
+    st.stop_button.click()
+    assert st.placing is None
+    st.start_placing(capsule)
+    st.set_read_only(True)
+    assert st.placing is None
+    st.start_placing(capsule)  # refused while read-only
+    assert st.placing is None and st.placing_bar.isHidden()
+    st.set_read_only(False)
+    st.start_placing(capsule)
+    st.load(w.profile, w.catalog)
+    assert st.placing is None
+    st.start_placing(capsule)
+    st.grid.setFocus()
+    QTest.keyClick(st.grid, Qt.Key.Key_Escape)
+    assert st.placing is None
+
+
+def test_storage_first_free_spot(qtbot, store, settings, tmp_path, profile_copy):
+    w = make_window(qtbot, store, settings, tmp_path)
+    w.open_folder(profile_copy)
+    st = w.storage
+    st.start_placing(w.catalog.by_id(CAPSULE))
+    st.first_free_button.click()
+    assert w.profile.data("Inventory")["InventoryPages"][0]["items"][-1]["rectMin"] == [8, 1]
+    assert st.placing is None
 
 
 def test_storage_no_room_shown(qtbot, store, settings, tmp_path, profile_copy, monkeypatch):
@@ -582,6 +743,7 @@ def test_storage_no_room_shown(qtbot, store, settings, tmp_path, profile_copy, m
     monkeypatch.setattr("h3vr2save.ui.inventory_tab.add_item", full)
     dialogs = Dialogs(monkeypatch, "warning")
     w.storage.add_button.click()
+    w.storage.first_free_button.click()
     assert "no room for Health Capsule" in dialogs.texts()
     assert w.profile.dirty() == set()
 
@@ -982,7 +1144,10 @@ def test_add_item_on_malformed_inventory_is_refused_cleanly(qtbot, store, settin
     monkeypatch.setattr(w.storage, "pick_item", lambda: w.storage.addable_items()[0])
     dialogs = Dialogs(monkeypatch, "warning")
     w.storage.add_button.click()
-    assert dialogs.calls and dialogs.calls[0][1] == "Cannot add item"
+    assert not w.storage.spot_fits(w.storage.spot_at(0, 11))  # every cell shows red
+    w.storage.grid.cellClicked.emit(0, 11)
+    w.storage.first_free_button.click()
+    assert len(dialogs.calls) == 2 and dialogs.calls[0][1] == "Cannot add item"
     assert "cannot be read" in dialogs.texts()
     assert w.profile.dirty() == set()
 
@@ -1010,8 +1175,8 @@ def test_readme_matches_about_on_checks():
             "Restoring copies your own backup back unchanged.") in readme
     about = " ".join(mw.ABOUT_TEXT.split())
     start = about.index("Every save and restore")
-    end = about.index("Restoring to a folder skips the game and run checks.") + len(
-        "Restoring to a folder skips the game and run checks.")
+    venture = "Venture saves on this PC are the exception: there, saving and restoring are refused while a Venture game is running, and restoring also checks for a run in progress."
+    end = about.index(venture) + len(venture)
     assert about[start:end] in readme
     assert "does not check for the game" not in readme
 
@@ -1169,3 +1334,155 @@ def test_no_never_run_banner_when_history_present_and_run_file_absent(qtbot, sto
 def test_no_never_run_banner_on_normal_save(qtbot, store, settings, tmp_path, profile_copy):
     w = _open_profile0(qtbot, store, settings, tmp_path, profile_copy)
     assert w.banner.text() == ""
+
+
+# --- Steam Frame UI integration -------------------------------------------------------------
+
+class FakeSteamFrame:
+    """In-memory FrameRunner simulating one Steam Frame ported with FramePort."""
+
+    def __init__(self, slots: dict[int, Path], *, running: bool = False, orphans=(),
+                 installed: bool = True, version: str = "20261203O", mid: str = "cafe1234"):
+        self.slots = dict(slots)
+        self.running = running
+        self.orphans = list(orphans)
+        self.installed = installed
+        self.version = version
+        self.mid = mid
+        self.save_root = "/home/steamos/Applications/quest-frame/com.rustltd.h3vr2/lepton-data/external/Android/data/com.rustltd.h3vr2/files/SaveData"
+        self.pushes: list[tuple[int, dict[str, str]]] = []
+
+    def runner(self):
+        import io
+        import json
+        import tarfile
+
+        def run(target, op: str, args: dict | None = None, stdin: bytes = b"", timeout: float = 120):
+            args = args or {}
+            if op == "probe":
+                if not self.installed:
+                    return 0, json.dumps({"installed": False, "machine_id": self.mid}).encode(), b""
+                return 0, json.dumps({
+                    "installed": True, "machine_id": self.mid, "version": self.version,
+                    "save_root": self.save_root, "profiles": sorted(self.slots),
+                    "orphans": sorted(self.orphans),
+                }).encode(), b""
+            if op == "running":
+                return 0, json.dumps({"running": self.running}).encode(), b""
+            if op == "profiles":
+                return 0, json.dumps({
+                    "profiles": sorted(self.slots), "orphans": sorted(self.orphans),
+                    "save_root": self.save_root,
+                }).encode(), b""
+            n = int(args.get("n", 0))
+            if op == "md5s":
+                return 0, json.dumps({"md5s": copier.md5s(self.slots[n])}).encode(), b""
+            if op == "pull":
+                from h3vr2save.devices.frame import _pack_profile_tar
+                return 0, _pack_profile_tar(self.slots[n], n), b""
+            if op == "push":
+                if self.running:
+                    return 1, b"", b"H3VR2 is running on the headset. Quit the game completely, then try again."
+                from h3vr2save.devices.frame import _extract_pulled_tar
+                stage = Path(self.slots[n]).parent / f".pushed_{n}"
+                shutil.rmtree(stage, ignore_errors=True)
+                stage.mkdir(parents=True)
+                extracted = _extract_pulled_tar(stdin, n, stage)
+                copier.replace_tree(extracted, self.slots[n])
+                shutil.rmtree(stage, ignore_errors=True)
+                self.pushes.append((n, copier.md5s(self.slots[n])))
+                return 0, b"", b""
+            raise AssertionError(op)
+
+        return run
+
+
+def test_steam_frame_works_without_adb_and_saves_edits(qtbot, store, settings, tmp_path,
+                                                       profile_copy, monkeypatch):
+    """A Steam Frame user without Android adb gets no adb download prompt, sees their Steam
+    Frame in the sidebar, and can edit and save Profile 0 with a pre-write backup."""
+    monkeypatch.setattr(mw, "find_adb", lambda setting: None)
+    settings.frame_address = "10.86.200.233"
+    sf = FakeSteamFrame({0: profile_copy})
+    w = mw.MainWindow(store=store, settings=settings, catalog_loader=small_catalog,
+                      runner=None, frame_runner=sf.runner(), workdir=tmp_path / "work")
+    qtbot.addWidget(w, before_close_func=_forget_edits)
+    w.refresh()  # no unexpected QMessageBox.question about platform-tools!
+
+    head = find_item(w.sources, "Steam Frame")
+    assert head.text(0) == "Headset (Steam Frame frame-cafe1234)"
+    w.sources.setCurrentItem(find_exact(w.sources, "Profile 0"))
+    assert w.economy.money.value() == 7341
+
+    w.economy.money.setValue(55555)
+    Dialogs(monkeypatch, "information")
+    w.save_action.trigger()
+
+    assert len(sf.pushes) == 1
+    assert len(store.list()) == 1
+    assert store.list()[0].serial == "frame-cafe1234"
+    assert fields.get_economy(Profile.load(profile_copy)).money == 55555
+    assert not w.windowTitle().endswith("*")
+
+
+def test_steam_frame_orphan_shows_lepton_path_and_blocks_save(qtbot, store, settings, tmp_path,
+                                                              profile_copy):
+    settings.frame_address = "192.168.1.42"
+    sf = FakeSteamFrame({0: profile_copy}, orphans=[0])
+    w = mw.MainWindow(store=store, settings=settings, catalog_loader=small_catalog,
+                      runner=None, frame_runner=sf.runner(), workdir=tmp_path / "work")
+    qtbot.addWidget(w, before_close_func=_forget_edits)
+    w.refresh()
+    row = find_item(w.sources, "leftover safety copy")
+    assert f"{sf.save_root}/.Profile0.h3vr2save_old" in row.text(0)
+    w.sources.setCurrentItem(find_exact(w.sources, "Profile 0"))
+    w.economy.money.setValue(999)
+    assert not w.save_action.isEnabled()
+
+
+def test_settings_dialog_validates_steam_frame_fields(qtbot, tmp_path, monkeypatch):
+    from h3vr2save.ui.settings import SettingsDialog
+
+    s = AppSettings(QSettings(str(tmp_path / "s.ini"), QSettings.Format.IniFormat))
+    d = SettingsDialog(s)
+    qtbot.addWidget(d)
+    dialogs = Dialogs(monkeypatch, "warning")
+
+    d.frame_address.setText("-badhost")
+    d._accept()
+    assert dialogs.calls[-1][1] == "Invalid Steam Frame address"
+    assert s.frame_address == ""
+
+    pub = tmp_path / "id_ed25519.pub"
+    priv = tmp_path / "id_ed25519"
+    pub.write_text("pub", encoding="utf-8")
+    priv.write_text("priv", encoding="utf-8")
+    d.frame_address.setText("steamos@10.86.200.233:22")
+    d.frame_key.setText(str(pub))
+    d._accept()
+    assert dialogs.calls[-1][1] == "SSH key not usable"
+    assert "without .pub" in dialogs.calls[-1][2]
+
+    d.frame_key.setText(str(priv))
+    d._accept()
+    assert s.frame_address == "steamos@10.86.200.233:22"
+    assert s.frame_key_path == str(priv)
+
+
+def test_frame_discovery_failure_keeps_quest_listing(qtbot, store, settings, tmp_path, profile_copy,
+                                                     monkeypatch):
+    """Looking for a Steam Frame runs on every refresh: if it fails, the Quest is still listed and
+    the failure is shown as a note, not in place of the headsets."""
+    quest = FakeQuest({0: profile_copy})
+
+    def broken(_setting):
+        raise ValueError("bad saved Frame address")
+    monkeypatch.setattr(mw, "discover_frame_targets", broken)
+    sf = FakeSteamFrame({})
+    w = mw.MainWindow(store=store, settings=settings, catalog_loader=small_catalog,
+                      runner=quest.runner, frame_runner=sf.runner(), workdir=tmp_path / "work")
+    qtbot.addWidget(w, before_close_func=_forget_edits)
+    w.refresh()
+    find_item(w.sources, "Cannot look for a Steam Frame: bad saved Frame address")
+    w.sources.setCurrentItem(find_exact(w.sources, "Profile 0"))
+    assert w.economy.money.value() == 7341

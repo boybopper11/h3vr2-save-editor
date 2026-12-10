@@ -14,7 +14,9 @@ jobs:
             asset: windows-x64
           - os: macos-latest
             asset: macos-universal2
-          - os: ubuntu-latest
+          # The oldest supported Ubuntu, not ubuntu-latest: a PyInstaller build only runs on
+          # systems whose glibc is at least as new as the one it was built on.
+          - os: ubuntu-22.04
             asset: linux-x64
     runs-on: ${{ matrix.os }}
     # QT_QPA_PLATFORM=offscreen is set for pytest only: the smoke tests below must load the
@@ -111,12 +113,64 @@ jobs:
         run: |
           cp -R LICENSE THIRD_PARTY.md README.md LICENSES dist/H3VR2SaveEditor/
           tar -C dist -czf "H3VR2SaveEditor-$VERSION-linux-x64.tar.gz" H3VR2SaveEditor
+      # The same folder as the tar.gz, installed to /opt with a menu entry. The app writes only to
+      # per-user folders (settings, adb download, backups, temp), so a read-only /opt is fine.
+      # Depends lists the Qt system libraries the smoke test above needed.
+      - name: Package .deb (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          DEBVER="${VERSION#v}"
+          ROOT="$RUNNER_TEMP/deb"
+          rm -rf "$ROOT"
+          mkdir -p "$ROOT/DEBIAN" "$ROOT/opt" "$ROOT/usr/bin" "$ROOT/usr/share/applications"
+          cp -R dist/H3VR2SaveEditor "$ROOT/opt/h3vr2-save-editor"
+          ln -s /opt/h3vr2-save-editor/H3VR2SaveEditor "$ROOT/usr/bin/h3vr2-save-editor"
+          cat > "$ROOT/usr/share/applications/h3vr2-save-editor.desktop" <<'EOF'
+          [Desktop Entry]
+          Type=Application
+          Name=H3VR2 Save Editor
+          Comment=Back up and edit H3VR2 single-player saves
+          Exec=h3vr2-save-editor
+          Icon=applications-games
+          Terminal=false
+          Categories=Game;Utility;
+          EOF
+          SIZE=$(du -sk "$ROOT/opt" | cut -f1)
+          cat > "$ROOT/DEBIAN/control" <<EOF
+          Package: h3vr2-save-editor
+          Version: $DEBVER
+          Section: games
+          Priority: optional
+          Architecture: amd64
+          Installed-Size: $SIZE
+          Maintainer: H3VR2 Save Editor contributors <noreply@github.com>
+          Homepage: https://github.com/${{ github.repository }}
+          Depends: libc6 (>= 2.35), libegl1, libgl1, libxkbcommon0, libxkbcommon-x11-0, libdbus-1-3, libfontconfig1, libxcb-cursor0, libxcb-icccm4, libxcb-image0, libxcb-keysyms1, libxcb-randr0, libxcb-render-util0, libxcb-shape0, libxcb-xinerama0
+          Recommends: adb
+          Suggests: openssh-client
+          Description: Single-player save editor and backup tool for H3VR2
+           Backs up, inspects and edits H3VR2 single-player saves on a Quest headset,
+           in Venture on this PC, or in a folder. Never touches run, score or stats data.
+           Not affiliated with RUST LTD.
+          EOF
+          find "$ROOT" -type d -exec chmod 755 {} +
+          dpkg-deb --root-owner-group --build "$ROOT" "H3VR2SaveEditor-$VERSION-linux-amd64.deb"
+          dpkg-deb --info "H3VR2SaveEditor-$VERSION-linux-amd64.deb"
+      - name: Install the .deb and smoke test the installed copy (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y "./H3VR2SaveEditor-$VERSION-linux-amd64.deb"
+          xvfb-run -a h3vr2-save-editor "--smoke-test=$RUNNER_TEMP/smoke-deb.txt"
+          grep -x ok "$RUNNER_TEMP/smoke-deb.txt"
+          desktop-file-validate /usr/share/applications/h3vr2-save-editor.desktop || true
+          sudo apt-get remove -y h3vr2-save-editor
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.asset }}
           path: |
             H3VR2SaveEditor-*.zip
             H3VR2SaveEditor-*.tar.gz
+            H3VR2SaveEditor-*.deb
   release:
     needs: build
     runs-on: ubuntu-latest

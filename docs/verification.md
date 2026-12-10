@@ -111,9 +111,18 @@ creates it), so the Scans tab was not tested.
 - Adding storage items of any kind other than capsules. Only a Health Capsule was added with the
   editor, so `ADDABLE_KINDS` stays `{"capsule"}`. The chip above went in through a test script,
   not the editor.
+- Which way up the Storage grid is. The editor draws rectMin row 0 at the bottom, because the
+  game's cell centre puts y = 0 below the page centre (research.md, Step 3). Nobody has compared
+  a page side by side with the game yet, so it could be mirrored (up/down or left/right). Where
+  an item lands in the save is right either way; only the picture would be flipped.
 - The Store, Home and LevelUnlock flags (see Observations).
 - Scans (Mark all scanned): needs a save that already has scan data.
 - Changing a gear slot to "(none)", and swapping a chest rig, belt or backpack whose pockets are
   empty.
 - Manual mode was checked by hand once, on a PC copy of slot 2.
+- Steam Frame (FramePort): contributed by ahward21 and tested by them; not tested here (no
+  Steam Frame). Its unit tests run against a fake SSH runner.
+- Venture saves: tested only against a copy of Venture's folder layout (taken from Venture's
+  source and a second editor that targets it), not a real Venture install. The running check
+  looks for a process named `venture-runtime`, also from Venture's source.
 - The macOS and Linux builds. Everything above ran on Windows.

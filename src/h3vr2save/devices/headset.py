@@ -25,7 +25,11 @@ _PROFILE = re.compile(r"^Profile(\d+)$")
 _VERSION = re.compile(r"versionName=(\S+)")
 
 
-class AdbError(RuntimeError):
+class DeviceError(RuntimeError):
+    pass
+
+
+class AdbError(DeviceError):
     pass
 
 
@@ -106,7 +110,58 @@ def _replace_retrying(src: Path, dst: Path) -> None:
             time.sleep(RENAME_DELAY)
 
 
-class Headset:
+class RemoteHeadset:
+    """Common base for headsets driven remotely (Quest over adb, Steam Frame over ssh)."""
+
+    serial: str
+    save_root: str = SAVE_ROOT
+
+    def _orphan_message(self, n: int, old: str) -> str:
+        return (f"refusing to replace Profile{n}: {old} exists on the headset. An earlier swap was "
+                f"interrupted and it may be the only copy of your real profile (Profile{n} may be "
+                f"missing or a fresh default). Pull or move it back by hand, then remove it, "
+                f"before pushing again")
+
+    def _format_swap_failure(self, n: int, rc: int, detail: str, target: str, fresh: str,
+                             old: str, stage: str, state_bits: str | None) -> str:
+        if rc == SWAP_ORPHAN:
+            return self._orphan_message(n, old)
+        head = f"swapping in Profile{n} failed (rc={rc}{': ' + detail if detail else ''}). "
+        if not state_bits and rc == SWAP_UNCHANGED:  # only the swap exits 10: nothing was changed
+            return (head + f"Nothing was changed: the existing profile (if any) was left "
+                    f"in place at {target}. The new copy remains in {fresh} and {stage} "
+                    f"on the headset")
+        if not state_bits and rc == SWAP_ROLLBACK_FAILED:
+            return (head + f"Profile{n} is NOT in place: your existing profile is only at "
+                    f"{old}. Do not launch the game; move {old} back to {target}")
+        if not state_bits:
+            return (head + f"The state on the headset is unknown: check {target} and "
+                    f"{old} (your existing profile is in one of them) and {fresh} "
+                    f"(the new copy) before launching the game")
+        live, has_old, has_new = (c == "1" for c in state_bits)
+        if not live and has_old:
+            return (head + f"Profile{n} is NOT in place: your existing profile is only at "
+                    f"{old}. Do not launch the game; move {old} back to {target}. The new "
+                    f"copy is " + (f"in {fresh}" if has_new else "missing"))
+        if live and has_new and not has_old:
+            return (head + f"The existing profile was left in place at {target}. The new "
+                    f"copy remains in {fresh} and {stage} on the headset")
+        if not live and not has_old and has_new and rc == SWAP_UNCHANGED:
+            return (head + f"Nothing was changed: Profile{n} did not exist on the headset. "
+                    f"The new copy remains in {fresh} and {stage}")
+        if live and not has_new:
+            return (head + f"{target} exists and the new copy is no longer in {fresh}, so "
+                    f"the new profile was probably moved in; verify it" +
+                    (f". The previous profile is still at {old}" if has_old else ""))
+        return (head + f"Unexpected state: {target} " + ("exists" if live else "missing") +
+                f", {old} " + ("exists" if has_old else "missing") +
+                f", {fresh} " + ("exists" if has_new else "missing") +
+                ". Check them by hand before launching the game")
+
+
+class Headset(RemoteHeadset):
+    save_root = SAVE_ROOT
+
     def __init__(self, run: Runner, serial: str):
         self._run = run
         self.serial = serial
@@ -186,50 +241,15 @@ class Headset:
         found = (_ORPHAN.match(line.strip()) for line in out.splitlines())
         return sorted(int(m.group(1)) for m in found if m)
 
-    def _orphan_message(self, n: int, old: str) -> str:
-        return (f"refusing to replace Profile{n}: {old} exists on the headset. An earlier swap was "
-                f"interrupted and it may be the only copy of your real profile (Profile{n} may be "
-                f"missing or a fresh default). Pull or move it back by hand, then remove it, "
-                f"before pushing again")
-
     def _swap_failure(self, n: int, rc: int, detail: str, target: str, fresh: str,
                       old: str) -> AdbError:
         """Build the error for a failed swap from what is actually on the headset now."""
         if rc == SWAP_ORPHAN:
             return AdbError(self._orphan_message(n, old))
-        head = f"swapping in Profile{n} failed (rc={rc}{': ' + detail if detail else ''}). "
         prc, pout, _ = self._shell(_state_probe(target, old, fresh))
         m = _STATE.search(pout) if prc == 0 else None
-        if not m and rc == SWAP_UNCHANGED:  # only the script exits 10: nothing was changed
-            return AdbError(head + f"Nothing was changed: the existing profile (if any) was left "
-                            f"in place at {target}. The new copy remains in {fresh} and {STAGE} "
-                            f"on the headset")
-        if not m and rc == SWAP_ROLLBACK_FAILED:
-            return AdbError(head + f"Profile{n} is NOT in place: your existing profile is only at "
-                            f"{old}. Do not launch the game; move {old} back to {target}")
-        if not m:
-            return AdbError(head + f"The state on the headset is unknown: check {target} and "
-                            f"{old} (your existing profile is in one of them) and {fresh} "
-                            f"(the new copy) before launching the game")
-        live, has_old, has_new = (c == "1" for c in m.group(1))
-        if not live and has_old:
-            return AdbError(head + f"Profile{n} is NOT in place: your existing profile is only at "
-                            f"{old}. Do not launch the game; move {old} back to {target}. The new "
-                            f"copy is " + (f"in {fresh}" if has_new else "missing"))
-        if live and has_new and not has_old:
-            return AdbError(head + f"The existing profile was left in place at {target}. The new "
-                            f"copy remains in {fresh} and {STAGE} on the headset")
-        if not live and not has_old and has_new and rc == SWAP_UNCHANGED:
-            return AdbError(head + f"Nothing was changed: Profile{n} did not exist on the headset. "
-                            f"The new copy remains in {fresh} and {STAGE}")
-        if live and not has_new:
-            return AdbError(head + f"{target} exists and the new copy is no longer in {fresh}, so "
-                            f"the new profile was probably moved in; verify it" +
-                            (f". The previous profile is still at {old}" if has_old else ""))
-        return AdbError(head + f"Unexpected state: {target} " + ("exists" if live else "missing") +
-                        f", {old} " + ("exists" if has_old else "missing") +
-                        f", {fresh} " + ("exists" if has_new else "missing") +
-                        ". Check them by hand before launching the game")
+        return AdbError(self._format_swap_failure(
+            n, rc, detail, target, fresh, old, STAGE, m.group(1) if m else None))
 
     def pull_profile(self, n: int, dest: Path) -> Path:
         """Pull Profile<n> into dest (creating it); returns dest/Profile<n>.
