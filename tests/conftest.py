@@ -53,6 +53,25 @@ def profile_unopened_page(tmp_path) -> Path:
 
 
 @pytest.fixture(autouse=True)
+def no_real_wiki(tmp_path_factory, monkeypatch):
+    """Tests never go online or touch the real picture cache: a wiki request fails as if offline
+    (unless a test supplies its own fake), and the cache is an empty temp folder."""
+    from h3vr2save import wiki
+
+    def offline(url):
+        raise wiki.WikiError("tests never go online")
+
+    class NoOpener:
+        def open(self, *a, **k):
+            raise AssertionError("a test tried to reach the real wiki")
+    monkeypatch.setattr(wiki, "_real_http_get", wiki.http_get, raising=False)  # for its own tests
+    monkeypatch.setattr(wiki, "http_get", offline)
+    monkeypatch.setattr(wiki, "_opener", NoOpener())
+    cache = tmp_path_factory.mktemp("wiki-cache")
+    monkeypatch.setattr("h3vr2save.ui.wiki_tab.wiki_cache_dir", lambda: cache)
+
+
+@pytest.fixture(autouse=True)
 def no_real_venture(tmp_path_factory, monkeypatch):
     """Tests never look in this computer's real Venture folder: its data root is an empty temp
     folder unless a test points VENTURE_DATA_DIR elsewhere."""

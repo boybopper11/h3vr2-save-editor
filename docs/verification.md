@@ -115,6 +115,9 @@ creates it), so the Scans tab was not tested.
   game's cell centre puts y = 0 below the page centre (research.md, Step 3). Nobody has compared
   a page side by side with the game yet, so it could be mirrored (up/down or left/right). Where
   an item lands in the save is right either way; only the picture would be flipped.
+- Wiki tab pictures: loaded from wiki.h3vr2.com only when run from source on Windows. The
+  packaged macOS and Linux builds have not fetched a picture yet (they fall back to the Retry
+  note if they cannot).
 - The Store, Home and LevelUnlock flags (see Observations).
 - Scans (Mark all scanned): needs a save that already has scan data.
 - Changing a gear slot to "(none)", and swapping a chest rig, belt or backpack whose pockets are

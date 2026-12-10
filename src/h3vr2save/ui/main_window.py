@@ -39,6 +39,7 @@ from .inventory_tab import InventoryTab
 from .manual_dialog import ManualModeDialog
 from .restore_dialog import RestoreDialog, RestoreTarget
 from .settings import AppSettings, SettingsDialog, offer_adb_download, ssh_known_hosts
+from .wiki_tab import WikiTab
 from .sources import (BackupSource, FolderSource, HeadsetInfo, HeadsetSource, SourcesPanel,
                       listing_frames, listing_headsets, listing_venture, orphan_text)
 from .scans_tab import ScansTab
@@ -265,6 +266,11 @@ class MainWindow(QMainWindow):
             self.tabs.addTab(widget, title)  # "&&" shows a literal "&"
             self._titles[widget] = title
             widget.edited.connect(self._on_edited)
+        # Not a save tab: it only reads the catalog, and hands "Add to storage…" to Storage.
+        self.wiki = WikiTab(self.settings)
+        self.wiki.can_store = self.storage.can_start_placing
+        self.wiki.add_to_storage.connect(self._add_from_wiki)
+        self.tabs.addTab(self.wiki, "Wiki")
 
         self.banner = QLabel("")
         self.banner.setWordWrap(True)
@@ -335,6 +341,13 @@ class MainWindow(QMainWindow):
         read_only = busy or self.profile is None or isinstance(self.source, BackupSource)
         for w in self._tab_widgets():
             w.set_read_only(read_only)
+        self.wiki.update_actions()
+
+    def _add_from_wiki(self, item_id: str) -> None:
+        item = self.catalog.by_id(item_id) if self.catalog is not None else None
+        if item is not None and self.storage.can_start_placing(item):
+            self.tabs.setCurrentWidget(self.storage)
+            self.storage.start_placing(item)
 
     def _begin(self) -> None:
         self._busy += 1
@@ -617,6 +630,7 @@ class MainWindow(QMainWindow):
                missing: frozenset[str]) -> None:
         self.source, self.profile, self.catalog = src, p, cat
         self._version, self._missing = version, frozenset(missing)
+        self.wiki.set_catalog(cat)
         loads = {"economy": lambda: self.economy.load(p), "progress": lambda: self.progress.load(p),
                  "spawner": lambda: self.spawner.load(p, cat),
                  "flags": lambda: self.flags.load(p, cat), "storage": lambda: self.storage.load(p, cat),
@@ -650,6 +664,7 @@ class MainWindow(QMainWindow):
         """Show no save at all."""
         self.source, self.profile, self.catalog = None, None, None
         self._version, self._missing = None, frozenset()
+        self.wiki.set_catalog(None)
         for tab in self._tab_widgets():
             tab.unload()
             i = self.tabs.indexOf(tab)
@@ -771,6 +786,7 @@ class MainWindow(QMainWindow):
         if self._busy:
             return
         if SettingsDialog(self.settings, self).exec():
+            self.wiki.pictures_changed()
             if not self._store_fixed:
                 self.store = BackupStore(self.settings.effective_backup_root())
             self.refresh()

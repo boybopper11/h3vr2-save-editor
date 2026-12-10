@@ -290,9 +290,14 @@ class InventoryTab(QWidget):
         if item is not None:
             self.start_placing(item)
 
+    def can_start_placing(self, item: CatalogItem) -> bool:
+        """A save with storage pages is open, it is not read-only, and item may be added."""
+        return (self.profile is not None and not self._read_only and self.page_count() > 0
+                and can_add(item))
+
     def start_placing(self, item: CatalogItem) -> None:
         """Enter placing mode for item: the next click on a grid cell adds it there."""
-        if self.profile is None or self._read_only or not can_add(item):
+        if not self.can_start_placing(item):
             return
         self._clear_ghost()
         self.placing = item

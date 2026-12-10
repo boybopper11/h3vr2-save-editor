@@ -1,11 +1,13 @@
-"""App settings (adb path, backup folder), the settings dialog and the adb download offer."""
+"""App settings (adb path, backup folder, wiki pictures), the settings dialog and the adb
+download offer."""
 from __future__ import annotations
 
 from pathlib import Path
 from typing import Callable
 
 from PySide6.QtCore import QSettings, QStandardPaths
-from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QHBoxLayout,
+from PySide6.QtWidgets import (QCheckBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout,
+                               QHBoxLayout,
                                QLabel, QLineEdit, QMessageBox, QProgressDialog, QPushButton,
                                QWidget)
 
@@ -64,6 +66,15 @@ class AppSettings:
     def frame_key_path(self, value: str) -> None:
         self._set("frame_key_path", value)
 
+    @property
+    def wiki_pictures(self) -> bool:
+        """The user turned on item pictures from the H3VR2 Wiki (off until they do)."""
+        return self._get("wiki_pictures") == "1"
+
+    @wiki_pictures.setter
+    def wiki_pictures(self, on: bool) -> None:
+        self._set("wiki_pictures", "1" if on else "")
+
     def effective_backup_root(self) -> Path:
         return Path(self.backup_root) if self.backup_root else default_root()
 
@@ -72,6 +83,12 @@ def ssh_known_hosts() -> Path:
     """Where Steam Frame SSH host keys are pinned for this app."""
     base = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppLocalDataLocation)
     return Path(base or Path.home() / ".h3vr2save") / "ssh" / "known_hosts"
+
+
+def wiki_cache_dir() -> Path:
+    """Where pictures from the H3VR2 Wiki are kept: the app's own cache folder."""
+    base = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.CacheLocation)
+    return Path(base or Path.home() / ".h3vr2save" / "cache") / "wiki"
 
 
 def adb_download_dir() -> Path:
@@ -167,6 +184,12 @@ class SettingsDialog(QDialog):
         form.addRow(QLabel("Every save and restore first copies what it replaces into the "
                            "backup folder."))
 
+        self.wiki_pictures = QCheckBox("Load item pictures from the H3VR2 Wiki (wiki.h3vr2.com)")
+        self.wiki_pictures.setChecked(settings.wiki_pictures)
+        self.wiki_pictures.setToolTip("Used by the Wiki tab. Only the item's game id or name is "
+                                      "sent; pictures are kept in this computer's cache folder.")
+        form.addRow("Wiki tab:", self.wiki_pictures)
+
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok
                                    | QDialogButtonBox.StandardButton.Cancel)
         buttons.accepted.connect(self._accept)
@@ -214,4 +237,5 @@ class SettingsDialog(QDialog):
         self._settings.frame_address = frame_addr
         self._settings.frame_key_path = frame_key
         self._settings.backup_root = self.backups.text().strip()
+        self._settings.wiki_pictures = self.wiki_pictures.isChecked()
         self.accept()

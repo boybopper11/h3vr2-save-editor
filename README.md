@@ -123,6 +123,19 @@ Economy, Experience, VendOS, Flags, Inventory, Cosmetics, ScanData, Stores and P
 - **Scans:** which WienRpedia entries are scanned, with **Mark all scanned**.
 - **Story NPCs:** on Base & Levels, whether Canned Meat has been rescued and shows in the hub.
 
+## Wiki tab
+
+The **Wiki** tab lists every item in the open save's catalog by category, with a search box.
+Click an item to see its type, grid size, whether it can be unlocked in the VendO spawner or
+stored, and its game id. **Open on the H3VR2 Wiki** opens its page in your browser, and
+**Add to storage…** switches to the Storage tab so you can click where it goes.
+
+Item pictures come from the community [H3VR2 Wiki](https://wiki.h3vr2.com). They are off until
+you click **Load pictures** in the tab (or turn them on in **Settings**). Only each item's game
+id or name is sent to wiki.h3vr2.com, only pictures on screen are loaded, and they are kept in
+this computer's cache folder, and nothing is fetched while another tab is open. Apart from this,
+the adb download you agree to and connecting to your headset, the app does not go online.
+
 ## Backups and restoring
 
 Backups go to `<Documents>/My Games/H3VR2_SaveBackups` (you can choose another folder in
