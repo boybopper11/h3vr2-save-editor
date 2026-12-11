@@ -204,7 +204,7 @@ Pushing a tag like `v0.1.0` builds and attaches the three packages to a GitHub R
 
 ## Credits
 
-**[buizness](https://github.com/buizness)**, for the Venture edition:
+**[buizness](https://github.com/buizness)(Discord : buizness.)**, for the Venture edition:
 **[h3vr2-save-editor-pcvr-only-venture](https://github.com/buizness/h3vr2-save-editor-pcvr-only-venture)**
 (MIT). It is a separate project, not a GitHub fork of this one, so it does not show up in this
 repository's forks; it is a single-file editor for H3VR2 saves in Venture on PC. From it:
