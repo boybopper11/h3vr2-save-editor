@@ -22,7 +22,7 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Callable, Mapping
 
-from .headset import PACKAGE
+from .headset import is_game_package
 
 RUNTIME_NAMES = frozenset({"venture-runtime.exe", "venture-runtime"})
 
@@ -83,7 +83,7 @@ def find_saves(roots: list[Path] | None = None) -> list[VentureSave]:
             for account in _dirs(users):
                 for pkg in _dirs(account):
                     name, _, pin = pkg.name.partition("@")
-                    if name != PACKAGE:
+                    if not is_game_package(name):
                         continue
                     save_root = pkg / "external-data" / "files" / "SaveData"
                     if save_root.is_dir() and not save_root.is_symlink():

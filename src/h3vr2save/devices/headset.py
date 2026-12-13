@@ -17,8 +17,29 @@ from pathlib import Path
 from ..backups import copier
 from .adb import Runner
 
-PACKAGE = "com.rustltd.h3vr2"
+PACKAGE = "com.rustltd.h3vr2"  # the game's original package name
 SAVE_ROOT = f"/sdcard/Android/data/{PACKAGE}/files/SaveData"
+# Newer installs may use the same name with a prefix (reported: "mr.com.rustltd.h3vr2"). Any
+# installed package that is the original name, or ends in "." + it, is the game.
+_GAME_PACKAGE = re.compile(r"^(?:[A-Za-z0-9_]+\.)*" + re.escape(PACKAGE) + r"$")
+
+
+def is_game_package(name: str) -> bool:
+    return bool(_GAME_PACKAGE.match(name))
+
+
+def save_root_for(package: str) -> str:
+    return f"/sdcard/Android/data/{package}/files/SaveData"
+
+
+def game_packages(listing: str) -> list[str]:
+    """Every installed package in `pm list packages` output that is the game: the original
+    name or a prefixed one. Sorted, prefixed (newer) names first."""
+    names = {line.strip()[len("package:"):] for line in listing.splitlines()
+             if line.strip().startswith("package:")}
+    return sorted((n for n in names if is_game_package(n)), key=lambda n: (n == PACKAGE, n))
+
+
 STAGE = "/data/local/tmp/h3vr2save_stage"
 
 _PROFILE = re.compile(r"^Profile(\d+)$")
@@ -160,11 +181,36 @@ class RemoteHeadset:
 
 
 class Headset(RemoteHeadset):
-    save_root = SAVE_ROOT
-
     def __init__(self, run: Runner, serial: str):
         self._run = run
         self.serial = serial
+        self._package: str | None = None
+
+    @property
+    def package(self) -> str:
+        """The game's package name on this headset, looked up once so one operation never mixes
+        two names (with no game installed it is the original name). When more than one name is
+        installed, the first one that has save profiles wins, else the newest name."""
+        if self._package is None:
+            rc, out, err = self._shell("pm list packages rustltd.h3vr2")
+            if rc != 0:
+                raise AdbError(f"cannot list installed apps: {(err or out).strip()}")
+            found = game_packages(out)
+            if not found:
+                found = [PACKAGE]
+            if len(found) > 1:
+                for name in found:
+                    q = shlex.quote(save_root_for(name))
+                    _, ls, _ = self._shell(f"ls {q} 2>/dev/null")
+                    if any(_PROFILE.match(x.strip()) for x in ls.splitlines()):
+                        found = [name]
+                        break
+            self._package = found[0]
+        return self._package
+
+    @property
+    def save_root(self) -> str:  # type: ignore[override]
+        return save_root_for(self.package)
 
     def _adb(self, *args: str, timeout: float = 120) -> tuple[int, str, str]:
         rc, out, err = self._run(["-s", self.serial, *args], timeout)
@@ -174,25 +220,25 @@ class Headset(RemoteHeadset):
         return self._adb("shell", command, timeout=timeout)
 
     def game_version(self) -> str | None:
-        _, out, _ = self._shell(f"dumpsys package {PACKAGE} | grep versionName")
+        _, out, _ = self._shell(f"dumpsys package {self.package} | grep versionName")
         m = _VERSION.search(out)
         return m.group(1) if m else None
 
     def game_installed(self) -> bool:
-        rc, out, _ = self._shell(f"pm path {PACKAGE}")
+        rc, out, _ = self._shell(f"pm path {self.package}")
         return rc == 0 and "package:" in out
 
     def is_game_running(self) -> bool:
         """True if the game process exists. Raises AdbError when that cannot be determined
         (offline/unauthorized device, timeout, ...) so callers refuse to write."""
-        rc, out, err = self._shell(f"pidof {PACKAGE}")
+        rc, out, err = self._shell(f"pidof {self.package}")
         if rc == 0 and re.search(r"\d", out) and "not found" not in out:
             return True
         if _pidof_missing(rc, out, err):
             rc, ps, err = self._shell("ps -A")
             if rc != 0:
                 raise AdbError(f"cannot tell whether the game is running: {(err or ps).strip()}")
-            return any(line.split()[-1:] == [PACKAGE] for line in ps.splitlines())
+            return any(line.split()[-1:] == [self.package] for line in ps.splitlines())
         if rc in (0, 1) and not out.strip() and not err.strip():
             return False  # pidof ran and found nothing
         raise AdbError(f"cannot tell whether the game is running (rc={rc}): {(err or out).strip()}")
@@ -200,7 +246,7 @@ class Headset(RemoteHeadset):
     def profiles(self) -> list[int]:
         """Profile numbers on the headset. A missing SaveData folder means none; any other adb
         failure raises AdbError (it must not look like 'no profiles')."""
-        rc, out, err = self._shell(f"ls {shlex.quote(SAVE_ROOT)}")
+        rc, out, err = self._shell(f"ls {shlex.quote(self.save_root)}")
         if rc != 0:
             # Only the device's own "ls: <path>: No such file or directory" (rc 1) means none;
             # adb/runner failures ("error: ...", "cannot run adb: [Errno 2] No such file...") raise.
@@ -213,7 +259,7 @@ class Headset(RemoteHeadset):
     def locked_profiles(self) -> list[int]:
         """Profile numbers whose folder adb may not open ("Permission denied"). A missing
         SaveData folder means none; any other adb failure raises AdbError."""
-        q = shlex.quote(SAVE_ROOT)
+        q = shlex.quote(self.save_root)
         rc, out, err = self._shell(
             f"cd {q} || exit 0; for d in Profile*; do [ -d \"$d\" ] || continue; "
             f"e=$(ls \"$d/\" 2>&1 >/dev/null) || echo \"h3vr2save-locked $d $e\"; done")
@@ -224,7 +270,7 @@ class Headset(RemoteHeadset):
 
     def _refuse_if_locked(self, n: int) -> None:
         """Raise ProfileLockedError when adb may not open Profile<n>."""
-        rc, out, err = self._shell(f"ls {shlex.quote(f'{SAVE_ROOT}/Profile{n}')}/")
+        rc, out, err = self._shell(f"ls {shlex.quote(f'{self.save_root}/Profile{n}')}/")
         if rc != 0 and _DENIED.search(err + out):
             raise ProfileLockedError(locked_text(n))
 
@@ -233,7 +279,7 @@ class Headset(RemoteHeadset):
         earlier swap was interrupted and that folder may be the only copy of the real profile
         (Profile<N> itself may be missing, or be a fresh default the game wrote since). Pushing
         Profile<N> is refused while it exists. Any adb failure raises AdbError."""
-        rc, out, err = self._shell(f"ls -a {shlex.quote(SAVE_ROOT)}")
+        rc, out, err = self._shell(f"ls -a {shlex.quote(self.save_root)}")
         if rc != 0:
             if rc == 1 and re.search(r"^ls: .*no such file", (err + out).strip(), re.I):
                 return []
@@ -264,7 +310,7 @@ class Headset(RemoteHeadset):
         dest.mkdir(parents=True, exist_ok=True)
         tmp = Path(tempfile.mkdtemp(prefix=".pull-", dir=dest))
         try:
-            rc, out, err = self._adb("pull", f"{SAVE_ROOT}/Profile{n}", str(tmp), timeout=600)
+            rc, out, err = self._adb("pull", f"{self.save_root}/Profile{n}", str(tmp), timeout=600)
             if rc != 0:
                 raise AdbError(f"pull of Profile{n} failed: {(err or out).strip()}")
             pulled = tmp / f"Profile{n}"
@@ -299,9 +345,9 @@ class Headset(RemoteHeadset):
                 clean = Path(t) / src.name
                 copier.copy_tree(src, clean)
                 return self.push_profile(clean, n)
-        target = f"{SAVE_ROOT}/Profile{n}"
-        fresh = f"{SAVE_ROOT}/.Profile{n}.h3vr2save_new"
-        old = f"{SAVE_ROOT}/.Profile{n}.h3vr2save_old"
+        target = f"{self.save_root}/Profile{n}"
+        fresh = f"{self.save_root}/.Profile{n}.h3vr2save_new"
+        old = f"{self.save_root}/.Profile{n}.h3vr2save_old"
         staged = f"{STAGE}/{src.name}"
         q = shlex.quote
         if n in self.orphaned_profiles():
@@ -329,7 +375,7 @@ class Headset(RemoteHeadset):
         """md5 of every file in Profile<n>, keyed by path relative to it (forward slashes). OS
         metadata files (copier.is_os_metadata) are left out, as copier.md5s leaves them out."""
         rc, out, err = self._shell(
-            f"cd {shlex.quote(f'{SAVE_ROOT}/Profile{n}')} && find . -type f -exec md5sum {{}} +")
+            f"cd {shlex.quote(f'{self.save_root}/Profile{n}')} && find . -type f -exec md5sum {{}} +")
         if rc != 0:
             if _DENIED.search(err + out):
                 raise ProfileLockedError(locked_text(n))

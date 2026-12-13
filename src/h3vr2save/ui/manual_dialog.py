@@ -20,7 +20,8 @@ INTRO = (
     "Edit a save stored on this computer instead of on a headset. Choose a save file "
     f"(any {SUFFIX} file in a footlong.base folder), a Profile folder, or the SaveData folder "
     "that holds them; or paste its path below.\n\n"
-    "On the Quest the saves are in Android/data/com.rustltd.h3vr2/files/SaveData. Copy the "
+    "On the Quest the saves are in Android/data/com.rustltd.h3vr2/files/SaveData (newer installs "
+    "may use a longer name ending in com.rustltd.h3vr2, such as mr.com.rustltd.h3vr2). Copy the "
     "whole Profile folder to this computer, edit it here, then copy it back with the game closed. "
     "The folder is backed up before every save, and saves with a run in progress (or that never "
     "did a run) are still refused.")

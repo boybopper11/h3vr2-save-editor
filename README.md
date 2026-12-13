@@ -57,7 +57,9 @@ When no headset is detected, or H3VR2 isn't installed on it, the left panel offe
 edit a save on this computer…**. Choose a save file (any `.json.gz` in a `footlong.base` folder),
 a `Profile<N>` folder (a renamed copy works too), or the `SaveData` folder that holds them, or paste
 its path. A single save file opens its whole Profile folder, because the run checks need the
-files next to it. On the Quest the saves are in `Android/data/com.rustltd.h3vr2/files/SaveData`:
+files next to it. On the Quest the saves are in `Android/data/com.rustltd.h3vr2/files/SaveData`
+(newer installs may use a longer folder name ending in `com.rustltd.h3vr2`, such as
+`mr.com.rustltd.h3vr2`; the editor finds either on a connected headset and in Venture):
 copy the whole Profile folder over, edit it, then copy it back with the game closed.
 
 **"Can't be read over adb (permission denied)".** On some installs, for example after the saves

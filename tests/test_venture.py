@@ -178,3 +178,11 @@ def test_restore_into_venture(vdata, running, tmp_path):
     backup = _backup_of(FIXTURES / "Profile0", store)
     result = service.restore(backup, save_root(vdata), 0, store)
     assert result.ok and result.backup is not None  # the live slot was backed up first
+
+
+def test_find_saves_accepts_prefixed_package_name(tmp_path):
+    """Newer installs may name the game with a prefix, e.g. mr.com.rustltd.h3vr2."""
+    data = tmp_path / "Venture"
+    (save_root(data, "111", f"mr.{PKG}") / "Profile0").mkdir(parents=True)
+    (save_root(data, "111", f"{PKG}x") / "Profile0").mkdir(parents=True)  # look-alike: ignored
+    assert find_saves([data]) == [VentureSave("111", None, save_root(data, "111", f"mr.{PKG}"))]

@@ -52,6 +52,11 @@ def test_every_call_has_serial(tmp_path):
     assert all(c[:2] == ["-s", SERIAL] for c in run.calls), run.calls
 
 
+def _dev(run):
+    """The calls a test is about: everything except the one lookup of the game's package name."""
+    return [c for c in run.calls if "pm list packages" not in " ".join(c)]
+
+
 class _PullRunner(FakeRunner):
     """FakeRunner whose `adb pull` creates the pulled folder, like the real thing."""
 
@@ -155,7 +160,7 @@ def test_game_version_and_installed():
 def test_profiles():
     run = FakeRunner().on("ls ", out="Profile0\nProfile2\n")
     assert Headset(run, SERIAL).profiles() == [0, 2]
-    assert SAVES in run.calls[0][-1]
+    assert SAVES in _dev(run)[0][-1]
     run = FakeRunner().on("ls ", out="Profile10\r\nProfile2\r\nreadme.txt\r\nProfileX\r\n")
     assert Headset(run, SERIAL).profiles() == [2, 10]
     run = FakeRunner().on("ls ", rc=1, err="ls: /sdcard/x: No such file or directory")
@@ -178,7 +183,7 @@ def test_remote_md5s():
     assert Headset(run, SERIAL).remote_md5s(1) == {
         "footlong.base/Economy.json.gz": "d41d8cd98f00b204e9800998ecf8427e",
         "footlong.base/sub dir/Inventory.json.gz": "0cc175b9c0f1b6a831c399e269772661"}
-    assert f"{SAVES}/Profile1" in run.joined()[0]
+    assert f"{SAVES}/Profile1" in " ".join(_dev(run)[0])
 
 
 def test_pull_profile(tmp_path):
@@ -186,8 +191,8 @@ def test_pull_profile(tmp_path):
     dest = tmp_path / "CLAUDE CODE PROJECTS"
     got = Headset(run, SERIAL).pull_profile(2, dest)
     assert got == dest / "Profile2" and (got / "footlong.base").is_dir()
-    assert len(run.calls) == 1 and run.calls[0][:4] == ["-s", SERIAL, "pull", f"{SAVES}/Profile2"]
-    assert run.calls[0][4] != str(dest)  # pulls into a fresh temp folder, then moves it
+    assert len(_dev(run)) == 1 and _dev(run)[0][:4] == ["-s", SERIAL, "pull", f"{SAVES}/Profile2"]
+    assert _dev(run)[0][4] != str(dest)  # pulls into a fresh temp folder, then moves it
     assert sorted(p.name for p in dest.iterdir()) == ["Profile2"]  # temp folder is gone
     with pytest.raises(AdbError):
         Headset(FakeRunner().on("pull", rc=1, err="remote object does not exist"), SERIAL
@@ -349,7 +354,7 @@ def test_push_refuses_when_orphaned_old_profile_exists(tmp_path):
     with pytest.raises(AdbError, match=r"\.Profile0\.h3vr2save_old"):
         Headset(run, SERIAL).push_profile(src, 0)
     assert not any("push" in c or "mv " in c or "rm " in c for c in run.joined())
-    assert len(run.calls) == 1
+    assert len(_dev(run)) == 1
 
 
 def test_push_refuses_when_swap_script_finds_orphan(tmp_path):
@@ -373,7 +378,7 @@ def test_orphaned_profiles(tmp_path):
     run = FakeRunner().on("ls -a", rc=1, err="error: device offline")
     with pytest.raises(AdbError):
         Headset(run, SERIAL).push_profile(_profile_src(tmp_path), 0)
-    assert len(run.calls) == 1
+    assert len(_dev(run)) == 1
 
 
 def _swap_tree(tmp_path):
@@ -738,3 +743,53 @@ def test_remote_md5s_of_locked_profile():
     run = FakeRunner().on("md5sum", rc=2, err=f"/system/bin/sh: cd: {SAVES}/Profile2: Permission denied")
     with pytest.raises(headset.ProfileLockedError):
         Headset(run, SERIAL).remote_md5s(2)
+
+
+NEW = f"mr.{PACKAGE}"
+NEW_SAVES = f"/sdcard/Android/data/{NEW}/files/SaveData"
+
+
+def test_game_packages_matches_original_and_prefixed_names_only():
+    listing = (f"package:{PACKAGE}\npackage:{NEW}\r\npackage:{PACKAGE}x\n"
+               f"package:x{PACKAGE}\npackage:com.h3vr2mods.manager\n")
+    assert headset.game_packages(listing) == [NEW, PACKAGE]
+    assert headset.game_packages("package:com.other\n") == []
+
+
+def test_prefixed_package_is_used_for_every_path(tmp_path):
+    run = (_PullRunner()
+           .on("pm list packages", out=f"package:{NEW}\n")
+           .on("pm path", out=f"package:/data/app/{NEW}/base.apk\n")
+           .on("dumpsys", out="    versionName=20261210B\n")
+           .on("pidof", out="")
+           .on("ls ", out="Profile0\n"))
+    h = Headset(run, SERIAL)
+    assert h.package == NEW and h.save_root == NEW_SAVES
+    assert h.game_version() == "20261210B" and h.game_installed() and h.profiles() == [0]
+    h.is_game_running(), h.pull_profile(0, tmp_path / "pulled"), h.push_profile(_profile_src(tmp_path), 0)
+    joined = run.joined()
+    assert sum("pm list packages" in c for c in joined) == 1  # looked up once
+    assert not any(f"data/{PACKAGE}/" in c or c.endswith(f" {PACKAGE}") for c in joined), joined
+    assert any(NEW_SAVES in c for c in joined) and any(f"pidof {NEW}" in c for c in joined)
+
+
+def test_both_names_installed_prefers_the_one_with_saves():
+    run = (FakeRunner()
+           .on("pm list packages", out=f"package:{PACKAGE}\npackage:{NEW}\n")
+           .on(f"ls '{NEW_SAVES}'", out="")
+           .on(f"ls {NEW_SAVES}", out="")
+           .on(f"ls {SAVES}", out="Profile0\n"))
+    assert Headset(run, SERIAL).package == PACKAGE
+    run = FakeRunner().on("pm list packages", out=f"package:{PACKAGE}\npackage:{NEW}\n")
+    assert Headset(run, SERIAL).package == NEW  # neither has saves: the newer name
+
+
+def test_no_game_installed_keeps_the_original_name():
+    h = Headset(FakeRunner(), SERIAL)
+    assert h.package == PACKAGE and h.save_root == SAVES
+
+
+def test_package_lookup_failure_raises():
+    run = FakeRunner().on("pm list packages", rc=1, err="error: device offline")
+    with pytest.raises(AdbError):
+        Headset(run, SERIAL).profiles()
