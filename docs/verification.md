@@ -108,15 +108,12 @@ creates it), so the Scans tab was not tested.
 
 ## Not tested in-game
 
-- Adding storage items of any kind other than capsules. Only a Health Capsule was added with the
-  editor and checked in-game. Since 0.2.0 any storable item can be added, marked experimental in
-  the app; they go in with no extra parts. The chip above went in through a test script.
-- Moving stored items (0.2.0). Only rectMin and position change, position by 0.1 per cell; not
-  yet checked in-game, and it relies on the grid orientation below.
-- Which way up the Storage grid is. The editor draws rectMin row 0 at the bottom, because the
-  game's cell centre puts y = 0 below the page centre (research.md, Step 3). Nobody has compared
-  a page side by side with the game yet, so it could be mirrored (up/down or left/right). Where
-  an item lands in the save is right either way; only the picture would be flipped.
+- Adding storage items of kinds other than a wearable. 2026-12-13: a non-capsule **wearable**
+  passes (see below). Firearms and containers are still untested: the app says a gun goes in with
+  no magazine and a bag is empty. Before that, only a Health Capsule had been checked.
+- Moving stored items: done, 2026-12-13, see below.
+- Which way up the Storage grid is: the vertical axis is confirmed, the horizontal one is
+  mirrored. See below.
 - Wiki tab pictures: loaded from wiki.h3vr2.com only when run from source on Windows. The
   packaged macOS and Linux builds have not fetched a picture yet (they fall back to the Retry
   note if they cannot).
@@ -135,3 +132,99 @@ creates it), so the Scans tab was not tested.
   the packaged Windows, macOS or Linux builds yet. On macOS the system font is larger, so tabs
   and buttons may need a size check.
 - The macOS and Linux builds. Everything above ran on Windows.
+
+## Writer integrity (offline, 2026-12-13)
+
+Run because of reports of the game crashing or freezing when loading a save after a newer game
+version was installed. `tests/test_save_integrity.py` holds these checks; they need no headset.
+
+- **No edit, no write.** A save opened and saved with nothing changed writes no files and leaves
+  all 17 files byte for byte identical. Only a file that was really edited is ever re-encoded; the
+  others keep their original gzip bytes.
+- **One field, one field.** A single-value edit changes exactly that path: the whole JSON envelope
+  is compared with a type-strict diff (int, float and bool kept apart), and no other file is
+  touched. Done for every writable file that has an integer field (7 of the 9; `ScanData` and
+  `VendOS` have none, so they are edited through other calls).
+- **No new files.** With `VendOS.json.gz` deleted, `set_unlocks` raises and writes nothing, so the
+  editor cannot create VendOS or ScanData.
+- **Stable on a second pass.** Reopening a save the editor itself wrote and saving it again writes
+  nothing, and the same edit run twice produces identical bytes (gzip is written with mtime 0).
+
+What this rules out is the editor mangling data it did not mean to change. What is left for those
+reports is the game changing its save format, the files reaching the device in a way the game
+refuses, or ids the running build has no data for.
+
+**Not checkable yet:** the shipped catalogs stop at 20261203O, while the store build is a later
+version, so the ids inside a save cannot be checked against the build the reporters are running.
+
+## Transport: does the game load files adb wrote? (2026-12-13, game 20261204F)
+
+Asked because of reports of the game crashing or freezing when loading a save after a profile
+folder was copied onto the headset from a computer. The owner's Quest 3 over USB, Android 14
+(SDK 34), game 20261204F, with the full `SaveData` folder pulled to the PC first (48 files, md5s
+recorded) and nothing written during the test.
+
+The three slots already held what the test needed, so it took one launch and no writes:
+
+| Slot | Files' group | Who wrote it | Content |
+|---|---|---|---|
+| Profile0 | `1078` ext_data_rw | the game | money 800,332, level 250, 81 storage items |
+| Profile2 | `1078` ext_data_rw | the game | money 495,125, 672 unlocks, 484 storage items |
+| Profile1 | `2000` shell | **adb** | a copy of Profile0 |
+
+`Profile1.appowned`, beside them, is owned by the game's own uid and unreadable to adb: the
+leftover of an earlier experiment that renamed the game's folder aside and pushed a copy in.
+
+In game, both slots holding the 800,332 save appeared as normal saves and **both loaded**.
+
+**Result:** a profile folder written entirely by adb is readable by the game on this build. The
+transport explanation does not hold on its own, so the post-update reports need another cause.
+
+Not covered by this test: the newer build the reporters run, and other ways a folder reaches the
+device (the Mod Manager's install path, extracting a ZIP on the device, an MTP copy).
+
+## 0.2.0 behaviour in game (2026-12-13, game 20261204F)
+
+Spare slot: `Profile1`, the spare (save slot 2; Profile0 is slot 1 and Profile2 slot 3). The
+owner's real save is Profile2 and was not written by any step here. The edits were made with the
+editor's own model and service code and written with `service.save_to_headset`, one feature at a
+time so each change had its own look. Before the writes, the 17 files were byte-verified and a
+full backup was pulled to the PC.
+
+| Behaviour | Test | Result |
+|---|---|---|
+| Adding a non-capsule item | A `SosigHeadwear_MediumHelmet` (wearable, 2x2, `experimental`) added to storage page 3, 300,332 money charged | **PASS**: the helmet appeared as a loose item on that page |
+| Moving a stored item | The same helmet moved from cell (0,6) to (10,6) | **PASS**: it appeared on the opposite side of the page |
+| Paying for an item | Money 800,332 -> 500,000, Meat/Metal/Mustard left alone | **PASS**: the hub read 500,000 and the three resources unchanged |
+| Storage grid, vertical | Items in save rows 0-3, page 8 rows tall | **PASS**: the packed block draws at the bottom, so row 0 is the bottom |
+| Storage grid, horizontal | The helmet at column 0 was seen on the right; moved to column 10 and seen on the left | **The page is drawn mirrored left-to-right.** The saved cell is right either way; only the picture is flipped. The editor still draws column 0 on the left. |
+
+**What the game itself did with an editor-written wrapper.** After the session the game rewrote
+`Inventory.json.gz` and kept the item: same page and index, same `rectMin`/`rectSize`, same
+`contents.GridSize [2,2]`, `Version 0`, `Components []` and the same negative `InstanceSeed`. It
+recomputed `position` from the cell (`y` 0.136738 -> 0.284786), so `position` is derived data and
+`rectMin` is what counts. `Transform` rotation drifted 1.0 -> 1.00000012, float noise.
+
+**Still untested here:** firearms and containers added to storage, the VendO route for paying
+(Meat/Metal/Mustard), and `Quick add`.
+
+## A profile written over adb was unreadable by the game (found and fixed 2026-12-13)
+
+The first write of that test made the slot read "no save". The cause was the push, not the save:
+`push_profile` copied the profile into a sibling folder with `cp -r` and renamed it into place, so
+the tree landed `770` folders / `660` files owned `shell:shell`. The game runs as its own uid and
+could not open it. Setting the modes to the game's own (`777`/`666`, group `ext_data_rw`) made the
+slot reappear with the edit intact and the file contents unchanged, which is what identified it.
+
+The fix (`1f4da7c`) gives the copy the modes the game's own files carry, best-effort `chgrp`s it to
+the parent folder's group, reads the result back with `stat`, and refuses to swap in a copy the
+game could not open. A push through the fixed path left the slot visible and the moved item where
+it belonged.
+
+Not explained: a 2026-11-24 run of the same push path did load in game. The swap landed 2026-11-23,
+so code history does not account for it; a shared-storage change in a Quest OS update between the
+two dates is the likelier explanation. The read-back check is what guards against that changing
+again.
+
+
+

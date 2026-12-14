@@ -34,6 +34,11 @@ class FakeRunner:
         for needle, (rc, out, err) in self.rules:
             if needle in line:
                 return rc, _b(out), _b(err)
+        if "h3vr2save-modes" in line:
+            # A working device answers the permission probe: 777 folders, 666 files, nothing left
+            # unreadable. A test that wants the broken case registers its own .on() rule, which is
+            # matched above.
+            return 0, b"h3vr2save-modes 777 777 0\n", b""
         return 0, b"", b""
 
     def joined(self) -> list[str]:

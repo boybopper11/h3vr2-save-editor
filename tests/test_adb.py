@@ -283,6 +283,43 @@ def test_push_missing_staged_folder_keeps_live_profile(tmp_path):
     assert not any(f"rm -rf {SAVES}/Profile0" in c or "mv " in c for c in run.joined())
 
 
+def test_push_makes_the_copy_readable_by_the_game_before_swapping(tmp_path):
+    """A tree copied in with cp -r is 660/770 owned by the shell user; the game runs as its own uid
+    and then cannot open the profile, so the save vanishes from its slot. Measured on a Quest 3."""
+    src = _profile_src(tmp_path)
+    run = FakeRunner()
+    Headset(run, SERIAL).push_profile(src, 0)
+    j = run.joined()
+    fresh = f"{SAVES}/.Profile0.h3vr2save_new"
+    modes_i = next(i for i, c in enumerate(j) if "chmod -R a+rwX" in c)
+    assert fresh in j[modes_i]
+    assert "chgrp" in j[modes_i]  # best effort: the parent folder's group, when allowed
+    swap_i = next(i for i, c in enumerate(j) if f"mv {fresh} {SAVES}/Profile0" in c)
+    assert modes_i < swap_i  # widened before it goes live, never after
+
+
+def test_push_refuses_to_swap_in_a_copy_the_game_could_not_read(tmp_path):
+    src = _profile_src(tmp_path)
+    run = FakeRunner().on("chmod -R a+rwX", out="h3vr2save-modes 770 770 0\n")
+    with pytest.raises(AdbError) as e:
+        Headset(run, SERIAL).push_profile(src, 0)
+    assert "not readable by the game" in str(e.value)
+    j = run.joined()
+    assert not any(f"mv {SAVES}/.Profile0.h3vr2save_new {SAVES}/Profile0" in c for c in j)
+    assert any(f"rm -rf {STAGE}" in c for c in j)  # the refused copy is cleaned up
+
+
+def test_push_refuses_a_copy_that_is_only_half_readable(tmp_path):
+    """The folder modes can look right while entries deeper in the tree were not widened; a profile
+    the game can only half read is as bad as one it cannot open."""
+    src = _profile_src(tmp_path)
+    run = FakeRunner().on("chmod -R a+rwX", out="h3vr2save-modes 777 777 3\n")
+    with pytest.raises(AdbError) as e:
+        Headset(run, SERIAL).push_profile(src, 0)
+    assert "still not readable" in str(e.value)
+    assert not any(f"mv {SAVES}/.Profile0.h3vr2save_new {SAVES}/Profile0" in c for c in run.joined())
+
+
 def test_push_cp_failure_keeps_live_profile_and_cleans_up(tmp_path):
     src = _profile_src(tmp_path)
     run = FakeRunner().on("cp -r", rc=1, err="No space")

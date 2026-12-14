@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from ..catalog import EXCLUDED_ITEMS, Catalog
 from ..levels import XP_LIMIT, level_for_xp
 from .profile import Profile
 
@@ -78,7 +79,18 @@ def get_unlocks(p: Profile) -> list[str]:
     return list(p.data("VendOS")["UploadedItems"])
 
 
-def set_unlocks(p: Profile, ids: list[str]) -> None:
+def set_unlocks(p: Profile, ids: list[str]) -> list[str]:
+    """Set the VendO spawner unlock list, keeping first-seen order.
+
+    Ids go in as given, including ones no shipped catalog knows. A catalog cannot tell a mod's
+    custom item, an item added by a newer game build, and a mistyped id apart, so refusing unknown
+    ids would break mods and break the editor on the first game update that adds an item. Instead
+    the caller can ask `not_in_catalog` which ids this build has no data for and say so.
+
+    The one id never added is a paid preorder glove, which `catalog.EXCLUDED_ITEMS` lists. Those
+    are returned and left out, unless the save already had them: an entry the game wrote itself is
+    never removed, so no save loses data. Returns the ids that were refused.
+    """
     if isinstance(ids, (str, bytes)) or not isinstance(ids, (list, tuple)):
         raise ValueError("unlock ids must be a list of strings")
     for i in ids:
@@ -86,8 +98,20 @@ def set_unlocks(p: Profile, ids: list[str]) -> None:
             raise ValueError("unlock ids must be non-empty strings")
     unique = list(dict.fromkeys(ids))  # keeps first-seen order
     d = p.data("VendOS")
+    current = d.get("UploadedItems")
+    already = set(current) if isinstance(current, list) else set()
+    refused = [i for i in unique if i in EXCLUDED_ITEMS and i not in already]
+    if refused:
+        unique = [i for i in unique if i not in set(refused)]
     d["UploadedItems"] = unique
     p.set_data("VendOS", d)
+    return refused
+
+
+def not_in_catalog(ids: list[str], catalog: Catalog) -> list[str]:
+    """The ids this build's item data has no entry for: a mod's own items, items from a newer
+    game build, or a mistyped id. For a note in the UI; nothing is refused on this basis."""
+    return [i for i in dict.fromkeys(ids) if catalog.by_id(i) is None]
 
 
 def get_flags(p: Profile) -> dict[str, int]:

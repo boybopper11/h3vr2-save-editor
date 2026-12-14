@@ -14,6 +14,7 @@ from h3vr2save.model.fields import (
     get_flags,
     get_level,
     get_unlocks,
+    not_in_catalog,
     get_xp,
     set_economy,
     set_flag,
@@ -21,10 +22,14 @@ from h3vr2save.model.fields import (
     set_xp,
 )
 from h3vr2save.levels import XP_LIMIT
+from h3vr2save.catalog import Catalog
 from h3vr2save.model.profile import Profile
 
 METER = "extref://footlong.base/FacilityFlag/BaseUpgrade/MeatCapacity"
 SRC = Path(__file__).parent.parent / "src" / "h3vr2save"
+SHIPPED = Path(__file__).parent.parent / "catalog"
+UNKNOWN_ID = "extref://footlong.base/Item/Definitely_Not_A_Real_Item"
+PREORDER_GLOVE = "extref://footlong.base/Item/Gloves_SausageLeather_Preorder"
 
 
 @pytest.fixture
@@ -237,6 +242,39 @@ def test_set_unlocks_rejects_bare_string(p):
     with pytest.raises(ValueError):
         set_unlocks(p, "extref://footlong.base/G17Gen3")
     assert p.dirty() == set()
+
+
+@pytest.fixture(scope="module")
+def catalog():
+    return Catalog.load(SHIPPED / "20261203O.json")
+
+
+def test_set_unlocks_accepts_an_id_no_catalog_knows(p):
+    """A mod's own item, or one a newer game build added, must go in: the catalog cannot tell it
+    from a typo, so unknown ids are never refused."""
+    assert set_unlocks(p, get_unlocks(p) + [UNKNOWN_ID]) == []
+    assert UNKNOWN_ID in get_unlocks(p)
+
+
+def test_not_in_catalog_reports_what_the_build_has_no_data_for(p, catalog):
+    ids = get_unlocks(p) + [UNKNOWN_ID]
+    assert not_in_catalog(ids, catalog) == [UNKNOWN_ID]
+
+
+def test_set_unlocks_never_grants_a_preorder_glove(p):
+    refused = set_unlocks(p, get_unlocks(p) + [PREORDER_GLOVE])
+    assert refused == [PREORDER_GLOVE]
+    assert PREORDER_GLOVE not in get_unlocks(p)
+
+
+def test_set_unlocks_keeps_a_preorder_glove_the_save_already_had(p):
+    """Refusing means not adding it; an entry the game wrote itself is never removed."""
+    set_unlocks(p, get_unlocks(p) + [PREORDER_GLOVE])
+    d = p.data("VendOS")
+    d["UploadedItems"] = list(d["UploadedItems"]) + [PREORDER_GLOVE]
+    p.set_data("VendOS", d)
+    assert set_unlocks(p, get_unlocks(p)) == []
+    assert PREORDER_GLOVE in get_unlocks(p)
 
 
 def test_edit_then_revert_stays_clean(p):

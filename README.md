@@ -130,7 +130,9 @@ no extra parts (a gun has no magazine, a bag is empty). Your save is backed up w
 To add one, click **Add item…** (or **Add to storage…** in the Wiki tab), pick the item, then
 move over the page and click where it goes. **Put at first free spot** places it for you,
 **Keep placing** adds several in a row, and Esc stops. The grid shows row 0 at the bottom, the
-way the game's save data counts rows.
+way the game's save data counts rows: checked in game on 2026-12-13. The game draws its pages
+mirrored left to right compared with the editor's picture, so a cell can look like it sits on the
+other side; the cell the editor saves is the cell the game uses, only the drawing is flipped.
 **Quick add…** lets you search every item by name, or pick a group (such as every capsule), tick
 what you want and add it all to the first free spots, skipping items you already have (including
 ones inside a pouch or pocket) unless you untick that.
@@ -191,6 +193,27 @@ the adb download you agree to and connecting to your headset, the app does not g
 Backups go to `<Documents>/My Games/H3VR2_SaveBackups` (you can choose another folder in
 Settings). To restore, select a backup and use **Restore…**, then pick the headset or folder to
 restore it to. The restore first backs up what it replaces and copies your backup back unchanged.
+
+## After a game update, or with mods
+
+Reports have come in of the game crashing or freezing while loading a save after a newer game
+version was installed. Copying a whole profile folder onto the headset from a computer was the
+first suspicion, but a test on 2026-12-04F found the game loads a profile folder that adb wrote
+just as readily as one it wrote itself, so that is not the explanation on its own.
+
+Whatever the cause, keep your data safe:
+
+1. Back up every profile you care about. The editor copies a profile and checks it.
+2. After an update, launch the new game version once, load the save you want, and quit it fully.
+   Then open that save with the editor and use **Save to source**, or copy your files *over* the
+   ones the game has just written.
+3. If a save refuses to load, keep it. Do not delete the folder: it is the only evidence of what
+   went wrong.
+
+The editor keeps working across game updates and on modded installs. Ids it has no item data for,
+such as a mod's own items or items a newer version added, are still saved, and entries a save
+already had are never dropped. What no version of the editor can do is make the game load files it
+refuses to read.
 
 ## Development
 

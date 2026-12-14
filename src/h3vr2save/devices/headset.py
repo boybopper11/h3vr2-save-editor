@@ -15,6 +15,7 @@ import time
 from pathlib import Path
 
 from ..backups import copier
+from ..model.profile import SUBDIR
 from .adb import Runner
 
 PACKAGE = "com.rustltd.h3vr2"  # the game's original package name
@@ -101,6 +102,53 @@ def _swap_script(target: str, fresh: str, old: str, stage: str) -> str:
         f"if mv {f} {t}; then rm -rf {o} {st}; exit 0; fi; "
         f"if [ -d {o} ]; then mv {o} {t} || exit {SWAP_ROLLBACK_FAILED}; fi; "
         f"exit {SWAP_UNCHANGED}")
+
+
+MODES_MARK = "h3vr2save-modes"
+
+
+def _modes_script(fresh: str, parent: str) -> str:
+    """Shell that makes a freshly copied profile readable by the game, and reports the result.
+
+    The shared-storage layer creates whatever the shell user writes as 660 files and 770 folders
+    owned by that user, and the game runs as its own uid: a tree copied in with `cp -r` therefore
+    cannot be opened by the game, and the save disappears from its slot list (measured on a Quest 3,
+    Android 14: the slot showed "no save" until the modes were widened). Match the modes the game's
+    own files carry - 777 folders, 666 files - and put them in the parent folder's group where that
+    is permitted.
+
+    The chmod and find failures are left visible, and the report counts every entry the game still
+    could not read, not a sample: a partial failure inside the tree has to be caught here, because
+    a profile the game can only half read is the thing this is meant to prevent.
+    """
+    f, p = shlex.quote(fresh), shlex.quote(parent)
+    return (
+        f"chmod -R a+rwX {f}; "
+        f"find {f} -type d -exec chmod 777 {{}} +; "
+        f"find {f} -type f -exec chmod 666 {{}} +; "
+        f"g=$(stat -c %g {p} 2>/dev/null); "
+        f"if [ -n \"$g\" ]; then chgrp -R \"$g\" {f} >/dev/null 2>&1 || true; fi; "
+        f"bad=$(find {f} -type d ! -perm -o+rx -o -type f ! -perm -o+r 2>/dev/null | wc -l); "
+        f"echo \"{MODES_MARK} $(stat -c %a {f} 2>/dev/null) "
+        f"$(stat -c %a {f}/{SUBDIR} 2>/dev/null) $bad\"")
+
+
+def _world_readable(mode: str, need_search: bool) -> bool:
+    """True when a mode's "other" bits let the game read (and, for a folder, enter) it."""
+    if not mode or not mode.isdigit():
+        return False
+    other = int(mode[-1])
+    return bool(other & 4) and (bool(other & 1) or not need_search)
+
+
+def _parse_modes(out: str) -> tuple[str, str, str] | None:
+    """The folder mode, the save folder's mode, and how many entries the game still cannot read."""
+    for line in out.splitlines():
+        if line.startswith(MODES_MARK):
+            parts = line.split()
+            if len(parts) == 4:
+                return parts[1], parts[2], parts[3]
+    return None
 
 
 def _state_probe(target: str, old: str, fresh: str) -> str:
@@ -364,6 +412,26 @@ class Headset(RemoteHeadset):
                 f"&& cp -r {q(staged)}/. {q(fresh)}/")
             if rc != 0:
                 raise AdbError(f"copy to the headset failed: {(err or out).strip()}")
+            # The copy is the game's to read, not the shell user's: widen it before it goes live,
+            # and never swap in a tree the game could not open (that loses the save from its slot).
+            rc, out, err = self._shell(_modes_script(fresh, self.save_root))
+            if rc != 0:
+                raise AdbError(f"cannot set the permissions the game needs: {(err or out).strip()}")
+            modes = _parse_modes(out)
+            if modes is None:
+                raise AdbError("cannot read back the permissions of the copy, so it was not "
+                               "swapped in: " + (out or err).strip())
+            folder, base, unreadable = modes
+            if not (_world_readable(folder, True) and _world_readable(base, True)):
+                raise AdbError(
+                    f"the copy is not readable by the game (modes {folder}/{base}), so it "
+                    f"was not swapped in and Profile{n} is unchanged. The game could not open such "
+                    f"a folder and the save would vanish from its slot list.")
+            if unreadable.strip() not in ("0", ""):
+                raise AdbError(
+                    f"{unreadable.strip()} of the copied entries are still not readable by the game "
+                    f"(modes {folder}/{base}), so it was not swapped in and Profile{n} is "
+                    f"unchanged: the game would see a profile it can only half read.")
         except AdbError:
             self._shell(f"rm -rf {q(STAGE)} {q(fresh)}")  # live profile untouched so far
             raise
