@@ -215,6 +215,15 @@ def recovery_restore(backup: Backup, target: Headset, n: int, *, denial: Profile
     sums = _backup_sums(backup)
     transport = transport or QuestRecoveryTransport(target)
     transport.check_game_closed()
+    interruptions = transport.interruptions_for(n)
+    if interruptions:
+        raise RecoveryInterruptedError(
+            f"An earlier recovery attempt for Profile{n} is unresolved: "
+            f"{', '.join(interruptions)}. Do not launch the game or delete these folders; "
+            "they may hold the only readable copy of the original. Move the original back or "
+            "archive the attempt by hand before trying recovery again."
+        )
+
     try:
         if n not in target.profiles():
             raise RecoveryError(
@@ -230,15 +239,6 @@ def recovery_restore(backup: Backup, target: Headset, n: int, *, denial: Profile
         raise RecoveryError(
             f"Could not recheck Profile{n} on the Quest ({e}); nothing was written."
         ) from e
-
-    interruptions = transport.interruptions_for(n)
-    if interruptions:
-        raise RecoveryInterruptedError(
-            f"An earlier recovery attempt for Profile{n} is unresolved: "
-            f"{', '.join(interruptions)}. Do not launch the game or delete these folders; "
-            "they may hold the only readable copy of the original. Move the original back or "
-            "archive the attempt by hand before trying recovery again."
-        )
 
     token = uuid.uuid4().hex
     stage: RecoveryStage | None = None

@@ -16,6 +16,7 @@ from h3vr2save.devices.headset import Headset, ProfileLockedError
 from h3vr2save.recovery import (
     QuestRecoveryTransport,
     RecoveryError,
+    RecoveryInterruptedError,
     RecoveryRollbackError,
     RecoveryStage,
     RecoveryVerificationError,
@@ -460,3 +461,28 @@ def test_normal_restore_leaves_a_pre_write_denial_eligible(tmp_path, profile_cop
 
     assert quest.pushes == 0
     assert getattr(caught.value, "h3vr2save_recovery_allowed", True) is True
+
+
+def test_missing_live_slot_still_reports_unresolved_recovery_artifacts(tmp_path, profile_copy):
+    """An interrupted swap can leave the original only in its hidden recovery folder."""
+    artifact = ".Profile0.h3vr2save_recovery_original_abc"
+    run = FakeRunner()
+    run.on("pm list packages", 0, "package:com.rustltd.h3vr2\n")
+    run.on("ls /sdcard", 0, "")
+    run.on("ls -a ", 0, artifact + "\n")
+    quest = Headset(run, "FAKE123")
+    backup = BackupStore(tmp_path / "backups").create(
+        profile_copy, source="headset", serial="FAKE123", game_version=None, profile=0
+    )
+
+    class InterruptedTransport(FakeTransport):
+        def interruptions_for(self, n: int) -> list[str]:
+            self.events.append(("interruptions", n))
+            return [f"/remote/{artifact}"]
+
+    transport = InterruptedTransport(backup.md5s)
+    with pytest.raises(RecoveryInterruptedError, match="original_abc"):
+        recovery_restore(
+            backup, quest, 0, denial=_denial(), confirmed=True, transport=transport
+        )
+    assert not any(event[0] in {"stage", "publish", "apply"} for event in transport.events)
