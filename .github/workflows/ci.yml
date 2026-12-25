@@ -1,37 +1,179 @@
-name: CI
+name: Christmas universal Mac build
 on:
   push:
-    branches: ["**"]
-  pull_request:
+    branches: ["christmas-rc1-macos-build"]
+permissions:
+  contents: read
 jobs:
-  test:
+  build:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
+        include:
+          - os: macos-15-intel
+            asset: macos-universal2
     runs-on: ${{ matrix.os }}
+    # QT_QPA_PLATFORM=offscreen is set for pytest only: the smoke tests below must load the
+    # platform plugin a user's machine loads (native on Windows/macOS, xcb under xvfb on Linux).
     env:
-      QT_QPA_PLATFORM: offscreen
+      VERSION: v0.2.2-rc1
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: 5f7a0bd94b42353386caab95418a22458a8f11b2
       - uses: actions/setup-python@v5
+        if: runner.os != 'macOS'
         with:
           python-version: "3.12"
           cache: pip
+      # setup-python's macOS builds are single-architecture. The python.org installer is universal2,
+      # which the "macos-universal2" package needs (checked with lipo below).
+      - name: Universal2 Python (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          curl -fsSL -o python.pkg https://www.python.org/ftp/python/3.12.10/python-3.12.10-macos11.pkg
+          sudo installer -pkg python.pkg -target /
+          PYBIN=/Library/Frameworks/Python.framework/Versions/3.12/bin
+          lipo -archs "$PYBIN/python3.12" | tee /dev/stderr | grep x86_64 | grep -q arm64
+          echo "PY=$PYBIN/python3.12" >> "$GITHUB_ENV"
+      - name: Select Python (Windows, Linux)
+        if: runner.os != 'macOS'
+        shell: bash
+        run: echo "PY=python" >> "$GITHUB_ENV"
+      - name: Check interpreter
+        shell: bash
+        run: |
+          "$PY" -c "import sys,platform; print(sys.executable, platform.machine())"
+          if [ "$RUNNER_OS" = macOS ]; then
+            "$PY" -c "import sys; assert sys.executable.startswith('/Library/Frameworks/Python.framework/'), sys.executable"
+          fi
       - name: Qt runtime libraries (Linux)
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libdbus-1-3 libfontconfig1 \
-            libva2 libva-drm2 libva-x11-2 libvdpau1 libpulse0
-      - run: python -m pip install -e ".[dev]"
+          sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libdbus-1-3 libfontconfig1             xvfb libxcb-cursor0 libxkbcommon-x11-0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1             libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-xinerama0             libva2 libva-drm2 libva-x11-2 libvdpau1 libpulse0
+      - name: Install
+        shell: bash
+        run: |
+          "$PY" -m pip install --upgrade pip
+          # release-constraints.txt pins PySide6 so every release ships the same Qt
+          "$PY" -m pip install -c release-constraints.txt -e ".[dev]"
       # Qt Multimedia (sound) loads FFmpeg, which needs the video-acceleration and PulseAudio
       # libraries above. List anything still missing, so a new Ubuntu image is easy to fix.
       - name: Check Qt Multimedia libraries (Linux)
         if: runner.os == 'Linux'
         shell: bash
         run: |
-          QT=$(python -c "import PySide6, os; print(os.path.dirname(PySide6.__file__))")
+          QT=$("$PY" -c "import PySide6, os; print(os.path.dirname(PySide6.__file__))")
           MISSING=$(find "$QT" \( -name 'libQt6Multimedia*.so*' -o -name 'libav*.so*' -o -name 'libsw*.so*' \) -exec ldd {} + 2>/dev/null | grep 'not found' | sort -u || true)
           if [ -n "$MISSING" ]; then echo "::warning::Missing for Qt Multimedia:"; echo "$MISSING"; else echo "Qt Multimedia libraries: all found"; fi
-      - run: python -m pytest -q
+      - name: Test
+        shell: bash
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          "$PY" -m pytest -q
+      - name: Build
+        shell: bash
+        run: |
+          "$PY" -m PyInstaller h3vr2save.spec --noconfirm
+      - name: Smoke test (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          dist/H3VR2SaveEditor/H3VR2SaveEditor.exe "--smoke-test=$RUNNER_TEMP/smoke.txt"
+          grep -x ok "$RUNNER_TEMP/smoke.txt"
+      - name: Smoke test (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          xvfb-run -a dist/H3VR2SaveEditor/H3VR2SaveEditor "--smoke-test=$RUNNER_TEMP/smoke.txt"
+          grep -x ok "$RUNNER_TEMP/smoke.txt"
+      - name: Check architectures and smoke test (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          EXE=dist/H3VR2SaveEditor.app/Contents/MacOS/H3VR2SaveEditor
+          ARCHS=$(lipo -archs "$EXE")
+          echo "archs: $ARCHS"
+          echo "$ARCHS" | grep -q x86_64
+          echo "$ARCHS" | grep -q arm64
+          "$EXE" "--smoke-test=$RUNNER_TEMP/smoke.txt"
+          grep -x ok "$RUNNER_TEMP/smoke.txt"
+      # LGPLv3 asks for the license texts to travel with the app
+      - name: Package (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Copy-Item LICENSE, THIRD_PARTY.md, README.md dist/H3VR2SaveEditor/
+          Copy-Item LICENSES dist/H3VR2SaveEditor/LICENSES -Recurse
+          Compress-Archive -Path dist/H3VR2SaveEditor -DestinationPath "H3VR2SaveEditor-$env:VERSION-windows-x64.zip"
+      - name: Package (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          mkdir pkg
+          cp -R dist/H3VR2SaveEditor.app pkg/
+          cp -R LICENSE THIRD_PARTY.md README.md LICENSES pkg/
+          ditto -c -k --sequesterRsrc pkg "H3VR2SaveEditor-$VERSION-macos-universal2.zip"
+      - name: Package (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          cp -R LICENSE THIRD_PARTY.md README.md LICENSES dist/H3VR2SaveEditor/
+          tar -C dist -czf "H3VR2SaveEditor-$VERSION-linux-x64.tar.gz" H3VR2SaveEditor
+      # The same folder as the tar.gz, installed to /opt with a menu entry. The app writes only to
+      # per-user folders (settings, adb download, backups, temp), so a read-only /opt is fine.
+      # Depends lists the Qt system libraries the smoke test above needed.
+      - name: Package .deb (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          DEBVER="${VERSION#v}"
+          DEBVER="${DEBVER/-rc/~rc}"
+          ROOT="$RUNNER_TEMP/deb"
+          rm -rf "$ROOT"
+          mkdir -p "$ROOT/DEBIAN" "$ROOT/opt" "$ROOT/usr/bin" "$ROOT/usr/share/applications"
+          cp -R dist/H3VR2SaveEditor "$ROOT/opt/h3vr2-save-editor"
+          ln -s /opt/h3vr2-save-editor/H3VR2SaveEditor "$ROOT/usr/bin/h3vr2-save-editor"
+          cat > "$ROOT/usr/share/applications/h3vr2-save-editor.desktop" <<'EOF'
+          [Desktop Entry]
+          Type=Application
+          Name=H3VR2 Save Editor
+          Comment=Back up and edit H3VR2 single-player saves
+          Exec=h3vr2-save-editor
+          Icon=applications-games
+          Terminal=false
+          Categories=Game;Utility;
+          EOF
+          SIZE=$(du -sk "$ROOT/opt" | cut -f1)
+          cat > "$ROOT/DEBIAN/control" <<EOF
+          Package: h3vr2-save-editor
+          Version: $DEBVER
+          Section: games
+          Priority: optional
+          Architecture: amd64
+          Installed-Size: $SIZE
+          Maintainer: H3VR2 Save Editor contributors <noreply@github.com>
+          Homepage: https://github.com/${{ github.repository }}
+          Depends: libc6 (>= 2.35), libegl1, libgl1, libxkbcommon0, libxkbcommon-x11-0, libdbus-1-3, libfontconfig1, libxcb-cursor0, libxcb-icccm4, libxcb-image0, libxcb-keysyms1, libxcb-randr0, libxcb-render-util0, libxcb-shape0, libxcb-xinerama0, libva2, libva-drm2, libva-x11-2, libvdpau1, libpulse0
+          Recommends: adb
+          Suggests: openssh-client
+          Description: Single-player save editor and backup tool for H3VR2
+           Backs up, inspects and edits H3VR2 single-player saves on a Quest headset,
+           in Venture on this PC, or in a folder. Never touches run, score or stats data.
+           Not affiliated with RUST LTD.
+          EOF
+          find "$ROOT" -type d -exec chmod 755 {} +
+          dpkg-deb --root-owner-group --build "$ROOT" "H3VR2SaveEditor-$VERSION-linux-amd64.deb"
+          dpkg-deb --info "H3VR2SaveEditor-$VERSION-linux-amd64.deb"
+      - name: Install the .deb and smoke test the installed copy (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y "./H3VR2SaveEditor-$VERSION-linux-amd64.deb"
+          xvfb-run -a h3vr2-save-editor "--smoke-test=$RUNNER_TEMP/smoke-deb.txt"
+          grep -x ok "$RUNNER_TEMP/smoke-deb.txt"
+          desktop-file-validate /usr/share/applications/h3vr2-save-editor.desktop || true
+          sudo apt-get remove -y h3vr2-save-editor
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: |
+            H3VR2SaveEditor-*.zip
+            H3VR2SaveEditor-*.tar.gz
+            H3VR2SaveEditor-*.deb
