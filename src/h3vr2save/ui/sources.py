@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
+from .troubleshooting import explain
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QBrush, QColor
 from PySide6.QtWidgets import QTreeWidget, QTreeWidgetItem
@@ -132,11 +133,11 @@ def backup_label(b: Backup) -> str:
     return f"{when} — Profile {b.profile} {origin}"
 
 
-def listing_headsets(run: Runner) -> list[HeadsetInfo]:
+def listing_headsets(run: Runner, issues: list[str] | None = None) -> list[HeadsetInfo]:
     """Every connected Quest headset with its profiles and leftover safety copies. Blocking (adb);
     per-headset adb failures are kept in HeadsetInfo.error instead of raised."""
     out = []
-    for dev in list_devices(run):
+    for dev in list_devices(run, issues):
         info = HeadsetInfo(Headset(run, dev.serial), dev.model)
         try:
             info.installed = info.headset.game_installed()
@@ -216,7 +217,7 @@ def listing_venture() -> tuple[list[VentureInfo], str | None]:
 def _status(parent, text: str, warn: bool = False) -> QTreeWidgetItem:
     row = QTreeWidgetItem(parent, [text])
     row.setData(0, ROLE, None)
-    row.setToolTip(0, text)
+    row.setToolTip(0, explain("", text) if warn and not text.startswith("[") else text)
     if warn:
         row.setForeground(0, QBrush(QColor("#ffb366" if theme.is_dark() else "#b35c00")))
     return row

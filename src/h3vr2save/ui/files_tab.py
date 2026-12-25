@@ -2,6 +2,7 @@
 writes anyway (see model/rawedit.py for what is refused and why)."""
 from __future__ import annotations
 
+from .troubleshooting import explain
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QHBoxLayout, QHeaderView,
                                QLabel, QLineEdit, QMessageBox, QTableWidget, QTableWidgetItem,
@@ -193,7 +194,7 @@ class FilesTab(QWidget):
             new = rawedit.parse(old, item.text())
             rawedit.set_value(self.profile, name, path, new)
         except rawedit.RawEditError as e:
-            QMessageBox.warning(self, "Can't change this value", str(e))
+            QMessageBox.warning(self, "Can't change this value", explain("Can't change this value", e))
             self._set_text(item, rawedit.show(old))
             return
         self.undo = (name, before)

@@ -11,7 +11,7 @@ from fake_adb import FakeRunner
 from h3vr2save.backups import copier
 from h3vr2save.backups.copier import copy_tree, md5s
 from h3vr2save.backups.store import BackupStore
-from h3vr2save.devices.headset import Headset
+from h3vr2save.devices.headset import Headset, ProfileLockedError
 from h3vr2save.model.fields import Economy, get_economy, set_economy
 from h3vr2save import service
 from h3vr2save.model.profile import Profile
@@ -913,3 +913,27 @@ def test_restore_to_headset_refuses_incomplete_pull(tmp_path, fixture_profile, s
     with pytest.raises(GuardError, match="incomplete"):
         restore(b, q.headset, 0, store, replace_unreadable_run_state=True)
     assert q.pushes() == [] and store.list() == [b]
+
+
+def test_restore_post_write_denial_is_not_recovery_eligible(tmp_path, profile_copy, store, monkeypatch):
+    backup = store.create(profile_copy, source="headset", serial=None, game_version=None, profile=0)
+    slot = tmp_path / "live" / "Profile0"
+    copy_tree(profile_copy, slot)
+    quest = FakeQuest({0: slot})
+    original_remote_md5s = quest.headset.remote_md5s
+    pushed = False
+
+    def remote_md5s(n):
+        if pushed:
+            raise ProfileLockedError("denied during post-write read-back")
+        return original_remote_md5s(n)
+
+    def mark_push(args):
+        nonlocal pushed
+        pushed = True
+
+    quest.before_push.append(mark_push)
+    monkeypatch.setattr(quest.headset, "remote_md5s", remote_md5s)
+    with pytest.raises(ProfileLockedError) as caught:
+        restore(backup, quest.headset, 0, store)
+    assert caught.value.h3vr2save_recovery_allowed is False

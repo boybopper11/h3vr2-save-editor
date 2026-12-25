@@ -9,6 +9,7 @@ experimental. The grid is drawn with rectMin row 0 at the bottom: the game's cel
 """
 from __future__ import annotations
 
+from .troubleshooting import explain
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QColor, QPixmap
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFrame,
@@ -550,7 +551,7 @@ class InventoryTab(QWidget):
             try:
                 r = add_many(self.profile, todo, skip_stored=False)  # the dialog already skipped
             except ValueError as e:
-                QMessageBox.warning(self, "Cannot add items", str(e))
+                QMessageBox.warning(self, "Cannot add items", explain("Cannot add items", e))
                 return
             self._quick_added(todo, r.added, r.no_room, r.reason, [], [], FREE)
             return
@@ -579,7 +580,7 @@ class InventoryTab(QWidget):
 
         def failed(e) -> None:
             self.quick_button.setEnabled(not self._read_only)
-            QMessageBox.warning(self, "Quick add", f"Could not get prices from the wiki: {e}")
+            QMessageBox.warning(self, "Quick add", explain("wiki", f"Could not get prices from the wiki: {e}"))
         workers.run(fetch, done, failed)
 
     def _quick_buy(self, todo: list[CatalogItem], mode: str,
@@ -612,7 +613,7 @@ class InventoryTab(QWidget):
         try:
             r = buy_many(self.profile, ok, cost_of)
         except ValueError as e:
-            QMessageBox.warning(self, "Cannot add items", str(e))
+            QMessageBox.warning(self, "Cannot add items", explain("Cannot add items", e))
             return
         self._quick_added(todo, r.added, r.no_room, r.reason, poor + r.too_poor,
                           [i for i in unpriced if any(a[0] is i for a in r.added)], r.paid)
@@ -789,7 +790,7 @@ class InventoryTab(QWidget):
         spot = self.placing_spot(row, col)
         if spot is None:
             QMessageBox.warning(self, "Cannot add item",
-                                f"{self.placing.name} does not fit on this page.")
+                                explain("Cannot add item", f"{self.placing.name} does not fit on this page."))
             return
         self._place(self.page.currentIndex(), spot)
 
@@ -834,7 +835,7 @@ class InventoryTab(QWidget):
         try:
             move_item(self.profile, e.page, e.index, (x, y))
         except CannotMoveError as err:
-            QMessageBox.warning(self, "Cannot move item", str(err))
+            QMessageBox.warning(self, "Cannot move item", explain("Cannot move item", err))
             return
         self._reload(keep_page=True)
         moved = next((t for t, te in zip(self.grid.tiles, self._tile_entries)
@@ -896,14 +897,14 @@ class InventoryTab(QWidget):
             try:
                 check_can_pay(self.profile, cost)
             except NotEnoughError as e:
-                QMessageBox.warning(self, "Cannot pay", str(e))
+                QMessageBox.warning(self, "Cannot pay", explain("Cannot pay", e))
                 return
             if not self._agree_to_pay(item, cost):
                 return
         try:
             page, _ = buy_item(self.profile, item, cost, page, spot=spot)
         except (NoRoomError, ValueError) as e:  # NotEnoughError too: nothing changed
-            QMessageBox.warning(self, "Cannot add item", str(e))
+            QMessageBox.warning(self, "Cannot add item", explain("Cannot add item", e))
             return
         self._reload(keep_page=True)
         self.page.setCurrentIndex(page)

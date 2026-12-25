@@ -10,6 +10,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+from .troubleshooting import explain
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog,
                                QFormLayout, QHBoxLayout, QLabel, QMessageBox, QPushButton,
                                QWidget)
@@ -100,7 +101,7 @@ class RestoreDialog(QDialog):
             self.target_combo.setCurrentIndex(self.target_combo.count() - 1)
 
         workers.run(lambda: folder_slots(Path(path)), done,
-                    lambda e: QMessageBox.critical(self, "Cannot read folder", str(e)))
+                    lambda e: QMessageBox.critical(self, "Cannot read folder", explain("Cannot read folder", e)))
 
     def current_target(self) -> RestoreTarget | None:
         i = self.target_combo.currentIndex()

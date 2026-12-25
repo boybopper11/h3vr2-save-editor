@@ -1322,7 +1322,9 @@ def test_failed_save_before_backup_mentions_none(qtbot, store, settings, tmp_pat
     monkeypatch.setattr(mw.service, "save_to_folder", fake_save)
     dialogs = Dialogs(monkeypatch, "critical")
     w.save_action.trigger()
-    assert dialogs.texts() == "refused"
+    assert dialogs.texts().startswith("[APP-01] refused")
+    assert "What to do next" in dialogs.texts()
+    assert "What was there before" not in dialogs.texts()
 
 
 EMPTY_HINT = ("No save slots on this headset yet — start the game once, or tick Experimental to "

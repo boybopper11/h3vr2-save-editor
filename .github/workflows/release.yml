@@ -129,6 +129,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           DEBVER="${VERSION#v}"
+          DEBVER="${DEBVER/-rc/~rc}"
           ROOT="$RUNNER_TEMP/deb"
           rm -rf "$ROOT"
           mkdir -p "$ROOT/DEBIAN" "$ROOT/opt" "$ROOT/usr/bin" "$ROOT/usr/share/applications"
@@ -191,4 +192,6 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           files: assets/*
+          prerelease: ${{ contains(github.ref_name, '-rc') }}
           generate_release_notes: true
+          body: ${{ contains(github.ref_name, '-rc') && '**UNTESTED IN GAME. Keep an independent backup before trying this Christmas prerelease.**' || '' }}

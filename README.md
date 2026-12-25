@@ -7,13 +7,42 @@ Single-player save tool. It never reads, changes or creates run, score or stats 
 
 Not affiliated with RUST LTD.
 
-> **Version 0.2.0 is almost totally untested.** It adds a lot at once: the Facility look,
-> animations and sounds, drag and drop, paying for items, the All files tab, moving items in
-> Storage, adding any item to storage, and Quick add search. It passes its automated tests, but
-> almost none of it has been checked in the game. In particular, nobody has yet confirmed that
-> non-capsule items load in the game, that moved items end up where the grid shows them, or that
-> the packaged builds play sound and show wiki pictures on every system. Keep your own backups,
-> and use **Restore backup** if something goes wrong. If you want a tested version, use 0.1.2.
+> **Christmas preview 0.2.2rc1 - UNTESTED IN GAME.** Keep a separate backup on your
+> computer before trying this version. Start with a spare slot. For the stable release use
+> [0.2.1](https://github.com/boybopper11/h3vr2-save-editor/releases/tag/v0.2.1).
+
+## Troubleshooting a Quest connection
+
+* **USB-01** - Developer Mode alone does not establish a connection. Unlock the headset,
+  connect directly with a USB data cable, put on the headset and accept USB debugging.
+  Try another cable and port. On Windows check the ADB driver in Device Manager.
+* **ADB-01** - Check the prompt inside the headset. Allowing file access is separate from
+  allowing debugging. If the prompt is missing, reconnect while wearing the headset.
+* **ADB-02** - Wake the headset, close competing ADB tools, reconnect and refresh.
+* **ADB-03** - Check Linux USB permissions and udev rules. Sign in again after group changes.
+* **ADB-04** - Select the platform-tools ADB executable in Settings or use the download offer.
+
+### Recovery restore (experimental)
+
+Select an existing PC backup, choose **Restore backup**, and select the affected Quest slot.
+If the Quest denies read access before a write, the editor offers a separate recovery prompt.
+Choose **No** to cancel. Recovery cannot check for an active run or create a PC backup of the
+locked slot. Only continue with a backup you trust and the game fully closed.
+
+The editor verifies the staged files, renames the original beside the slot, and checks the
+replacement. It tries to roll back if verification fails. Keep the location shown after recovery.
+The preserved folder is still on the headset and uninstalling the game can remove it. If USB
+disconnects or rollback fails, leave the game closed and keep all folders until you can identify
+the original. Recovery cannot extract an unreadable profile.
+
+### USB file transfer (MTP)
+
+Quit the game and allow file access on the Quest. In **Manual mode**, choose **Import USB
+transfer (MTP)**. Select a mounted Profile folder or a local copy, then a separate local
+destination. On Windows, copy the entire Profile folder with File Explorer first. On macOS
+use an MTP transfer app or mount. On Linux you can use a filesystem mount such as GVfs.
+The editor checks the visible files and opens a new local working copy. Hidden or inaccessible
+files cannot be verified. There is no automatic MTP write-back. Keep the original.
 
 ## Who it is for
 

@@ -32,7 +32,7 @@ from pathlib import Path
 from .backups import copier
 from .backups.store import Backup, BackupStore
 from .devices import venture
-from .devices.headset import Headset, RemoteHeadset
+from .devices.headset import Headset, ProfileLockedError, RemoteHeadset
 from .model.errors import ProfileNotFoundError
 from .model.guards import run_state
 from .model.profile import SUBDIR, SUFFIX, Profile
@@ -337,6 +337,12 @@ def restore(backup: Backup, target: RemoteHeadset | Path, n: int, store: BackupS
             h.push_profile(src, n)
             return _verify(prior, sums, h.remote_md5s(n))
         except BaseException as e:
+            if isinstance(e, ProfileLockedError):
+                # The push may already have happened.  Recovery is only for a pre-write denial.
+                try:
+                    e.h3vr2save_recovery_allowed = False
+                except AttributeError:
+                    pass
             _note_backup(e, prior)
             raise
 

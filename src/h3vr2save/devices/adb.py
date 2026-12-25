@@ -184,14 +184,21 @@ class Device:
     model: str
 
 
-def list_devices(run: Runner) -> list[Device]:
+def list_devices(run: Runner, issues: list[str] | None = None) -> list[Device]:
     """Authorised, online devices from `adb devices -l` (unauthorized/offline are skipped)."""
-    rc, out, _ = run(["devices", "-l"])
+    rc, out, err = run(["devices", "-l"])
     if rc != 0:
+        if issues is not None:
+            issues.append("ADB scan failed. " + (err or out).decode("utf-8", "replace").strip())
         return []
     devices = []
     for line in out.decode("utf-8", "replace").splitlines():
         parts = line.split()
+        if issues is not None and len(parts) >= 2:
+            if parts[1] in ("unauthorized", "offline", "authorizing"):
+                issues.append("ADB device " + parts[1] + ".")
+            elif parts[1:3] == ["no", "permissions"]:
+                issues.append("ADB has no permissions for this USB device.")
         if len(parts) < 2 or parts[1] != "device":
             continue
         model = next((p[len("model:"):] for p in parts[2:] if p.startswith("model:")), parts[0])

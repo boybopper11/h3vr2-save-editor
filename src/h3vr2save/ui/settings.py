@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Callable
 
+from .troubleshooting import explain
 from PySide6.QtCore import QSettings, QStandardPaths, Qt
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog,
                                QFormLayout, QHBoxLayout,
@@ -183,7 +184,7 @@ def offer_adb_download(parent: QWidget, settings: AppSettings,
 
     def failed(e: BaseException) -> None:
         dialog.close()
-        QMessageBox.critical(parent, "Download failed", str(e))
+        QMessageBox.critical(parent, "Download failed", explain("Download failed", e))
         on_finished(None)
 
     workers.run(lambda report: download_platform_tools(dest, report), done, failed,
@@ -295,7 +296,7 @@ class SettingsDialog(QDialog):
     def _accept(self) -> None:
         adb = self.adb.text().strip()
         if adb and not adb_setting_ok(adb):
-            QMessageBox.warning(self, "adb not found", f"There is no adb at:\n{adb}")
+            QMessageBox.warning(self, "adb not found", explain("adb not found", f"There is no adb at:\n{adb}"))
             return
         frame_addr = self.frame_address.text().strip()
         if frame_addr and not frame_address_setting_ok(frame_addr):
@@ -308,7 +309,7 @@ class SettingsDialog(QDialog):
         frame_key = self.frame_key.text().strip()
         key_err = frame_key_setting_error(frame_key)
         if key_err:
-            QMessageBox.warning(self, "SSH key not usable", key_err)
+            QMessageBox.warning(self, "SSH key not usable", explain("SSH key", key_err))
             return
         self._settings.adb_path = adb
         self._settings.frame_address = frame_addr

@@ -14,18 +14,20 @@ import tempfile
 from pathlib import Path
 from typing import Callable
 
+from .troubleshooting import explain
 from PySide6.QtCore import QPointF, Qt
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import (QApplication, QDialog, QFileDialog, QFrame, QLabel, QMainWindow,
                                QMessageBox, QPushButton, QSplitter, QTabWidget, QToolBar,
                                QVBoxLayout, QWidget)
 
-from .. import service, wiki
+from .. import recovery, service, wiki
 from ..backups.store import BackupStore
 from ..catalog import Catalog, pick_catalog
 from ..devices.adb import find_adb, subprocess_runner
 from ..devices.frame import (SteamFrame, discover_frame_targets, find_ssh, reachable_targets,
                              subprocess_ssh_runner)
+from ..devices.headset import Headset, ProfileLockedError
 from ..model import fields
 from ..model.guards import run_state
 from ..model import scans, stores, wearables
@@ -50,7 +52,7 @@ from .scans_tab import ScansTab
 from .spawner_tab import NO_UNLOCK_LIST, SpawnerTab
 from .stores_tab import StoresTab
 
-APP_NAME = "H3VR2 Save Editor"
+APP_NAME = "H3VR2 Save Editor [Christmas preview - UNTESTED IN GAME]"
 MANUAL_BUTTON = "Manual mode: edit a save on this computer…"
 ABOUT_TEXT = (
     "H3VR2 Save Editor\n\n"
@@ -462,7 +464,7 @@ class MainWindow(QMainWindow):
         self._update_state()
 
     def _error(self, title: str, e: BaseException | str) -> None:
-        QMessageBox.critical(self, title, str(e))
+        QMessageBox.critical(self, title, explain(title, e))
 
     def _confirm_discard(self) -> bool:
         if not self._dirty():
@@ -523,7 +525,7 @@ class MainWindow(QMainWindow):
                                     offer_adb=offer_adb)
                 return
             self.sources.set_headsets([], "adb not found — choose it in Settings, or download it.")
-            self._offer_manual("adb was not found, so no headset can be reached.")
+            self._offer_manual(explain("", "adb was not found, so no headset can be reached."))
             if offer_adb or not self._adb_offered:
                 self._adb_offered = True
                 offer_adb_download(self, self.settings, lambda exe: self.refresh() if exe else None)
@@ -540,10 +542,12 @@ class MainWindow(QMainWindow):
         self._begin()
         check_reach = (lambda ts: list(ts)) if self._fixed_frame_runner is not None else reachable_targets
 
+        issues: list[str] = []
+
         def gather() -> list[HeadsetInfo]:
             infos: list[HeadsetInfo] = []
             if adb_runner is not None:
-                infos.extend(listing_headsets(adb_runner))
+                infos.extend(listing_headsets(adb_runner, issues))
             if ssh_missing and explicit:
                 for t in targets:
                     infos.append(HeadsetInfo(
@@ -559,7 +563,7 @@ class MainWindow(QMainWindow):
             if not infos and adb_runner is None:
                 self.sources.set_headsets(
                     [], "adb not found — choose it in Settings, or download it.")
-                self._offer_manual("adb was not found, so no headset can be reached.")
+                self._offer_manual(explain("", "adb was not found, so no headset can be reached."))
                 self._end()
                 if offer_adb or not self._adb_offered:
                     self._adb_offered = True
@@ -573,6 +577,13 @@ class MainWindow(QMainWindow):
                 "paired with FramePort (or set its address in Settings).")
             self._rebind_source(infos)
             self._offer_manual_for(infos)
+            if issues:
+                details = "\n".join(explain("", msg) for msg in dict.fromkeys(issues))
+                self.sources.set_headsets(infos, "\n".join(filter(None, (problem, details))))
+                if not infos:
+                    self._offer_manual(details)
+            elif not infos and not problem:
+                self._offer_manual(explain("", "No headset was detected."))
             self._end()
 
         def failed(e):
@@ -618,7 +629,7 @@ class MainWindow(QMainWindow):
         elif not infos:
             self._offer_manual("No headset was detected.")
         elif any(not i.installed and not i.error for i in infos):
-            self._offer_manual("H3VR2 is not installed on the connected headset.")
+            self._offer_manual(explain("", "H3VR2 is not installed on the connected headset."))
         else:
             self._offer_manual("The connected headset could not be read.")
 
@@ -939,6 +950,60 @@ class MainWindow(QMainWindow):
             return
         self._restore(backup, target, n, replace=False)
 
+    def _offer_recovery(self, backup, target, n: int, error: BaseException) -> bool:
+        """Offer recovery only for a pre-write Quest remote denial; return whether it was handled."""
+        if not isinstance(target, Headset) or not isinstance(error, ProfileLockedError):
+            return False
+        if getattr(error, "h3vr2save_recovery_allowed", True) is False:
+            return False
+        answer = QMessageBox.warning(
+            self, "Recovery restore available",
+            f"[SAVE-02] {error}\n\nRecovery restore is available. The editor cannot check for an active run or make a PC backup "
+            "of this slot. Only proceed if you accept this risk.\n\n"
+            f"The selected backup will be staged and checked before Profile {n} is replaced. "
+            "The locked original will be kept on the headset and will not be deleted. If the "
+            "check or swap fails, the editor will try to put the original back. Recovery will "
+            "refuse while the game is running or when an earlier attempt was interrupted.\n\n"
+            "Do you explicitly want to allow this recovery restore?",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No)
+        if answer == QMessageBox.StandardButton.Yes:
+            self._recovery_restore(backup, target, n, error)
+        return True
+
+    def _recovery_restore(self, backup, target: Headset, n: int,
+                          denial: ProfileLockedError) -> None:
+        def done(result: recovery.RecoveryResult):
+            self._writing = False
+            self._end()
+            warning = f"\n\n{result.warning}" if result.warning else ""
+            if result.ok:
+                QMessageBox.information(
+                    self, "Recovery restored",
+                    f"Restored into Profile {n} using recovery.\n\nThe locked original was kept "
+                    f"at:\n{result.original}\n\nThe editor will not delete it. Keep it for "
+                    f"recovery or archive it yourself later.{warning}")
+            else:
+                self._error(
+                    "Recovery check failed",
+                    "The replacement did not match the backup: "
+                    + ", ".join(result.mismatched)
+                    + f"\n\nRollback was completed and the original was put back. Recovery "
+                      f"artifacts were retained; the original safety-copy path was:\n{result.original}"
+                    + warning)
+            self.refresh()
+
+        def failed(e):
+            self._writing = False
+            self._end()
+            self._error("Recovery not completed", e)
+            self.refresh()
+
+        self._writing = True
+        self._begin()
+        workers.run(lambda: recovery.recovery_restore(backup, target, n, denial=denial,
+                                                       confirmed=True), done, failed)
+
     def _restore(self, backup, target, n: int, replace: bool) -> None:
         def done(result: service.PushResult):
             self._writing = False
@@ -963,6 +1028,8 @@ class MainWindow(QMainWindow):
                     QMessageBox.StandardButton.No)
                 if answer == QMessageBox.StandardButton.Yes:
                     self._restore(backup, target, n, replace=True)
+                return
+            if self._offer_recovery(backup, target, n, e):
                 return
             made = service.backup_made(e)  # not `backup`: that names the one being restored
             self._error("Not restored", str(e) + _backup_note(made, "What was in the slot before"))

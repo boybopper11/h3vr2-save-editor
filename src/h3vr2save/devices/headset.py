@@ -60,10 +60,24 @@ class ProfileLockedError(AdbError):
     only the game can open the save folders it wrote itself."""
 
 
-def locked_text(n: int) -> str:
-    return (f"Profile {n} can't be read over adb (permission denied). On this install only the "
-            f"game can open its save folders, so the editor cannot load or save it on the "
-            f"headset. Copy the save to this computer another way and use manual mode.")
+def locked_text(n: int, refused: str | None = None) -> str:
+    what = (f"ADB was denied access to {refused} in Profile {n}" if refused
+            else f"ADB was denied access to Profile {n}")
+    return (what + " (permission denied). The editor cannot safely copy the complete profile, so it "
+            "did nothing. If you can move the whole save folder to this computer another way, open "
+            "it in manual mode. Keep your existing backup and do not delete the original save.")
+
+
+_REFUSED = re.compile(r"failed to copy '([^']+)'", re.I)
+# Only a refusal on the DEVICE means the profile is locked. adb also says "Permission denied" when
+# it cannot write the local destination, and that is a fault on this computer, not a locked save.
+_REMOTE_DENIED = re.compile(r"remote\b[^\n]*?failed: permission denied", re.I)
+
+
+def _refused_file(text: str) -> str | None:
+    """The file adb named in its refusal, if it named one."""
+    m = _REFUSED.search(text)
+    return m.group(1).rsplit("/", 1)[-1] if m else None
 
 
 _DENIED = re.compile(r"permission denied", re.I)
@@ -332,6 +346,21 @@ class Headset(RemoteHeadset):
             if rc == 1 and re.search(r"^ls: .*no such file", (err + out).strip(), re.I):
                 return []
             raise AdbError(f"cannot list profiles: {(err or out).strip()}")
+        # A disconnected recovery may leave the only original beside a missing
+        # slot. Block ordinary writes too, even if the game made a fresh default.
+        entries = {line.strip() for line in out.splitlines()}
+        for name in sorted(entries):
+            match = re.fullmatch(r"(\.Profile\d+\.h3vr2save_recovery_)(\w+)_([a-f0-9]{32})", name)
+            if match and match[2] in {"new", "original", "failed"}:
+                marker = f"{match[1]}resolved_{match[3]}"
+                outcome = ""
+                if marker in entries:
+                    status, detail, _ = self._shell(f"cat {shlex.quote(self.save_root + '/' + marker)}")
+                    if status == 0:
+                        outcome = detail.strip()
+                if outcome not in {"restored", "rolled_back"}:
+                    raise AdbError(f"Interrupted recovery in {self.save_root}: {name}. "
+                                   "Keep all copies and leave the game closed until checked.")
         found = (_ORPHAN.match(line.strip()) for line in out.splitlines())
         return sorted(int(m.group(1)) for m in found if m)
 
@@ -360,7 +389,13 @@ class Headset(RemoteHeadset):
         try:
             rc, out, err = self._adb("pull", f"{self.save_root}/Profile{n}", str(tmp), timeout=600)
             if rc != 0:
-                raise AdbError(f"pull of Profile{n} failed: {(err or out).strip()}")
+                text = (err or out).strip()
+                # A profile the game wrote may be listable yet hold files adb may not open, so the
+                # denial shows up here, mid-pull, on one file. Report it as a locked profile with a
+                # route that works instead of echoing adb's paths at the user.
+                if _REMOTE_DENIED.search(text):
+                    raise ProfileLockedError(locked_text(n, _refused_file(text)))
+                raise AdbError(f"pull of Profile{n} failed: {text}")
             pulled = tmp / f"Profile{n}"
             if not pulled.is_dir() or not any(pulled.iterdir()):
                 # adb "pulls" a folder it may not open as an empty one and still reports success

@@ -7,6 +7,7 @@ shown as 0 and left as saved unless the user sets that price.
 """
 from __future__ import annotations
 
+from .troubleshooting import explain
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (QGridLayout, QGroupBox, QLabel, QMessageBox, QPushButton,
                                QScrollArea, QSpinBox, QVBoxLayout, QWidget)
@@ -156,7 +157,7 @@ class StoresTab(QWidget):
         try:
             stores.set_box_price(self.profile, store, index, price)
         except Exception as e:  # noqa: BLE001 - shown to the user, the save stays as it was
-            QMessageBox.warning(self, "Cannot change store stock", str(e))
+            QMessageBox.warning(self, "Cannot change store stock", explain("Cannot change store stock", e))
             saved = self._saved_box(store, index)
             spin = self._rows[(store, index)].price
             spin.blockSignals(True)
@@ -180,7 +181,7 @@ class StoresTab(QWidget):
         try:
             stores.set_box_item(self.profile, store, index, item)
         except Exception as e:  # noqa: BLE001 - shown to the user, the save stays as it was
-            QMessageBox.warning(self, "Cannot change store stock", str(e))
+            QMessageBox.warning(self, "Cannot change store stock", explain("Cannot change store stock", e))
             return
         row = self._rows[(store, index)]
         row.item.setText(self._name(item.id))

@@ -7,6 +7,7 @@ scannable that is missing.
 """
 from __future__ import annotations
 
+from .troubleshooting import explain
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QMessageBox,
@@ -151,7 +152,7 @@ class ScansTab(QWidget):
         try:
             scans.set_scanned(self.profile, new)
         except Exception as e:  # noqa: BLE001 - shown to the user, the save stays as it was
-            QMessageBox.warning(self, "Cannot change scans", str(e))
+            QMessageBox.warning(self, "Cannot change scans", explain("Cannot change scans", e))
             self._set_state(row, scan_id in current)
             return
         self._show_count()
@@ -169,7 +170,7 @@ class ScansTab(QWidget):
         try:
             scans.scan_all(self.profile, self.catalog)
         except Exception as e:  # noqa: BLE001
-            QMessageBox.warning(self, "Cannot change scans", str(e))
+            QMessageBox.warning(self, "Cannot change scans", explain("Cannot change scans", e))
             return
         self._rebuild()
         if scans.get_scanned(self.profile) != before:

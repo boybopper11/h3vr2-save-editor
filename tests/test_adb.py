@@ -782,6 +782,35 @@ def test_remote_md5s_of_locked_profile():
         Headset(run, SERIAL).remote_md5s(2)
 
 
+def test_pull_denied_on_one_file_reads_as_a_locked_profile(tmp_path):
+    """A profile the game wrote can be listed while a file inside it stays shut to adb, so the
+    denial appears mid-pull on one file. The user must get the route that works, not adb's paths."""
+    msg = (f"adb: error: failed to copy '{SAVES}/Profile0/footlong.base/FacilityPrefs.json.gz' to "
+           f"'C:\\\\Users\\\\x\\\\AppData\\\\Local\\\\Temp\\\\h3vr2save-1\\\\.pull-2\\\\Profile0\\\\"
+           f"footlong.base\\\\FacilityPrefs.json.gz': remote open failed: Permission denied")
+    run = FakeRunner().on("pull", rc=1, err=msg)
+    with pytest.raises(headset.ProfileLockedError) as e:
+        Headset(run, SERIAL).pull_profile(0, tmp_path / "out")
+    text = str(e.value)
+    assert "ADB was denied access to FacilityPrefs.json.gz in Profile 0" in text
+    assert "manual mode" in text                    # the route that works
+    assert "AppData" not in text and "pull-" not in text  # never echoes local temp paths
+    assert not (tmp_path / "out" / "Profile0").exists()
+
+
+def test_pull_denied_on_the_local_destination_is_not_a_locked_profile(tmp_path):
+    """adb also says "Permission denied" when it cannot write on THIS computer (a read-only temp
+    folder, antivirus). That is not a locked save and must not send the user to manual mode."""
+    msg = (f"adb: error: failed to copy '{SAVES}/Profile0/footlong.base/Economy.json.gz' to "
+           f"'C:\\\\Users\\\\x\\\\AppData\\\\Local\\\\Temp\\\\x\\\\Economy.json.gz': "
+           f"cannot create file: Permission denied")
+    run = FakeRunner().on("pull", rc=1, err=msg)
+    with pytest.raises(AdbError) as e:
+        Headset(run, SERIAL).pull_profile(0, tmp_path / "out")
+    assert not isinstance(e.value, headset.ProfileLockedError)
+    assert "manual mode" not in str(e.value)
+
+
 NEW = f"mr.{PACKAGE}"
 NEW_SAVES = f"/sdcard/Android/data/{NEW}/files/SaveData"
 

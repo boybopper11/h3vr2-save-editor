@@ -8,6 +8,7 @@ effects are never written.
 """
 from __future__ import annotations
 
+from .troubleshooting import explain
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import (QComboBox, QFormLayout, QHBoxLayout, QLabel, QLineEdit,
                                QMessageBox, QVBoxLayout, QWidget)
@@ -116,7 +117,7 @@ class GearTab(QWidget):
         try:
             wearables.set_gear(self.profile, slot, item)
         except Exception as e:  # noqa: BLE001 - shown to the user, the save stays as it was
-            QMessageBox.warning(self, "Cannot change worn gear", str(e))
+            QMessageBox.warning(self, "Cannot change worn gear", explain("Cannot change worn gear", e))
             self._refresh(slot)
             self._apply_enabled()
             return

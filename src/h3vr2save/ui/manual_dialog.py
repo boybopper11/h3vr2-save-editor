@@ -14,7 +14,9 @@ from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QFileDialog, QHBoxLayo
 
 from ..model.locate import NotASaveError, clean_path, profile_folders
 from ..model.profile import SUFFIX
-from . import theme
+from . import theme, workers
+from ..devices.mtp import import_profile
+from .troubleshooting import explain
 
 INTRO = (
     "Edit a save stored on this computer instead of on a headset. Choose a save file "
@@ -52,6 +54,9 @@ class ManualModeDialog(QDialog):
         row.addWidget(self.folder_button)
         lay.addLayout(row)
 
+        self.usb_button = QPushButton("Import USB transfer (MTP)...")
+        self.usb_button.clicked.connect(self._import_usb)
+        lay.addWidget(self.usb_button)
         self.error = QLabel("")
         self.error.setWordWrap(True)
         self.error.setStyleSheet(theme.ERROR_STYLE + " padding: 2px 4px;")
@@ -82,6 +87,38 @@ class ManualModeDialog(QDialog):
             self.path.setText(path)
             self.accept()
 
+    def _import_usb(self):
+        from PySide6.QtWidgets import QMessageBox
+        QMessageBox.information(self, "Copy a Quest profile",
+            "Close H3VR2 and allow USB file access in the Quest. On Windows, copy the whole "
+            "Profile folder to your computer in Explorer first. On Linux or macOS, select a "
+            "mounted MTP folder or a copy made with a file transfer app. Select a separate "
+            "local destination next. Only visible files can be checked. Keep your original.")
+        source = QFileDialog.getExistingDirectory(self, "Choose the transferred Profile folder")
+        if not source:
+            return
+        dest = QFileDialog.getExistingDirectory(self, "Choose a local destination on this computer")
+        if not dest:
+            return
+        self._copying = True
+        self.setEnabled(False)
+
+        def finish(path=None, error=None):
+            self._copying = False
+            self.setEnabled(True)
+            if error is not None:
+                self._set_error(explain("USB import failed", error))
+                return
+            self.path.setText(str(path))
+            self.accept()
+
+        workers.run(lambda: import_profile(Path(source), Path(dest)), finish,
+                    lambda error: finish(error=error))
+
+    def reject(self):
+        if not getattr(self, "_copying", False):
+            super().reject()
+
     def _choose_folder(self) -> None:
         path = QFileDialog.getExistingDirectory(
             self, "Choose a Profile folder (or the SaveData folder that holds them)", self._start_dir())
@@ -94,7 +131,7 @@ class ManualModeDialog(QDialog):
         try:
             self.folders = profile_folders(clean_path(self.path.text()))
         except NotASaveError as e:
-            self._set_error(str(e))
+            self._set_error(explain("Cannot read folder", e))
             return
         except OSError as e:
             self._set_error(f"Cannot read {self.path.text().strip()}: {e}")

@@ -6,6 +6,7 @@ the save after every write, so they always show what will be saved.
 """
 from __future__ import annotations
 
+from .troubleshooting import explain
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import (QComboBox, QFormLayout, QHBoxLayout, QLabel, QLineEdit,
                                QMessageBox, QVBoxLayout, QWidget)
@@ -92,7 +93,7 @@ class CosmeticsTab(QWidget):
         try:
             wearables.set_cosmetic(self.profile, slot, item)
         except Exception as e:  # noqa: BLE001 - shown to the user, the save stays as it was
-            QMessageBox.warning(self, "Cannot change cosmetics", str(e))
+            QMessageBox.warning(self, "Cannot change cosmetics", explain("Cannot change cosmetics", e))
             self._refresh(slot)
             return
         self._refresh(slot)
